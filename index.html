@@ -72,6 +72,9 @@
     body {
       margin: 0;
       padding: 0;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
       background-color: var(--bg-page);
       color: var(--text-primary);
       font-family: var(--font-sans);
@@ -208,6 +211,8 @@
 
     /* ================= VIEWS & CONTAINER ================= */
     .main-container {
+      flex: 1;
+      width: 100%;
       max-width: 1280px;
       margin: 0 auto;
       padding: 28px 24px 64px;
@@ -1461,6 +1466,91 @@
       font-size: 1.05rem;
     }
 
+    /* Inline Scanner Scope Notice */
+    .scanner-notice {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 12px;
+      background: #F8FAFC;
+      border: 1px solid var(--border-light);
+      border-left: 3px solid var(--accent-cobalt-border);
+      border-radius: 8px;
+      font-size: 0.78rem;
+      line-height: 1.45;
+      color: var(--text-secondary);
+    }
+
+    .scanner-notice-close {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      font-size: 1.05rem;
+      line-height: 1;
+      padding: 0 3px;
+      cursor: pointer;
+      border-radius: 4px;
+      flex-shrink: 0;
+    }
+
+    .scanner-notice-close:hover {
+      color: var(--text-primary);
+      background: #E2E8F0;
+    }
+
+    /* Redline Helper Footnote */
+    .redline-helper-note {
+      margin: 9px 0 0;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.78rem;
+      line-height: 1.45;
+      color: var(--text-muted);
+    }
+
+    /* Global Footer Disclaimer */
+    .site-footer {
+      background: var(--bg-navy-1);
+      border-top: 1px solid var(--border-dark);
+      color: var(--text-slate);
+      padding: 20px 24px;
+    }
+
+    .site-footer-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      font-size: 0.8rem;
+      line-height: 1.55;
+    }
+
+    .footer-pill {
+      flex-shrink: 0;
+      margin-top: 2px;
+      padding: 3px 9px;
+      border-radius: 6px;
+      background: var(--accent-cobalt-tint);
+      border: 1px solid rgba(59, 130, 246, 0.45);
+      color: #93C5FD;
+      font-size: 0.67rem;
+      font-weight: 700;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+    }
+
+    .footer-text {
+      margin: 0;
+      color: #CBD5E1;
+    }
+
+    .footer-text strong {
+      color: #FFFFFF;
+    }
+
     /* Toast Notification */
     .toast {
       position: fixed;
@@ -1810,6 +1900,14 @@
             </div>
 
             <!-- Extracted Monetary & Deadline NER -->
+            <div class="scanner-notice" id="scannerNoticeBanner" role="note">
+              <div style="display:flex; align-items:flex-start; gap:8px;">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#2563EB" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0; margin-top:2px;"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
+                <span><strong>Pattern-Match Scope:</strong> Regex scanning can miss indirect legalese or clever paraphrases—a low risk score does not guarantee a contract is safe.</span>
+              </div>
+              <button type="button" class="scanner-notice-close" id="btnDismissScannerNotice" aria-label="Dismiss notice" title="Dismiss">&times;</button>
+            </div>
+
             <div class="ner-strip">
               <div class="ner-strip-title">Extracted Figures, Penalties &amp; Notice Periods (Regex NER)</div>
               <div class="ner-badges" id="globalNerBadges"></div>
@@ -1949,6 +2047,10 @@
             <div class="form-field" style="margin-bottom:0;">
               <label for="emailBodyTextarea">Email Body (Editable)</label>
               <textarea id="emailBodyTextarea" class="email-preview-textarea"></textarea>
+              <p class="redline-helper-note">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#64748B" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
+                <span>Review and personalize this counter-proposal with your specific context, dates, and tone before sending.</span>
+              </p>
             </div>
           </div>
         </div>
@@ -1968,6 +2070,15 @@
     </section>
 
   </main>
+
+  <footer class="site-footer" role="contentinfo">
+    <div class="site-footer-inner">
+      <span class="footer-pill">DISCLAIMER</span>
+      <p class="footer-text">
+        ClauseShield is an automated, client-side educational and first-pass screening tool. It uses deterministic regex pattern matching—not legal reasoning—and does <strong>not</strong> constitute legal advice. Always consult a qualified attorney before signing binding agreements.
+      </p>
+    </div>
+  </footer>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
@@ -3461,6 +3572,9 @@ Company may modify these terms at any time without prior notice and users waive 
 
         $("#btnSaveToVault").addEventListener("click", saveCurrentAuditToVault);
         $("#btnGoToRedline").addEventListener("click", () => switchTab("redline"));
+        $("#btnDismissScannerNotice").addEventListener("click", () => {
+          $("#scannerNoticeBanner").style.display = "none";
+        });
 
         // View Mode Toggle & Live Editing
         $("#btnModeAnnotated").addEventListener("click", () => setScannerViewMode("annotated"));
