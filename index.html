@@ -1,0 +1,3726 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ClauseShield — Universal Contract &amp; Agreement Intelligence Hub</title>
+  <style>
+    :root {
+      --bg-page: #F8FAFC;
+      --bg-surface: #FFFFFF;
+      --bg-navy-1: #0F172A;
+      --bg-navy-2: #131C31;
+      --bg-panel: #172136;
+      --bg-tile: #1E293B;
+      --bg-preview: #111827;
+      --border-light: #E2E8F0;
+      --border-slate: #CBD5E1;
+      --border-dark: #293548;
+      --text-primary: #0F172A;
+      --text-secondary: #475569;
+      --text-muted: #64748B;
+      --text-slate: #94A3B8;
+      --accent-blue: #2563EB;
+      --accent-blue-hover: #1D4ED8;
+      --accent-cobalt-tint: rgba(29, 78, 216, 0.22);
+      --accent-cobalt-border: #3B82F6;
+
+      /* Risk Category Tokens */
+      --cat-auto_renewal: #D97706;
+      --cat-auto_renewal-bg: #FEF3C7;
+      --cat-auto_renewal-border: #F59E0B;
+
+      --cat-deposits: #DC2626;
+      --cat-deposits-bg: #FEE2E2;
+      --cat-deposits-border: #EF4444;
+
+      --cat-ip_ownership: #7C3AED;
+      --cat-ip_ownership-bg: #EDE9FE;
+      --cat-ip_ownership-border: #8B5CF6;
+
+      --cat-data_privacy: #0284C7;
+      --cat-data_privacy-bg: #E0F2FE;
+      --cat-data_privacy-border: #0EA5E9;
+
+      --cat-lock_in: #EA580C;
+      --cat-lock_in-bg: #FFEDD5;
+      --cat-lock_in-border: #F97316;
+
+      --cat-unilateral: #C026D3;
+      --cat-unilateral-bg: #FAE8FF;
+      --cat-unilateral-border: #D946EF;
+
+      --cat-safe_harbor: #059669;
+      --cat-safe_harbor-bg: #D1FAE5;
+      --cat-safe_harbor-border: #10B981;
+
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --font-mono: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.06);
+      --shadow-lg: 0 20px 45px -12px rgba(15, 23, 42, 0.25);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-page);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+    }
+
+    /* ================= TOP NAVIGATION ================= */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: #FFFFFF;
+      border-bottom: 1px solid var(--border-light);
+      height: 64px;
+    }
+
+    .topbar-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 0 24px;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 1.2rem;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      color: var(--text-primary);
+      text-decoration: none;
+      cursor: pointer;
+      flex-shrink: 0;
+      user-select: none;
+    }
+
+    .brand-icon {
+      width: 28px;
+      height: 28px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, #2563EB, #1D4ED8);
+      color: #FFFFFF;
+      border-radius: 8px;
+      box-shadow: 0 2px 6px rgba(37, 99, 235, 0.3);
+    }
+
+    .nav-tabs {
+      display: flex;
+      align-items: stretch;
+      height: 100%;
+      gap: 6px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .nav-tabs::-webkit-scrollbar {
+      display: none;
+    }
+
+    .nav-tab {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 0 14px;
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: color 0.15s ease;
+    }
+
+    .nav-tab:hover {
+      color: var(--text-primary);
+    }
+
+    .nav-tab.active {
+      color: var(--text-primary);
+    }
+
+    .nav-tab.active::after {
+      content: "";
+      position: absolute;
+      left: 10px;
+      right: 10px;
+      bottom: 0;
+      height: 3px;
+      background: var(--accent-blue);
+      border-radius: 3px 3px 0 0;
+    }
+
+    .nav-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 20px;
+      height: 20px;
+      padding: 0 6px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      background: #F1F5F9;
+      color: var(--text-secondary);
+      border: 1px solid var(--border-light);
+      transition: all 0.15s ease;
+    }
+
+    .nav-tab.active .nav-pill {
+      background: #EFF6FF;
+      color: var(--accent-blue);
+      border-color: #BFDBFE;
+    }
+
+    .nav-pill.has-items {
+      background: #DBEAFE;
+      color: #1D4ED8;
+      border-color: #93C5FD;
+    }
+
+    /* ================= VIEWS & CONTAINER ================= */
+    .main-container {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 28px 24px 64px;
+    }
+
+    .view-section {
+      display: none;
+      animation: fadeIn 0.2s ease-out;
+    }
+
+    .view-section.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ================= OVERVIEW HERO ================= */
+    .hero-card {
+      background: linear-gradient(135deg, var(--bg-navy-1) 0%, var(--bg-navy-2) 100%);
+      border: 1px solid #293548;
+      border-radius: 20px;
+      padding: 48px;
+      box-shadow: var(--shadow-lg);
+      display: grid;
+      grid-template-columns: 1.12fr 0.95fr;
+      gap: 40px;
+      align-items: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-card::before {
+      content: "";
+      position: absolute;
+      top: -120px;
+      right: -80px;
+      width: 380px;
+      height: 380px;
+      background: radial-gradient(circle, rgba(37, 99, 235, 0.16) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    .hero-left {
+      position: relative;
+      z-index: 1;
+    }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: var(--accent-cobalt-tint);
+      border: 1px solid var(--accent-cobalt-border);
+      color: #93C5FD;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-bottom: 20px;
+    }
+
+    .hero-headline {
+      margin: 0 0 18px;
+      color: #FFFFFF;
+      font-size: clamp(2rem, 3.2vw, 2.75rem);
+      font-weight: 800;
+      line-height: 1.14;
+      letter-spacing: -0.03em;
+    }
+
+    .hero-subtitle {
+      margin: 0 0 30px;
+      color: var(--text-slate);
+      font-size: 1.02rem;
+      line-height: 1.65;
+      max-width: 560px;
+    }
+
+    .hero-ctas {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      align-items: center;
+    }
+
+    .btn-primary-hero {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 13px 22px;
+      background: var(--accent-blue);
+      color: #FFFFFF;
+      border: 1px solid #3B82F6;
+      border-radius: 10px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease, transform 0.1s ease, box-shadow 0.15s ease;
+      box-shadow: 0 4px 14px rgba(37, 99, 235, 0.35);
+    }
+
+    .btn-primary-hero:hover {
+      background: var(--accent-blue-hover);
+      transform: translateY(-1px);
+    }
+
+    .btn-secondary-hero {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 13px 22px;
+      background: rgba(30, 41, 59, 0.65);
+      color: #E2E8F0;
+      border: 1px solid #334155;
+      border-radius: 10px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .btn-secondary-hero:hover {
+      background: #1E293B;
+      border-color: #475569;
+    }
+
+    /* Hero Right Column */
+    .hero-right-panel {
+      position: relative;
+      z-index: 1;
+      background: var(--bg-panel);
+      border: 1px solid var(--border-dark);
+      border-radius: 16px;
+      padding: 18px;
+    }
+
+    .telemetry-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .metric-tile {
+      background: var(--bg-tile);
+      border: 1px solid #293548;
+      border-radius: 12px;
+      padding: 15px 16px;
+    }
+
+    .metric-value {
+      color: #FFFFFF;
+      font-size: 1.18rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin-bottom: 3px;
+    }
+
+    .metric-label {
+      color: var(--text-slate);
+      font-size: 0.78rem;
+      font-weight: 500;
+    }
+
+    .preview-box {
+      background: var(--bg-preview);
+      border: 1px solid #293548;
+      border-radius: 12px;
+      padding: 16px 18px;
+    }
+
+    .preview-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .crimson-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 9px;
+      border-radius: 6px;
+      background: rgba(220, 38, 38, 0.18);
+      border: 1px solid rgba(239, 68, 68, 0.45);
+      color: #FCA5A5;
+      font-size: 0.67rem;
+      font-weight: 700;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+    }
+
+    .pulse-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #EF4444;
+      box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.25);
+    }
+
+    .preview-title {
+      color: #F8FAFC;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+
+    .preview-snippet {
+      margin: 0 0 12px;
+      color: #CBD5E1;
+      font-size: 0.84rem;
+      line-height: 1.65;
+    }
+
+    .preview-hl-danger {
+      background: rgba(220, 38, 38, 0.22);
+      border-bottom: 1.5px solid #EF4444;
+      color: #FECACA;
+      padding: 1px 4px;
+      border-radius: 4px;
+    }
+
+    .preview-hl-safe {
+      background: rgba(5, 150, 105, 0.22);
+      border-bottom: 1.5px solid #10B981;
+      color: #A7F3D0;
+      padding: 1px 4px;
+      border-radius: 4px;
+    }
+
+    .preview-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .mini-pill-danger {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      background: rgba(220, 38, 38, 0.18);
+      color: #FCA5A5;
+      border: 1px solid rgba(239, 68, 68, 0.35);
+    }
+
+    .mini-pill-safe {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      background: rgba(5, 150, 105, 0.18);
+      color: #6EE7B7;
+      border: 1px solid rgba(16, 185, 129, 0.35);
+    }
+
+    /* ================= TEMPLATES SECTION ================= */
+    .templates-section {
+      margin-top: 42px;
+    }
+
+    .section-header {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .section-title {
+      margin: 0;
+      font-size: 1.35rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+    }
+
+    .section-sub {
+      margin: 0;
+      font-size: 0.9rem;
+      color: var(--text-muted);
+    }
+
+    .templates-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+    }
+
+    .template-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-light);
+      border-radius: 12px;
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+    }
+
+    .template-card:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-md);
+      border-color: #CBD5E1;
+    }
+
+    .tpl-icon-wrap {
+      width: 42px;
+      height: 42px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 14px;
+      background: #EFF6FF;
+      color: var(--accent-blue);
+      border: 1px solid #DBEAFE;
+    }
+
+    .tpl-title {
+      margin: 0 0 8px;
+      font-size: 1.02rem;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .tpl-desc {
+      margin: 0 0 18px;
+      font-size: 0.86rem;
+      color: var(--text-secondary);
+      line-height: 1.5;
+      flex: 1;
+    }
+
+    .btn-tpl-scan {
+      width: 100%;
+      padding: 9px 14px;
+      border-radius: 8px;
+      background: #FFFFFF;
+      border: 1px solid var(--border-slate);
+      color: var(--text-primary);
+      font-size: 0.875rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .btn-tpl-scan:hover {
+      background: var(--accent-blue);
+      border-color: var(--accent-blue);
+      color: #FFFFFF;
+    }
+
+    /* ================= SHARED BUTTONS & TOOLBARS ================= */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid var(--border-slate);
+      background: #FFFFFF;
+      color: var(--text-primary);
+      transition: all 0.15s ease;
+    }
+
+    .btn:hover {
+      background: #F1F5F9;
+    }
+
+    .btn-primary {
+      background: var(--accent-blue);
+      border-color: var(--accent-blue);
+      color: #FFFFFF;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-blue-hover);
+      border-color: var(--accent-blue-hover);
+    }
+
+    .btn-success {
+      background: #059669;
+      border-color: #059669;
+      color: #FFFFFF;
+    }
+
+    .btn-success:hover {
+      background: #047857;
+    }
+
+    .btn-danger-ghost {
+      background: #FFFFFF;
+      border-color: #FECACA;
+      color: #DC2626;
+    }
+
+    .btn-danger-ghost:hover {
+      background: #FEF2F2;
+    }
+
+    .btn-sm {
+      padding: 5px 10px;
+      font-size: 0.78rem;
+      border-radius: 6px;
+    }
+
+    .input-control, .select-control {
+      padding: 8px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border-slate);
+      background: #FFFFFF;
+      color: var(--text-primary);
+      font-size: 0.86rem;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .input-control:focus, .select-control:focus {
+      border-color: var(--accent-blue);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+    }
+
+    /* ================= LIVE SCANNER VIEW ================= */
+    .scanner-toolbar {
+      background: #FFFFFF;
+      border: 1px solid var(--border-light);
+      border-radius: 12px;
+      padding: 12px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .toolbar-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .doc-title-input {
+      min-width: 220px;
+      font-weight: 600;
+    }
+
+    .dropzone-inline {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 13px;
+      border: 1.5px dashed #94A3B8;
+      border-radius: 8px;
+      background: #F8FAFC;
+      color: var(--text-secondary);
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .dropzone-inline:hover, .dropzone-inline.drag-over {
+      border-color: var(--accent-blue);
+      background: #EFF6FF;
+      color: var(--accent-blue);
+    }
+
+    .dropzone-inline input[type="file"] {
+      display: none;
+    }
+
+    .scanner-grid {
+      display: grid;
+      grid-template-columns: 1.25fr 0.95fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    .pane-card {
+      background: #FFFFFF;
+      border: 1px solid var(--border-light);
+      border-radius: 14px;
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+    }
+
+    .pane-header {
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border-light);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      background: #FFFFFF;
+    }
+
+    .pane-title {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .scan-speed-badge {
+      font-size: 0.74rem;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #ECFDF5;
+      color: #059669;
+      border: 1px solid #A7F3D0;
+    }
+
+    .mode-toggle {
+      display: inline-flex;
+      background: #F1F5F9;
+      padding: 3px;
+      border-radius: 8px;
+      border: 1px solid var(--border-light);
+    }
+
+    .mode-btn {
+      padding: 5px 11px;
+      border-radius: 6px;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .mode-btn.active {
+      background: #FFFFFF;
+      color: var(--text-primary);
+      box-shadow: var(--shadow-sm);
+    }
+
+    /* Document Viewer + Minimap */
+    .doc-viewer-shell {
+      position: relative;
+      display: flex;
+      height: 670px;
+      background: #FFFFFF;
+    }
+
+    .doc-viewer-shell.drag-over::after {
+      content: "Drop .txt contract file to scan";
+      position: absolute;
+      inset: 8px;
+      background: rgba(239, 246, 255, 0.92);
+      border: 2px dashed var(--accent-blue);
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      color: var(--accent-blue);
+      z-index: 20;
+    }
+
+    .doc-annotated {
+      flex: 1;
+      padding: 22px 24px;
+      overflow-y: auto;
+      font-size: 0.94rem;
+      line-height: 1.78;
+      color: #1E293B;
+      white-space: pre-wrap;
+      word-wrap: break-word;
+    }
+
+    .doc-raw-editor {
+      width: 100%;
+      height: 100%;
+      border: none;
+      padding: 22px 24px;
+      resize: none;
+      font-family: var(--font-mono);
+      font-size: 0.86rem;
+      line-height: 1.65;
+      color: var(--text-primary);
+      outline: none;
+      display: none;
+    }
+
+    .doc-minimap {
+      width: 24px;
+      border-left: 1px solid var(--border-light);
+      background: #F8FAFC;
+      position: relative;
+      cursor: pointer;
+      flex-shrink: 0;
+      user-select: none;
+    }
+
+    .minimap-tick {
+      position: absolute;
+      left: 3px;
+      right: 3px;
+      min-height: 5px;
+      border-radius: 2px;
+      opacity: 0.85;
+      transition: transform 0.1s ease, opacity 0.1s ease;
+    }
+
+    .minimap-tick:hover {
+      opacity: 1;
+      transform: scaleX(1.2);
+    }
+
+    .minimap-viewport {
+      position: absolute;
+      left: 0;
+      right: 0;
+      background: rgba(15, 23, 42, 0.08);
+      border-top: 1.5px solid rgba(15, 23, 42, 0.25);
+      border-bottom: 1.5px solid rgba(15, 23, 42, 0.25);
+      pointer-events: none;
+    }
+
+    /* Highlighted <mark> Tags */
+    mark.clause-mark {
+      padding: 2px 4px;
+      border-radius: 4px;
+      color: inherit;
+      cursor: pointer;
+      transition: box-shadow 0.15s ease, filter 0.15s ease;
+    }
+
+    mark.clause-mark:hover {
+      filter: brightness(0.96);
+    }
+
+    mark.clause-mark.active-highlight {
+      box-shadow: 0 0 0 2.5px #0F172A;
+      position: relative;
+      z-index: 2;
+    }
+
+    mark.cat-auto_renewal { background: var(--cat-auto_renewal-bg); border-bottom: 2px solid var(--cat-auto_renewal-border); }
+    mark.cat-deposits { background: var(--cat-deposits-bg); border-bottom: 2px solid var(--cat-deposits-border); }
+    mark.cat-ip_ownership { background: var(--cat-ip_ownership-bg); border-bottom: 2px solid var(--cat-ip_ownership-border); }
+    mark.cat-data_privacy { background: var(--cat-data_privacy-bg); border-bottom: 2px solid var(--cat-data_privacy-border); }
+    mark.cat-lock_in { background: var(--cat-lock_in-bg); border-bottom: 2px solid var(--cat-lock_in-border); }
+    mark.cat-unilateral { background: var(--cat-unilateral-bg); border-bottom: 2px solid var(--cat-unilateral-border); }
+    mark.cat-safe_harbor { background: var(--cat-safe_harbor-bg); border-bottom: 2px solid var(--cat-safe_harbor-border); }
+
+    /* Right Telemetry & Inspector Pane */
+    .inspector-body {
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      max-height: 670px;
+      overflow-y: auto;
+    }
+
+    .telemetry-top {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 16px;
+      align-items: center;
+      padding: 14px;
+      background: #F8FAFC;
+      border: 1px solid var(--border-light);
+      border-radius: 12px;
+    }
+
+    .gauge-wrap {
+      position: relative;
+      width: 106px;
+      height: 106px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .gauge-svg {
+      transform: rotate(-90deg);
+      width: 106px;
+      height: 106px;
+    }
+
+    .gauge-bg {
+      fill: none;
+      stroke: #E2E8F0;
+      stroke-width: 9;
+    }
+
+    .gauge-fg {
+      fill: none;
+      stroke: #DC2626;
+      stroke-width: 9;
+      stroke-linecap: round;
+      transition: stroke-dashoffset 0.6s cubic-bezier(0.22, 1, 0.36, 1), stroke 0.3s ease;
+    }
+
+    .gauge-center {
+      position: absolute;
+      text-align: center;
+    }
+
+    .gauge-score {
+      font-size: 1.55rem;
+      font-weight: 800;
+      line-height: 1;
+      color: var(--text-primary);
+    }
+
+    .gauge-label {
+      font-size: 0.68rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-top: 3px;
+    }
+
+    .readability-box h4 {
+      margin: 0 0 8px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .obfuscation-bar-bg {
+      height: 8px;
+      border-radius: 999px;
+      background: #E2E8F0;
+      overflow: hidden;
+      margin-bottom: 10px;
+    }
+
+    .obfuscation-bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.4s ease, background 0.3s ease;
+    }
+
+    .readability-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .r-stat {
+      background: #FFFFFF;
+      border: 1px solid var(--border-light);
+      border-radius: 8px;
+      padding: 6px 8px;
+    }
+
+    .r-stat-val {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .r-stat-lbl {
+      font-size: 0.68rem;
+      color: var(--text-muted);
+    }
+
+    /* Extracted NER Bar */
+    .ner-strip {
+      padding: 10px 12px;
+      background: #F8FAFC;
+      border: 1px solid var(--border-light);
+      border-radius: 10px;
+    }
+
+    .ner-strip-title {
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      margin-bottom: 7px;
+    }
+
+    .ner-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .ner-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      font-family: var(--font-mono);
+      background: #FFFFFF;
+      border: 1px solid var(--border-slate);
+      color: var(--text-primary);
+    }
+
+    .ner-badge.money { border-color: #FCA5A5; background: #FEF2F2; color: #991B1B; }
+    .ner-badge.percent { border-color: #FCD34D; background: #FFFBEB; color: #92400E; }
+    .ner-badge.time { border-color: #93C5FD; background: #EFF6FF; color: #1E40AF; }
+
+    /* Category Filter Pills */
+    .filter-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .filter-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      border: 1px solid var(--border-light);
+      background: #FFFFFF;
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .filter-pill:hover {
+      border-color: var(--border-slate);
+    }
+
+    .filter-pill.active {
+      background: var(--text-primary);
+      color: #FFFFFF;
+      border-color: var(--text-primary);
+    }
+
+    .cat-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+    }
+
+    /* Clause Cards */
+    .clause-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .clause-card {
+      border: 1px solid var(--border-light);
+      border-left-width: 4px;
+      border-radius: 10px;
+      padding: 13px 14px;
+      background: #FFFFFF;
+      cursor: pointer;
+      transition: box-shadow 0.15s ease, transform 0.1s ease, border-color 0.15s ease;
+    }
+
+    .clause-card:hover {
+      box-shadow: var(--shadow-md);
+    }
+
+    .clause-card.active-card {
+      box-shadow: 0 0 0 2px var(--accent-blue);
+    }
+
+    .clause-card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .cat-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+    }
+
+    .sev-tag {
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+    }
+
+    .clause-quote {
+      margin: 0 0 8px;
+      font-size: 0.84rem;
+      color: var(--text-primary);
+      line-height: 1.5;
+      background: #F8FAFC;
+      padding: 7px 10px;
+      border-radius: 6px;
+      border: 1px solid #F1F5F9;
+    }
+
+    .clause-explanation {
+      margin: 0 0 10px;
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+      line-height: 1.45;
+    }
+
+    .clause-card-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .btn-redline-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 10px;
+      border-radius: 6px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid #BFDBFE;
+      background: #EFF6FF;
+      color: #1D4ED8;
+      transition: all 0.15s ease;
+    }
+
+    .btn-redline-toggle:hover {
+      background: #DBEAFE;
+    }
+
+    .btn-redline-toggle.added {
+      background: #059669;
+      border-color: #059669;
+      color: #FFFFFF;
+    }
+
+    /* ================= POLICY DIFF LAB ================= */
+    .diff-toolbar {
+      background: #FFFFFF;
+      border: 1px solid var(--border-light);
+      border-radius: 12px;
+      padding: 14px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .diff-editors {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+      margin-bottom: 20px;
+    }
+
+    .diff-editor-card {
+      background: #FFFFFF;
+      border: 1px solid var(--border-light);
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .diff-editor-card textarea {
+      width: 100%;
+      height: 220px;
+      border: none;
+      padding: 14px 16px;
+      resize: vertical;
+      font-size: 0.86rem;
+      line-height: 1.6;
+      color: var(--text-primary);
+      outline: none;
+    }
+
+    .diff-kpis {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .diff-kpi {
+      background: #FFFFFF;
+      border: 1px solid var(--border-light);
+      border-radius: 10px;
+      padding: 14px 16px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .diff-kpi-val {
+      font-size: 1.45rem;
+      font-weight: 800;
+      color: var(--text-primary);
+    }
+
+    .diff-kpi-lbl {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .diff-output-card {
+      background: #FFFFFF;
+      border: 1px solid var(--border-light);
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .diff-lines {
+      padding: 12px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .diff-row {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      line-height: 1.55;
+      border: 1px solid transparent;
+    }
+
+    .diff-row.unchanged {
+      background: #F8FAFC;
+      color: var(--text-secondary);
+      border-color: #F1F5F9;
+    }
+
+    .diff-row.added-trap {
+      background: #FEF2F2;
+      border-color: #FECACA;
+      color: #7F1D1D;
+    }
+
+    .diff-row.added-amber {
+      background: #FFFBEB;
+      border-color: #FDE68A;
+      color: #78350F;
+    }
+
+    .diff-row.added-neutral {
+      background: #EFF6FF;
+      border-color: #BFDBFE;
+      color: #1E3A8A;
+    }
+
+    .diff-row.removed-protection {
+      background: #ECFDF5;
+      border-color: #A7F3D0;
+      color: #065F46;
+    }
+
+    .diff-row.removed-neutral {
+      background: #F1F5F9;
+      border-color: #E2E8F0;
+      color: #475569;
+      text-decoration: line-through;
+    }
+
+    .diff-tag {
+      flex-shrink: 0;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    /* ================= REDLINE EMAIL BUILDER ================= */
+    .redline-grid {
+      display: grid;
+      grid-template-columns: 0.92fr 1.15fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    .form-field {
+      margin-bottom: 14px;
+    }
+
+    .form-field label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+      margin-bottom: 6px;
+    }
+
+    .form-field .input-control,
+    .form-field .select-control {
+      width: 100%;
+    }
+
+    .email-preview-textarea {
+      width: 100%;
+      min-height: 440px;
+      border: 1px solid var(--border-light);
+      border-radius: 10px;
+      padding: 16px;
+      font-family: var(--font-sans);
+      font-size: 0.9rem;
+      line-height: 1.65;
+      color: var(--text-primary);
+      background: #F8FAFC;
+      resize: vertical;
+      outline: none;
+    }
+
+    .email-preview-textarea:focus {
+      border-color: var(--accent-blue);
+      background: #FFFFFF;
+    }
+
+    .staged-clause-item {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      background: #F8FAFC;
+      border: 1px solid var(--border-light);
+      border-radius: 8px;
+      margin-bottom: 8px;
+      font-size: 0.82rem;
+    }
+
+    /* ================= SAVED AUDITS VAULT ================= */
+    .vault-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+      gap: 16px;
+    }
+
+    .vault-card {
+      background: #FFFFFF;
+      border: 1px solid var(--border-light);
+      border-radius: 12px;
+      padding: 18px 20px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .vault-card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .vault-title {
+      margin: 0 0 4px;
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .vault-meta {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .risk-score-pill {
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    .vault-snippet {
+      font-size: 0.83rem;
+      color: var(--text-secondary);
+      background: #F8FAFC;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid #F1F5F9;
+      line-height: 1.5;
+      margin: 0;
+    }
+
+    .vault-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: auto;
+      padding-top: 4px;
+    }
+
+    .empty-state {
+      background: #FFFFFF;
+      border: 1px dashed var(--border-slate);
+      border-radius: 14px;
+      padding: 48px 24px;
+      text-align: center;
+      color: var(--text-muted);
+    }
+
+    .empty-state h3 {
+      margin: 12px 0 6px;
+      color: var(--text-primary);
+      font-size: 1.05rem;
+    }
+
+    /* Toast Notification */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      z-index: 999;
+      background: #0F172A;
+      color: #FFFFFF;
+      padding: 11px 18px;
+      border-radius: 10px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.25);
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: all 0.2s ease;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Responsive */
+    @media (max-width: 1024px) {
+      .hero-card {
+        grid-template-columns: 1fr;
+        padding: 32px 26px;
+      }
+      .templates-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .scanner-grid,
+      .redline-grid,
+      .diff-editors {
+        grid-template-columns: 1fr;
+      }
+      .doc-viewer-shell,
+      .inspector-body {
+        height: auto;
+        max-height: 560px;
+      }
+      .diff-kpis {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (max-width: 640px) {
+      .topbar-inner {
+        padding: 0 14px;
+        gap: 12px;
+      }
+      .main-container {
+        padding: 18px 14px 48px;
+      }
+      .templates-grid,
+      .telemetry-grid,
+      .diff-kpis {
+        grid-template-columns: 1fr;
+      }
+      .telemetry-top {
+        grid-template-columns: 1fr;
+        justify-items: center;
+        text-align: center;
+      }
+      .vault-list {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ================= TOP NAVIGATION BAR ================= -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" id="brandHomeLink" role="button" tabindex="0">
+        <span class="brand-icon" aria-hidden="true">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+            <path d="m9 12 2 2 4-4"></path>
+          </svg>
+        </span>
+        <span>ClauseShield</span>
+      </a>
+
+      <nav class="nav-tabs" role="tablist" aria-label="Primary Navigation">
+        <button class="nav-tab active" data-tab="overview" role="tab" aria-selected="true">Overview</button>
+        <button class="nav-tab" data-tab="scanner" role="tab" aria-selected="false">Live Scanner</button>
+        <button class="nav-tab" data-tab="diff" role="tab" aria-selected="false">Policy Diff Lab</button>
+        <button class="nav-tab" data-tab="redline" role="tab" aria-selected="false">
+          Redline Email Builder
+          <span class="nav-pill" id="redlineNavCount" style="display:none;">0</span>
+        </button>
+        <button class="nav-tab" data-tab="vault" role="tab" aria-selected="false">
+          Saved Audits Vault
+          <span class="nav-pill" id="vaultNavCount">0</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="main-container">
+
+    <!-- ================= VIEW 1: OVERVIEW ================= -->
+    <section id="view-overview" class="view-section active">
+      <div class="hero-card">
+        <div class="hero-left">
+          <div class="hero-badge">UNIVERSAL CONTRACT &amp; AGREEMENT INTELLIGENCE</div>
+          <h1 class="hero-headline">Stop Signing Away Your Rights in Fine Print.</h1>
+          <p class="hero-subtitle">
+            Before you sign an employment offer, freelance contract, NDA, SaaS terms, loan agreement, or lease, scan the fine print locally in your browser. Detect hidden auto-renewals, IP grabs, non-competes, unilateral termination, and liability traps—and generate polite counter-proposals in seconds.
+          </p>
+          <div class="hero-ctas">
+            <button class="btn-primary-hero" id="btnLaunchScanner">
+              Launch Live Scanner
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+            </button>
+            <button class="btn-secondary-hero" id="btnScrollTemplates">
+              Explore Contract Templates
+            </button>
+          </div>
+        </div>
+
+        <div class="hero-right-panel">
+          <div class="telemetry-grid">
+            <div class="metric-tile">
+              <div class="metric-value">32 Rules</div>
+              <div class="metric-label">6 Risk Categories + Safe-Harbor</div>
+            </div>
+            <div class="metric-tile">
+              <div class="metric-value">&lt; 15 ms</div>
+              <div class="metric-label">Instant Offline Browser Scan</div>
+            </div>
+            <div class="metric-tile">
+              <div class="metric-value">Regex NER</div>
+              <div class="metric-label">Extracts ₹/$, % &amp; Notice Days</div>
+            </div>
+            <div class="metric-tile">
+              <div class="metric-value">1-Click</div>
+              <div class="metric-label">Redline Negotiation Email</div>
+            </div>
+          </div>
+
+          <div class="preview-box">
+            <div class="preview-header">
+              <span class="crimson-badge"><span class="pulse-dot"></span> LIVE DETECTION PREVIEW</span>
+              <span class="preview-title">Contractor &amp; Employment Analysis</span>
+            </div>
+            <p class="preview-snippet">
+              "<span class="preview-hl-danger">All inventions, code, and creative works created by Contractor—even outside working hours—shall belong exclusively to Company in perpetuity.</span> However, <span class="preview-hl-safe">pre-existing open-source libraries are not transferred and Contractor retains full ownership of prior tools.</span>"
+            </p>
+            <div class="preview-pills">
+              <span class="mini-pill-danger">● IP Grab</span>
+              <span class="mini-pill-safe">✓ Safe-Harbor</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Universal Contract & Agreement Templates -->
+      <div class="templates-section" id="templatesSection">
+        <div class="section-header">
+          <div>
+            <h2 class="section-title">Universal Contract &amp; Agreement Templates</h2>
+            <p class="section-sub">Load a realistic workplace, commercial, or consumer agreement into the offline scanner to inspect traps and generate redlines.</p>
+          </div>
+        </div>
+
+        <div class="templates-grid">
+          <article class="template-card">
+            <div class="tpl-icon-wrap" style="background:#EDE9FE; color:#7C3AED; border-color:#DDD6FE;">
+              <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect>
+                <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path>
+              </svg>
+            </div>
+            <h3 class="tpl-title">Full-Time Job Offer</h3>
+            <p class="tpl-desc">Employment contract with broad post-termination non-compete, at-will termination without severance, and off-hours IP assignment.</p>
+            <button class="btn-tpl-scan" data-template="fulltime">Scan</button>
+          </article>
+
+          <article class="template-card">
+            <div class="tpl-icon-wrap" style="background:#EFF6FF; color:#2563EB; border-color:#BFDBFE;">
+              <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                <polyline points="14 2 14 8 20 8"></polyline>
+                <line x1="16" y1="13" x2="8" y2="13"></line>
+                <line x1="16" y1="17" x2="8" y2="17"></line>
+              </svg>
+            </div>
+            <h3 class="tpl-title">Freelance &amp; Client Contract</h3>
+            <p class="tpl-desc">Independent contractor agreement featuring net-90 payment delays, unlimited revisions, Kill-Fee omission, and full IP transfer before final payment.</p>
+            <button class="btn-tpl-scan" data-template="freelance">Scan</button>
+          </article>
+
+          <article class="template-card">
+            <div class="tpl-icon-wrap" style="background:#FAE8FF; color:#C026D3; border-color:#F5D0FE;">
+              <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+              </svg>
+            </div>
+            <h3 class="tpl-title">Mutual / One-Way NDA</h3>
+            <p class="tpl-desc">Non-disclosure agreement with perpetual confidentiality obligations, broad residual-knowledge restrictions, and one-sided indemnification.</p>
+            <button class="btn-tpl-scan" data-template="nda">Scan</button>
+          </article>
+
+          <article class="template-card">
+            <div class="tpl-icon-wrap" style="background:#FEF3C7; color:#D97706; border-color:#FDE68A;">
+              <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="1" y="4" width="22" height="16" rx="2" ry="2"></rect>
+                <line x1="1" y1="10" x2="23" y2="10"></line>
+              </svg>
+            </div>
+            <h3 class="tpl-title">SaaS &amp; App Terms of Service</h3>
+            <p class="tpl-desc">Software subscription and privacy policy with silent auto-renewal price hikes, mandatory binding arbitration, and third-party data monetization.</p>
+            <button class="btn-tpl-scan" data-template="saas">Scan</button>
+          </article>
+
+          <article class="template-card">
+            <div class="tpl-icon-wrap" style="background:#E0F2FE; color:#0284C7; border-color:#BAE6FD;">
+              <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M22 10v6M2 10l10-5 10 5-10 5z"></path>
+                <path d="M6 12v5c3 3 9 3 12 0v-5"></path>
+              </svg>
+            </div>
+            <h3 class="tpl-title">Internship Agreement</h3>
+            <p class="tpl-desc">Stipend/unpaid internship contract containing training-bond penalties, unpaid overtime, and portfolio showcase bans.</p>
+            <button class="btn-tpl-scan" data-template="internship">Scan</button>
+          </article>
+
+          <article class="template-card">
+            <div class="tpl-icon-wrap" style="background:#FEE2E2; color:#DC2626; border-color:#FECACA;">
+              <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+                <polyline points="9 22 9 12 15 12 15 22"></polyline>
+              </svg>
+            </div>
+            <h3 class="tpl-title">Rental &amp; Lease Agreement</h3>
+            <p class="tpl-desc">Residential/commercial lease with 11-month lock-in, 100% security deposit forfeiture, and unilateral rent escalation.</p>
+            <button class="btn-tpl-scan" data-template="lease">Scan</button>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= VIEW 2: LIVE SCANNER ================= -->
+    <section id="view-scanner" class="view-section">
+      <div class="scanner-toolbar">
+        <div class="toolbar-group">
+          <input type="text" id="scannerDocTitle" class="input-control doc-title-input" value="Full-Time Employment Offer — Vertex Cloud Systems" placeholder="Document title..." aria-label="Document title" />
+          <select id="sampleSwitcher" class="select-control" aria-label="Load Sample Contract">
+            <option value="">Load Sample Template...</option>
+            <option value="fulltime" selected>Full-Time Job Offer</option>
+            <option value="freelance">Freelance &amp; Client Contract</option>
+            <option value="nda">Mutual / One-Way NDA</option>
+            <option value="saas">SaaS &amp; App Terms of Service</option>
+            <option value="internship">Internship Agreement</option>
+            <option value="lease">Rental &amp; Lease Agreement</option>
+          </select>
+          <label class="dropzone-inline" id="txtDropzone" title="Upload or drop a .txt contract file">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+            <span>Upload .TXT</span>
+            <input type="file" id="txtFileInput" accept=".txt,text/plain" />
+          </label>
+        </div>
+        <div class="toolbar-group">
+          <button class="btn" id="btnClearScanner">Clear</button>
+          <button class="btn btn-primary" id="btnSaveToVault">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path><polyline points="17 21 17 13 7 13 7 21"></polyline><polyline points="7 3 7 8 15 8"></polyline></svg>
+            Save to Vault
+          </button>
+        </div>
+      </div>
+
+      <div class="scanner-grid">
+        <!-- Left Pane: Annotated Document Viewer + Minimap -->
+        <div class="pane-card">
+          <div class="pane-header">
+            <div class="pane-title">
+              <span>Annotated Document Viewer</span>
+              <span class="scan-speed-badge" id="scanTimeBadge">0.8 ms</span>
+            </div>
+            <div class="mode-toggle" role="group" aria-label="Document View Mode">
+              <button class="mode-btn active" id="btnModeAnnotated">Annotated View</button>
+              <button class="mode-btn" id="btnModeEdit">Edit / Paste Text</button>
+            </div>
+          </div>
+
+          <div class="doc-viewer-shell" id="docViewerShell">
+            <div class="doc-annotated" id="docAnnotated"></div>
+            <textarea class="doc-raw-editor" id="docRawEditor" placeholder="Paste any contract, lease, offer letter, or terms of service here..."></textarea>
+            <div class="doc-minimap" id="docMinimap" title="Click anywhere to jump to clause">
+              <div class="minimap-viewport" id="minimapViewport"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Pane: Risk Telemetry & Clause Inspector -->
+        <div class="pane-card">
+          <div class="pane-header">
+            <div class="pane-title">Risk Telemetry &amp; Clause Inspector</div>
+            <button class="btn btn-sm" id="btnGoToRedline" style="color:#1D4ED8; border-color:#BFDBFE; background:#EFF6FF;">
+              Open Redline Builder (<span id="inspectorSelectedCount">0</span>)
+            </button>
+          </div>
+
+          <div class="inspector-body" id="inspectorBody">
+            <!-- Risk Score Gauge + Readability Meter -->
+            <div class="telemetry-top">
+              <div class="gauge-wrap">
+                <svg class="gauge-svg" viewBox="0 0 106 106">
+                  <circle class="gauge-bg" cx="53" cy="53" r="43"></circle>
+                  <circle class="gauge-fg" id="gaugeCircle" cx="53" cy="53" r="43" stroke-dasharray="270.18" stroke-dashoffset="270.18"></circle>
+                </svg>
+                <div class="gauge-center">
+                  <div class="gauge-score" id="gaugeScoreVal">0</div>
+                  <div class="gauge-label" id="gaugeRiskLabel">LOW</div>
+                </div>
+              </div>
+
+              <div class="readability-box">
+                <h4>
+                  <span>Readability &amp; Legalese Meter</span>
+                  <span id="obfuscationLevelTag" style="font-size:0.75rem; font-weight:700; color:#D97706;">Moderate</span>
+                </h4>
+                <div class="obfuscation-bar-bg">
+                  <div class="obfuscation-bar-fill" id="obfuscationBarFill" style="width:0%; background:#D97706;"></div>
+                </div>
+                <div class="readability-stats">
+                  <div class="r-stat">
+                    <div class="r-stat-val" id="statFkGrade">0.0</div>
+                    <div class="r-stat-lbl">FK Grade</div>
+                  </div>
+                  <div class="r-stat">
+                    <div class="r-stat-val" id="statAvgSent">0</div>
+                    <div class="r-stat-lbl">Words/Sent</div>
+                  </div>
+                  <div class="r-stat">
+                    <div class="r-stat-val" id="statJargon">0%</div>
+                    <div class="r-stat-lbl">Jargon</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Extracted Monetary & Deadline NER -->
+            <div class="ner-strip">
+              <div class="ner-strip-title">Extracted Figures, Penalties &amp; Notice Periods (Regex NER)</div>
+              <div class="ner-badges" id="globalNerBadges"></div>
+            </div>
+
+            <!-- Category Filter Pills -->
+            <div class="filter-pills" id="categoryFilterPills"></div>
+
+            <!-- Clause Cards -->
+            <div class="clause-list" id="clauseList"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= VIEW 3: POLICY DIFF LAB ================= -->
+    <section id="view-diff" class="view-section">
+      <div class="diff-toolbar">
+        <div>
+          <h2 class="section-title" style="font-size:1.15rem;">Policy Diff Lab — LCS Sentence Comparison</h2>
+          <p class="section-sub">Detects newly added risk traps and quietly removed user protections between contract revisions.</p>
+        </div>
+        <div class="toolbar-group">
+          <select id="diffPresetSelect" class="select-control" aria-label="Load Diff Preset">
+            <option value="employment_v2">Preset: Employment Offer v1 vs. Final Contract</option>
+            <option value="saas_v2">Preset: SaaS Terms Update (2025 vs. 2026)</option>
+            <option value="custom">Clear Editors</option>
+          </select>
+          <button class="btn btn-primary" id="btnRunDiff">Compare Policies</button>
+        </div>
+      </div>
+
+      <div class="diff-editors">
+        <div class="diff-editor-card">
+          <div class="pane-header">
+            <div class="pane-title">Original Policy (v1)</div>
+          </div>
+          <textarea id="diffOriginalInput" placeholder="Paste original policy text..."></textarea>
+        </div>
+        <div class="diff-editor-card">
+          <div class="pane-header">
+            <div class="pane-title">Updated Policy (v2)</div>
+          </div>
+          <textarea id="diffUpdatedInput" placeholder="Paste updated policy text..."></textarea>
+        </div>
+      </div>
+
+      <div class="diff-kpis">
+        <div class="diff-kpi">
+          <div class="diff-kpi-val" id="diffKpiAdded">0</div>
+          <div class="diff-kpi-lbl">Added Sentences</div>
+        </div>
+        <div class="diff-kpi">
+          <div class="diff-kpi-val" id="diffKpiRemoved">0</div>
+          <div class="diff-kpi-lbl">Removed Sentences</div>
+        </div>
+        <div class="diff-kpi" style="border-color:#FECACA; background:#FEF2F2;">
+          <div class="diff-kpi-val" style="color:#DC2626;" id="diffKpiNewTraps">0</div>
+          <div class="diff-kpi-lbl" style="color:#991B1B;">Newly Added Traps</div>
+        </div>
+        <div class="diff-kpi" style="border-color:#A7F3D0; background:#ECFDF5;">
+          <div class="diff-kpi-val" style="color:#059669;" id="diffKpiRemovedProt">0</div>
+          <div class="diff-kpi-lbl" style="color:#065F46;">Removed Protections</div>
+        </div>
+      </div>
+
+      <div class="diff-output-card">
+        <div class="pane-header">
+          <div class="pane-title">Sentence-Level LCS Diff Analysis</div>
+          <span class="section-sub" style="font-size:0.78rem;">Red/Amber = Newly Added Trap · Green = Removed User Protection</span>
+        </div>
+        <div class="diff-lines" id="diffOutputLines"></div>
+      </div>
+    </section>
+
+    <!-- ================= VIEW 4: REDLINE EMAIL BUILDER ================= -->
+    <section id="view-redline" class="view-section">
+      <div class="redline-grid">
+        <div class="pane-card">
+          <div class="pane-header">
+            <div class="pane-title">Counter-Proposal Configuration</div>
+            <button class="btn btn-sm" id="btnClearRedlines">Clear All</button>
+          </div>
+          <div style="padding:18px;">
+            <div class="form-field">
+              <label for="redlineRecipientRole">Recipient Role</label>
+              <select id="redlineRecipientRole" class="select-control">
+                <option value="hr">HR / Hiring Manager</option>
+                <option value="client">Client / Project Lead</option>
+                <option value="legal">Legal / Counterparty Counsel</option>
+                <option value="landlord">Landlord / Property Manager</option>
+                <option value="billing">Vendor / Billing Support</option>
+              </select>
+            </div>
+            <div class="form-field">
+              <label for="redlineRecipientEmail">Recipient Email (Optional, for Mail App)</label>
+              <input type="email" id="redlineRecipientEmail" class="input-control" placeholder="e.g. talent@company.com" />
+            </div>
+            <div class="form-field">
+              <label for="redlineDocRef">Agreement / Offer Title</label>
+              <input type="text" id="redlineDocRef" class="input-control" value="Full-Time Employment Offer — Vertex Cloud Systems" />
+            </div>
+            <div class="form-field">
+              <label for="redlineSenderName">Your Name</label>
+              <input type="text" id="redlineSenderName" class="input-control" placeholder="e.g. Jordan Patel" />
+            </div>
+
+            <div style="margin-top:18px; border-top:1px solid var(--border-light); padding-top:14px;">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+                <span style="font-size:0.84rem; font-weight:700;">Selected Clauses (<span id="stagedRedlineCount">0</span>)</span>
+                <button class="btn btn-sm" id="btnImportAllRisks">Import All Flagged Clauses</button>
+              </div>
+              <div id="stagedRedlineList"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="pane-card">
+          <div class="pane-header">
+            <div class="pane-title">Generated Polite Redline Email</div>
+            <div class="toolbar-group">
+              <button class="btn btn-sm" id="btnCopyEmail">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                Copy Email
+              </button>
+              <a class="btn btn-sm btn-primary" id="btnMailtoLink" href="mailto:" style="text-decoration:none;">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg>
+                Open in Mail App
+              </a>
+            </div>
+          </div>
+          <div style="padding:18px;">
+            <div class="form-field">
+              <label for="emailSubjectInput">Email Subject</label>
+              <input type="text" id="emailSubjectInput" class="input-control" />
+            </div>
+            <div class="form-field" style="margin-bottom:0;">
+              <label for="emailBodyTextarea">Email Body (Editable)</label>
+              <textarea id="emailBodyTextarea" class="email-preview-textarea"></textarea>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= VIEW 5: SAVED AUDITS VAULT ================= -->
+    <section id="view-vault" class="view-section">
+      <div class="section-header" style="margin-bottom:22px;">
+        <div>
+          <h2 class="section-title">Saved Audits Vault</h2>
+          <p class="section-sub">Offline contract audit reports persisted locally in your browser's <code>localStorage</code>.</p>
+        </div>
+        <button class="btn btn-primary" id="btnVaultNewScan">+ New Contract Scan</button>
+      </div>
+      <div id="vaultContainer"></div>
+    </section>
+
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      /* ==========================================================================
+         1. CATEGORY METADATA & 22 DETECTION RULES (+ SAFE-HARBOR)
+         ========================================================================== */
+      const CATEGORIES = {
+        auto_renewal: {
+          id: "auto_renewal",
+          label: "Auto-Renewal & Billing",
+          color: "#D97706",
+          bg: "#FEF3C7",
+          border: "#F59E0B"
+        },
+        deposits: {
+          id: "deposits",
+          label: "Deposits & No-Refunds",
+          color: "#DC2626",
+          bg: "#FEE2E2",
+          border: "#EF4444"
+        },
+        ip_ownership: {
+          id: "ip_ownership",
+          label: "IP & Work Ownership",
+          color: "#7C3AED",
+          bg: "#EDE9FE",
+          border: "#8B5CF6"
+        },
+        data_privacy: {
+          id: "data_privacy",
+          label: "Data Selling & Privacy",
+          color: "#0284C7",
+          bg: "#E0F2FE",
+          border: "#0EA5E9"
+        },
+        lock_in: {
+          id: "lock_in",
+          label: "Lock-In & Non-Compete",
+          color: "#EA580C",
+          bg: "#FFEDD5",
+          border: "#F97316"
+        },
+        unilateral: {
+          id: "unilateral",
+          label: "Unilateral Changes & Waivers",
+          color: "#C026D3",
+          bg: "#FAE8FF",
+          border: "#D946EF"
+        },
+        safe_harbor: {
+          id: "safe_harbor",
+          label: "Safe-Harbor Protection",
+          color: "#059669",
+          bg: "#D1FAE5",
+          border: "#10B981"
+        }
+      };
+
+      // 32 distinct universal rules across 6 core risk categories
+      const RISK_RULES = [
+        // Category 1: Auto-Renewal & Billing (5 rules)
+        {
+          id: "R01",
+          category: "auto_renewal",
+          severity: "high",
+          weight: 14,
+          title: "Silent Automatic Renewal Without Reminder",
+          regex: /\b(automatically\s+renew|auto-?renew(?:s|al)?|successive\s+(?:\d+[- ]?(?:month|year)\s+)?terms?|recurring\s+(?:charge|billing)|without\s+reminder\s+notice)\b/i,
+          explain: "Contract renews automatically without advance reminder or explicit consent, locking you into another billing cycle.",
+          redline: "Replace silent automatic renewal with advance email reminder 15 days prior and explicit opt-in renewal."
+        },
+        {
+          id: "R02",
+          category: "auto_renewal",
+          severity: "medium",
+          weight: 10,
+          title: "Strict Cancellation Window",
+          regex: /\b(unless\s+cancell?ed\s+(?:in\s+writing\s+)?at\s+least\s+\d+|failure\s+to\s+cancel|charged\s+the\s+full\s+annual)\b/i,
+          explain: "Requires advance cancellation notice within a narrow window or triggers a full-term charge.",
+          redline: "Allow cancellation anytime up to 24 hours before renewal via self-serve portal or simple email."
+        },
+        {
+          id: "R03",
+          category: "auto_renewal",
+          severity: "high",
+          weight: 13,
+          title: "Trial Conversion / Automatic Price Escalation",
+          regex: /\b(free\s+trial\s+converts|automatically\s+billed\s+at|rent\s+escalation|annual\s+(?:rent\s+)?escalation|increase\s+fees\s+by\s+\d+%|auto-?renewal\s+price\s+hike)\b/i,
+          explain: "Silently converts a free trial into a paid plan or enforces an automatic fee or rent hike.",
+          redline: "Require explicit user confirmation prior to billing conversion and cap or require mutual consent for price increases."
+        },
+        {
+          id: "R04",
+          category: "auto_renewal",
+          severity: "medium",
+          weight: 9,
+          title: "Compounding Late Fees & Surcharges",
+          regex: /\b(late\s+fee|compound\s+interest|administrative\s+surcharge|penalty\s+per\s+day)\b/i,
+          explain: "Imposes steep compounding penalties or daily surcharges for delayed payments.",
+          redline: "Include a 5-day grace period and cap late fees at a reasonable flat percentage."
+        },
+        {
+          id: "R23",
+          category: "auto_renewal",
+          severity: "high",
+          weight: 13,
+          title: "Net-60 / Net-90 Delayed Payment & Withholding",
+          regex: /\b(net[- ]?(?:60|90|120)|paid\s+within\s+(?:60|90|120)\s+days|paid\s+only\s+upon\s+receipt\s+from\s+end\s+client|withhold\s+payment\s+indefinitely)\b/i,
+          explain: "Delays contractor or vendor payouts by 60–90+ days or ties your payment to when the client gets paid.",
+          redline: "Set payment terms to Net-15 or Net-30 from invoice date, independent of third-party client collections."
+        },
+
+        // Category 2: Deposits & No-Refunds (5 rules)
+        {
+          id: "R05",
+          category: "deposits",
+          severity: "high",
+          weight: 17,
+          title: "Deposit or Earned Pay Forfeiture Trap",
+          regex: /\b(forfeit(?:s|ed|ure)?\s+(?:\d+%\s+of\s+)?(?:the\s+|any\s+)?(?:security\s+deposit|prize\s+money|bonus|stipend|earned\s+fees)|deposit\s+shall\s+not\s+be\s+returned|withhold\s+100%)\b/i,
+          explain: "Allows withholding or forfeiting up to 100% of your security deposit, earned bonus, or milestone pay.",
+          redline: "Ensure security deposits are 100% refundable within 14 days of move-out and earned compensation is never forfeited."
+        },
+        {
+          id: "R06",
+          category: "deposits",
+          severity: "high",
+          weight: 13,
+          title: "Strict No-Refund Policy",
+          regex: /\b(strictly\s+non-?refundable|non-?refundable|no\s+refunds?|all\s+sales\s+are\s+final|under\s+no\s+circumstances\s+(?:shall|will).*refund)\b/i,
+          explain: "Bars refunds entirely, even if service quality fails or you cancel shortly after renewal.",
+          redline: "Provide pro-rated refunds for unused months or full refund within 14 days of accidental renewal."
+        },
+        {
+          id: "R07",
+          category: "deposits",
+          severity: "medium",
+          weight: 11,
+          title: "Arbitrary Deposit Deductions",
+          regex: /\b(deduct\s+(?:painting|cleaning|refurbishment)|painting\s+and\s+refurbishment\s+charges|arbitrary\s+deduction)\b/i,
+          explain: "Permits discretionary charges for routine painting, cleaning, or refurbishment out of your deposit.",
+          redline: "Exempt normal wear and tear from deductions and require itemized third-party receipts for any repair charges."
+        },
+        {
+          id: "R24",
+          category: "deposits",
+          severity: "high",
+          weight: 15,
+          title: "Training Bond & Liquidated Damages Penalty",
+          regex: /\b(training\s+bond|liquidated\s+damages|reimburse\s+training\s+costs|pay\s+a\s+penalty\s+of)\b/i,
+          explain: "Forces you to pay steep training-bond fees or liquidated damages if you leave before a fixed period.",
+          redline: "Remove training-bond repayment penalties or restrict reimbursement strictly to verifiable external certification fees, pro-rated over time."
+        },
+        {
+          id: "R25",
+          category: "deposits",
+          severity: "high",
+          weight: 13,
+          title: "Missing Kill-Fee / Unpaid Cancellation",
+          regex: /\b(no\s+kill\s+fee|without\s+a\s+kill\s+fee|cancel\s+(?:the\s+)?project\s+without\s+compensating|forfeit\s+unpaid\s+milestone)\b/i,
+          explain: "Lets a client cancel mid-project without paying a kill-fee or compensating for work already performed.",
+          redline: "Include a 25%–50% kill-fee on cancelled milestones plus full payment for all hours/deliverables completed up to cancellation."
+        },
+
+        // Category 3: IP & Work Ownership (5 rules)
+        {
+          id: "R08",
+          category: "ip_ownership",
+          severity: "high",
+          weight: 16,
+          title: "Perpetual Royalty-Free IP License",
+          regex: /\b(perpetual,?\s+(?:irrevocable,?\s+)?(?:worldwide,?\s+)?royalty-?free|sublicensable\s+license|monetize\s+all\s+submissions\s+without\s+compensation)\b/i,
+          explain: "Grants permanent, global, royalty-free rights to commercialize or sublicense your work without additional compensation.",
+          redline: "Limit license strictly to agreed deliverables or internal evaluation; you retain ownership of underlying tools and background IP."
+        },
+        {
+          id: "R09",
+          category: "ip_ownership",
+          severity: "high",
+          weight: 17,
+          title: "Off-Hours & Personal-Device IP Grab",
+          regex: /\b(during\s+or\s+outside\s+working\s+hours|even\s+outside\s+working\s+hours|personal\s+(?:equipment|devices?)|work\s+made\s+for\s+hire|assigned\s+irrevocably\s+and\s+perpetually|belong\s+exclusively\s+to\s+company\s+in\s+perpetuity)\b/i,
+          explain: "Claims ownership over inventions, code, or creative works you build on your own time and personal devices.",
+          redline: "Restrict IP assignment strictly to deliverables created within working hours using company resources for assigned tasks."
+        },
+        {
+          id: "R10",
+          category: "ip_ownership",
+          severity: "medium",
+          weight: 10,
+          title: "Moral Rights Waiver",
+          regex: /\b(waive\s+all\s+moral\s+rights|without\s+attribution|commercialize\s+without\s+credit)\b/i,
+          explain: "Strips your right to attribution or protection against distortion of your creative or technical work.",
+          redline: "Preserve author attribution rights where customary and permit factual portfolio credit."
+        },
+        {
+          id: "R26",
+          category: "ip_ownership",
+          severity: "high",
+          weight: 15,
+          title: "Pre-Payment Full IP Transfer",
+          regex: /\b(transfer(?:s|red)?\s+all\s+intellectual\s+property\s+upon\s+creation|irrespective\s+of\s+payment\s+status|all\s+ip\s+transfers?\s+prior\s+to\s+final\s+payment)\b/i,
+          explain: "Transfers ownership of your work to the client immediately upon creation—before you have been paid.",
+          redline: "Condition full IP transfer expressly upon receipt of 100% of agreed final payment."
+        },
+        {
+          id: "R27",
+          category: "ip_ownership",
+          severity: "medium",
+          weight: 9,
+          title: "Portfolio & Case-Study Showcase Ban",
+          regex: /\b(prohibited\s+from\s+displaying|portfolio\s+showcase|may\s+not\s+reference\s+or\s+showcase|no\s+case[- ]study)\b/i,
+          explain: "Prevents you from showing completed non-confidential work in your portfolio, resume, or case studies.",
+          redline: "Allow non-confidential deliverables to be showcased in personal portfolios and resumes once publicly launched."
+        },
+
+        // Category 4: Data Selling & Privacy (4 rules)
+        {
+          id: "R11",
+          category: "data_privacy",
+          severity: "high",
+          weight: 15,
+          title: "Third-Party Data Monetization & Broker Sharing",
+          regex: /\b(third-?party\s+data\s+(?:brokers?|monetization)|sell\s+or\s+rent|monetize\s+(?:user|personal)\s+data|share\s+personal\s+data\s+with\s+affiliates.*marketing)\b/i,
+          explain: "Permits selling, renting, or monetizing your personal profile with data brokers and commercial advertisers.",
+          redline: "Commit that personal data will never be sold or shared with third-party data brokers or advertisers."
+        },
+        {
+          id: "R12",
+          category: "data_privacy",
+          severity: "medium",
+          weight: 11,
+          title: "Invasive Tracking & Fingerprinting",
+          regex: /\b(cross-?site\s+tracking|device\s+fingerprint|location\s+history|keystrokes|biometric\s+identifiers)\b/i,
+          explain: "Collects persistent behavioral telemetry, device fingerprints, or location history beyond core functionality.",
+          redline: "Restrict telemetry strictly to essential diagnostics with an easy opt-out for analytics and tracking."
+        },
+        {
+          id: "R13",
+          category: "data_privacy",
+          severity: "high",
+          weight: 13,
+          title: "AI Training on User Submissions",
+          regex: /\b(train\s+artificial\s+intelligence|machine\s+learning\s+models|prompts\s+and\s+uploads)\b/i,
+          explain: "Uses your private notes, code, or uploaded documents to train commercial AI/ML models.",
+          redline: "Provide an explicit opt-out (or default exclusion) so user content is not used for AI model training."
+        },
+        {
+          id: "R28",
+          category: "data_privacy",
+          severity: "high",
+          weight: 14,
+          title: "Perpetual NDA & Residual-Knowledge Restriction",
+          regex: /\b(perpetual\s+confidentiality|confidentiality\s+obligations?\s+.*in\s+perpetuity|residual\s+knowledge|unaided\s+memory)\b/i,
+          explain: "Binds you to confidentiality forever (rather than 2–5 years) and restricts general skills retained in unaided memory.",
+          redline: "Cap NDA duration at 3 years (except trade secrets) and include a standard residual-knowledge clause for unaided memory."
+        },
+
+        // Category 5: Lock-In & Non-Compete (6 rules)
+        {
+          id: "R14",
+          category: "lock_in",
+          severity: "high",
+          weight: 15,
+          title: "Mandatory Lock-In & Exit Penalty",
+          regex: /\b(lock-?in\s+period|minimum\s+stay|early\s+termination\s+penalty|pay\s+(?:the\s+)?remaining\s+months)\b/i,
+          explain: "Traps you for a fixed duration and imposes heavy financial penalties if you must leave early.",
+          redline: "Reduce lock-in or allow early exit without penalty upon providing 30 days written notice or finding a replacement."
+        },
+        {
+          id: "R15",
+          category: "lock_in",
+          severity: "high",
+          weight: 15,
+          title: "Post-Termination Non-Compete",
+          regex: /\b(non-?compete|competing\s+(?:software|ai|business|services)|shall\s+not\s+engage\s+with\s+any\s+competitor)\b/i,
+          explain: "Restricts your future employment, clients, or freelance work in the same industry after the contract ends.",
+          redline: "Remove post-termination non-compete restrictions entirely, relying on standard confidentiality and IP protections instead."
+        },
+        {
+          id: "R16",
+          category: "lock_in",
+          severity: "medium",
+          weight: 10,
+          title: "Broad Non-Solicitation & Exclusivity",
+          regex: /\b(non-?solicitation|exclusive\s+basis|prohibited\s+from\s+freelancing|cannot\s+work\s+with\s+any\s+other)\b/i,
+          explain: "Blocks you from pursuing side projects, independent clients, or non-conflicting work.",
+          redline: "Narrow non-solicitation to active direct contacts for 6–12 months and allow non-conflicting outside work."
+        },
+        {
+          id: "R17",
+          category: "lock_in",
+          severity: "medium",
+          weight: 10,
+          title: "Excessive Notice Period",
+          regex: /\b((?:45|60|90)\s+days?\s+(?:written\s+)?notice|serve\s+full\s+notice)\b/i,
+          explain: "Demands an unusually long 45–90 day exit notice period, delaying transitions to new roles or leases.",
+          redline: "Reduce notice period to a mutual 14 or 30 days."
+        },
+        {
+          id: "R29",
+          category: "lock_in",
+          severity: "high",
+          weight: 13,
+          title: "Unpaid Overtime & All-Hours Availability",
+          regex: /\b(unpaid\s+overtime|exempt\s+from\s+overtime|all-?hours\s+availability|24\/7\s+availability|on-?call\s+without\s+additional\s+compensation)\b/i,
+          explain: "Requires unlimited overtime or round-the-clock availability without overtime pay or time-off in lieu.",
+          redline: "Define standard core working hours and specify compensatory time off or overtime compensation for urgent after-hours work."
+        },
+        {
+          id: "R30",
+          category: "lock_in",
+          severity: "medium",
+          weight: 11,
+          title: "Unlimited Revisions & Scope Creep",
+          regex: /\b(unlimited\s+revisions|unlimited\s+rounds\s+of\s+edits|until\s+client\s+is\s+fully\s+satisfied\s+without\s+additional\s+fee)\b/i,
+          explain: "Exposes freelancers and agencies to endless unpaid revisions based on subjective satisfaction.",
+          redline: "Cap included revisions at 2–3 structured rounds per milestone, with additional revisions billed at an agreed hourly rate."
+        },
+
+        // Category 6: Unilateral Changes & Waivers (7 rules)
+        {
+          id: "R18",
+          category: "unilateral",
+          severity: "high",
+          weight: 13,
+          title: "Unilateral Modification Without Notice",
+          regex: /\b(modify\s+(?:these\s+terms|hostel\s+rules|lease\s+rules).*at\s+any\s+time|without\s+prior\s+notice|continued\s+(?:use|residency)\s+constitutes\s+acceptance|reserves?\s+sole\s+discretion)\b/i,
+          explain: "Lets the other party rewrite prices, rules, or terms anytime without warning—and treats your silence as agreement.",
+          redline: "Require at least 30 days advance written notice for material changes, with a penalty-free right to terminate if you disagree."
+        },
+        {
+          id: "R19",
+          category: "unilateral",
+          severity: "high",
+          weight: 14,
+          title: "Mandatory Binding Arbitration & Class-Action Waiver",
+          regex: /\b(binding\s+arbitration|waive\s+(?:your|all)\s+rights?\s+to\s+(?:class\s+action|jury\s+trial)|class[- ]action\s+waiver)\b/i,
+          explain: "Forces disputes into private arbitration and strips your right to join class actions or public court proceedings.",
+          redline: "Preserve the right to bring individual claims in local small-claims court or public courts."
+        },
+        {
+          id: "R20",
+          category: "unilateral",
+          severity: "medium",
+          weight: 11,
+          title: "At-Will / One-Sided Termination Without Severance",
+          regex: /\b(terminate\s+(?:this\s+agreement\s+)?immediately\s+without\s+cause|at-?will\s+without\s+severance|without\s+severance\s+or\s+notice|for\s+any\s+reason\s+or\s+no\s+reason)\b/i,
+          explain: "Allows instant termination without cause, notice, or severance while holding you to strict notice obligations.",
+          redline: "Make termination notice reciprocal (e.g., 14–30 days written notice or pay in lieu) plus severance/pro-rated payout."
+        },
+        {
+          id: "R21",
+          category: "unilateral",
+          severity: "medium",
+          weight: 10,
+          title: "One-Sided Indemnification & Liability Trap",
+          regex: /\b(indemnify\s+and\s+hold\s+harmless|zero\s+liability|aggregate\s+liability\s+shall\s+not\s+exceed|unlimited\s+liability\s+for\s+contractor)\b/i,
+          explain: "Shifts unlimited legal defense and third-party liability onto you while capping their own accountability to near zero.",
+          redline: "Make indemnification mutual and cap contractor/recipient liability at fees actually paid under the agreement."
+        },
+        {
+          id: "R22",
+          category: "unilateral",
+          severity: "low",
+          weight: 6,
+          title: "Distant / Foreign Venue Trap",
+          regex: /\b(exclusive\s+(?:foreign\s+venue|jurisdiction\s+of\s+courts\s+in)|remote\s+arbitration\s+venue)\b/i,
+          explain: "Requires you to travel or litigate in a distant or foreign jurisdiction, making enforcement impractical.",
+          redline: "Set governing venue to your local city or allow remote video proceedings."
+        },
+        {
+          id: "R31",
+          category: "unilateral",
+          severity: "medium",
+          weight: 10,
+          title: "Missing Public-Domain Carve-Outs / Injunctive Overreach",
+          regex: /\b(no\s+carve-?out\s+for\s+publicly\s+available|without\s+standard\s+public-?domain\s+exceptions|immediate\s+injunctive\s+relief\s+without\s+bond)\b/i,
+          explain: "Omits standard NDA exceptions (publicly known or independently developed info) or allows injunctions without proving harm.",
+          redline: "Include standard NDA carve-outs for public-domain, prior-known, and independently developed information."
+        },
+        {
+          id: "R32",
+          category: "unilateral",
+          severity: "high",
+          weight: 12,
+          title: "Unilateral Fee or Interest Rate Hike",
+          regex: /\b(unilateral(?:ly)?\s+(?:increase|hike)\s+(?:rent|fees|interest|apr)|increase\s+interest\s+rates?|variable\s+penalty\s+rate)\b/i,
+          explain: "Grants unilateral authority to raise rent, fees, or interest rates mid-contract without mutual sign-off.",
+          redline: "Require mutual written agreement or advance opt-out notice prior to any fee, rent, or rate increase."
+        }
+      ];
+
+      // Safe-Harbor Negation & Protective Clause Patterns
+      const SAFE_HARBOR_POSITIVE = /\b(100%\s*refundable|fully\s+refundable|refunded\s+in\s+full|never\s+(?:sell|sold|share|monetize|rent)|do(?:es)?\s+not\s+(?:sell|auto-?renew|forfeit|claim\s+ownership)|will\s+not\s+(?:be\s+billed|auto-?renew|sell|forfeit|deduct|claim)|shall\s+not\s+(?:be\s+deducted|auto-?renew|forfeit|claim\s+ownership)|not\s+transferred\s+(?:to|and)|retain(?:s)?\s+(?:full|100%|all)\s+(?:ownership|ip|rights)|remain\s+the\s+sole\s+property\s+of|no\s+lock-?in|without\s+(?:penalty|forfeiture)|export\s+all\s+personal\s+.*\s+at\s+any\s+time|cancel\s+at\s+any\s+time|mutual\s+indemnification|carve-?outs?\s+for\s+publicly\s+available|net-?(?:15|30)\s+payment\s+with\s+a\s+\d+%\s+kill\s+fee)\b/i;
+      const SAFE_HARBOR_TRAP_NEGATION = /\b(not\s+refundable|non-?refundable|not\s+be\s+returned|not\s+liable|not\s+responsible|not\s+exceed|never\s+be\s+refunded|no\s+carve-?out|no\s+kill\s+fee)\b/i;
+
+      const JARGON_WORDS = new Set([
+        "hereby", "heretofore", "hereinafter", "notwithstanding", "indemnify", "indemnification",
+        "forfeit", "forfeiture", "irrevocable", "irrevocably", "perpetual", "perpetually", "perpetuity",
+        "subsequent", "aforementioned", "pursuant", "therein", "thereof", "thereby", "thereto",
+        "arbitration", "severability", "unilateral", "unilaterally", "discretion", "waive",
+        "waiver", "covenant", "stipulate", "liable", "liability", "remuneration", "incur",
+        "terminate", "termination", "assigns", "sublicensable", "jurisdiction", "encumbered",
+        "constitutes", "successive", "royalty", "exclusivity", "solicitation", "refurbishment",
+        "escalation", "monetize", "monetization", "disqualify", "aggrieved", "enforceable",
+        "provisions", "obligations", "breach", "affiliates", "telemetry", "biometric", "aggregate",
+        "injunctive", "severance", "liquidated", "residual", "irrespective"
+      ]);
+
+      /* ==========================================================================
+         2. SIX UNIVERSAL CONTRACT TEMPLATES + DIFF PRESETS
+         ========================================================================== */
+      const TEMPLATES = {
+        fulltime: {
+          title: "Full-Time Employment Offer — Vertex Cloud Systems",
+          recipientRole: "hr",
+          text: `FULL-TIME EMPLOYMENT OFFER & PROPRIETARY RIGHTS AGREEMENT — VERTEX CLOUD SYSTEMS
+
+1. COMPENSATION & BONUS: Employee is offered an annual base salary of $135,000 plus a $15,000 signing bonus. If Employee resigns within 18 months, Employee forfeits 100% of any accrued bonus and must pay a penalty of $15,000 as liquidated damages.
+
+2. OFF-HOURS IP ASSIGNMENT: All inventions, code, and creative works created by Employee—even outside working hours or using personal devices—shall be deemed work made for hire and belong exclusively to Company in perpetuity. Employee agrees to waive all moral rights in such works without attribution.
+
+3. POST-TERMINATION NON-COMPETE & NON-SOLICITATION: Upon termination for any reason, Employee agrees to a 24-month post-termination non-compete restricting Employee from engaging with any competing software or AI business, plus a global non-solicitation restriction.
+
+4. AT-WILL TERMINATION & OVERTIME: Company may terminate this agreement immediately without cause at-will without severance or notice, whereas Employee must serve 60 days written notice. Role requires unpaid overtime and all-hours availability as needed for product launches.
+
+5. FORCED ARBITRATION: Employee agrees to waive your right to class action or jury trial in favor of mandatory binding arbitration in an exclusive foreign venue.
+
+6. PRIOR INVENTIONS (SAFE-HARBOR): Open-source libraries and personal tools published prior to the start date are not transferred and Employee retains full ownership of prior standalone repositories.`
+        },
+        freelance: {
+          title: "Independent Contractor Service Agreement — Studio Pulse",
+          recipientRole: "client",
+          text: `MASTER FREELANCE & INDEPENDENT CONTRACTOR AGREEMENT — STUDIO PULSE
+
+1. DELAYED NET-90 PAYMENT: Contractor shall invoice $8,500 upon milestone completion, and Client shall pay Net-90 days after final acceptance, or paid only upon receipt from end client.
+
+2. UNLIMITED REVISIONS & NO KILL-FEE: Contractor agrees to provide unlimited revisions until Client is fully satisfied without additional fee. Client may cancel the project without compensating Contractor with no kill fee for unapproved milestones.
+
+3. PRE-PAYMENT IP TRANSFER & PORTFOLIO BAN: Contractor transfers all intellectual property upon creation, irrespective of payment status, and all IP transfers prior to final payment. Contractor is prohibited from displaying completed designs in any portfolio showcase or case study.
+
+4. ONE-SIDED INDEMNIFICATION & NON-COMPETE: Contractor agrees to indemnify and hold harmless Client with unlimited liability for contractor, while Client's aggregate liability shall not exceed $500. Contractor cannot work with any other client in the same sector for 12 months.
+
+5. PRE-EXISTING TOOLKIT (SAFE-HARBOR): Contractor's pre-existing code frameworks and design templates are not transferred to Client and remain the sole property of Contractor.`
+        },
+        nda: {
+          title: "One-Way Non-Disclosure Agreement — Horizon Ventures",
+          recipientRole: "legal",
+          text: `ONE-WAY CONFIDENTIALITY & NON-DISCLOSURE AGREEMENT — HORIZON VENTURES
+
+1. PERPETUAL CONFIDENTIALITY: Recipient's confidentiality obligations shall remain in effect in perpetuity, with no carve-out for publicly available information or without standard public-domain exceptions.
+
+2. RESIDUAL KNOWLEDGE RESTRICTION: Recipient shall not use any residual knowledge or ideas retained in unaided memory following review of Discloser's materials, and shall not engage with any competitor for 24 months.
+
+3. INJUNCTIVE OVERREACH & INDEMNITY: Discloser shall be entitled to immediate injunctive relief without bond, and Recipient agrees to indemnify and hold harmless Discloser with zero liability on Discloser's part.
+
+4. MANDATORY ARBITRATION & VENUE: All disputes are subject to binding arbitration in an exclusive foreign venue, and Recipient agrees to waive your right to jury trial.
+
+5. STANDARD EXCEPTIONS (SAFE-HARBOR): Notwithstanding the foregoing, Recipient retains full ownership of independently developed software that does not incorporate Discloser's confidential source files.`
+        },
+        saas: {
+          title: "CloudSuite Enterprise — SaaS Terms of Service & Privacy",
+          recipientRole: "billing",
+          text: `CLOUDSUITE ENTERPRISE — SUBSCRIPTION TERMS & PRIVACY POLICY
+
+1. SILENT AUTO-RENEWAL & PRICE HIKE: Your subscription will automatically renew for successive 12-month terms without reminder notice, and you will be automatically billed at $299 per year unless cancelled in writing at least 30 days prior to renewal. Company may enforce an auto-renewal price hike of 25% without prior notice.
+
+2. STRICT NO-REFUND POLICY: All subscription charges are strictly non-refundable with no refunds for partial billing cycles or unused seats.
+
+3. DATA MONETIZATION & AI TRAINING: We collect cross-site tracking telemetry, device fingerprint identifiers, and location history, and may monetize user data with third-party data brokers. Uploaded files, prompts and uploads may be processed to train artificial intelligence and machine learning models.
+
+4. UNILATERAL TERMS & ARBITRATION: Company may modify these terms at any time without prior notice where continued use constitutes acceptance, and users waive all rights to class action in favor of mandatory binding arbitration.
+
+5. DATA EXPORT & CARD PROTECTION (SAFE-HARBOR): Users may export all personal workspace data at any time, and payment card details are never sold to advertisers.`
+        },
+        internship: {
+          title: "Software Engineering Internship Agreement — NovaTech",
+          recipientRole: "hr",
+          text: `INTERNSHIP OFFER & TRAINING BOND AGREEMENT — NOVATECH LABS
+
+1. STIPEND & TRAINING BOND: Intern is engaged for a 6-month internship with a monthly stipend of ₹18,000 ($220 equivalent). Intern agrees to a mandatory 12-month training bond and must pay a penalty of ₹75,000 as liquidated damages if leaving early.
+
+2. UNPAID OVERTIME & LOCK-IN: Intern agrees to unpaid overtime and all-hours availability during release cycles, and must serve 60 days written notice prior to resignation.
+
+3. OFF-HOURS IP & PORTFOLIO BAN: All code created by Intern during or outside working hours on personal equipment is assigned irrevocably and perpetually to Company. Intern is prohibited from displaying non-confidential architecture summaries in a portfolio showcase.
+
+4. NON-COMPETE & STIPEND FORFEITURE: Upon early exit, Intern forfeits 100% of any unpaid stipend and agrees to a 12-month post-termination non-compete.
+
+5. PRE-EXISTING PROJECTS (SAFE-HARBOR): Academic projects and open-source repositories published prior to joining shall remain the sole property of Intern and Company shall not claim ownership over pre-existing work.`
+        },
+        lease: {
+          title: "Residential & Commercial Lease Agreement — Oakridge Properties",
+          recipientRole: "landlord",
+          text: `RESIDENTIAL & COMMERCIAL LEASE AGREEMENT — OAKRIDGE PROPERTIES
+
+1. RENT & SECURITY DEPOSIT: Tenant agrees to pay monthly rent of ₹28,000 ($340 equivalent) along with a security deposit of ₹85,000 prior to possession.
+
+2. LOCK-IN & DEPOSIT FORFEITURE: Tenant agrees to an 11-month mandatory lock-in period. Tenant forfeits 100% of security deposit upon early exit before completing the minimum stay, and must serve 60 days written notice.
+
+3. DEDUCTIONS & ESCALATION: Management reserves sole discretion to deduct painting and refurbishment charges totaling 35% of the deposit upon vacating. Unless cancelled in writing at least 45 days prior to expiration, this lease will automatically renew with an automatic 12% annual rent escalation.
+
+4. UNILATERAL RULE & FEE CHANGES: Landlord may modify lease rules and unilaterally increase fees or surcharges at any time without prior notice, and continued residency constitutes acceptance.
+
+5. UTILITY TRANSPARENCY (SAFE-HARBOR): Utility charges will not be billed without itemized meter receipts, and refundable advance deposits overpaid in error are 100% refundable within 14 days without penalty.`
+        }
+      };
+
+      const DIFF_PRESETS = {
+        employment_v2: {
+          original: `Employee receives a base salary of $120,000 with a $10,000 signing bonus.
+Either party may terminate employment with 14 days written notice.
+Open-source libraries and personal tools published prior to joining remain the sole property of Employee.
+Disputes may be brought in local small-claims court or public courts.`,
+          updated: `Employee receives a base salary of $120,000 with a $10,000 signing bonus, subject to a 24-month training bond and liquidated damages penalty of $15,000 upon early exit.
+Company may terminate this agreement immediately without cause at-will without severance or notice, whereas Employee must serve 60 days written notice.
+All inventions, code, and creative works created by Employee—even outside working hours or using personal devices—shall belong exclusively to Company in perpetuity.
+Employee agrees to a 12-month post-termination non-compete and waives all rights to class action in favor of mandatory binding arbitration.`
+        },
+        saas_v2: {
+          original: `Subscription costs $19 per month and you may cancel at any time before the next billing cycle.
+Company will never sell user content or share personal data with third-party data brokers.
+Users retain full ownership of all uploaded documents and notes.
+Disputes may be resolved in local public courts.`,
+          updated: `Subscription costs $19 per month and will automatically renew without reminder notice unless cancelled at least 30 days prior to renewal, with strictly no refunds and an auto-renewal price hike of 25%.
+Users retain full ownership of all uploaded documents and notes.
+Company may process user submissions, prompts and uploads to train artificial intelligence and machine learning models and monetize user data with third-party data brokers.
+Company may modify these terms at any time without prior notice and users waive all rights to class action in favor of mandatory binding arbitration.`
+        }
+      };
+
+      /* ==========================================================================
+         3. APPLICATION STATE
+         ========================================================================== */
+      const VAULT_STORAGE_KEY = "clauseshield_vault_v1";
+
+      const state = {
+        activeTab: "overview",
+        rawText: TEMPLATES.fulltime.text,
+        docTitle: TEMPLATES.fulltime.title,
+        viewMode: "annotated", // 'annotated' | 'edit'
+        activeCategoryFilter: "all",
+        activeClauseId: null,
+        lastAnalysis: null,
+        selectedRedlines: new Map(), // key: signature -> clause object
+        vault: []
+      };
+
+      /* ==========================================================================
+         4. DOM HELPERS & UTILITIES
+         ========================================================================== */
+      const $ = (sel) => document.querySelector(sel);
+      const $$ = (sel) => Array.from(document.querySelectorAll(sel));
+
+      function escapeHtml(str) {
+        return str
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      function showToast(msg) {
+        const toast = $("#toast");
+        toast.textContent = msg;
+        toast.classList.add("show");
+        clearTimeout(showToast._timer);
+        showToast._timer = setTimeout(() => toast.classList.remove("show"), 2600);
+      }
+
+      /* ==========================================================================
+         5. CLIENT-SIDE CONTRACT INTELLIGENCE ENGINE (SENTENCES, NER, FK, RULES)
+         ========================================================================== */
+      // Segments raw text into sentences/lines with exact [start, end] offsets
+      function segmentTextWithOffsets(text) {
+        const segments = [];
+        let i = 0;
+        const n = text.length;
+
+        while (i < n) {
+          // Skip leading whitespace/newlines
+          while (i < n && /\s/.test(text[i])) i++;
+          if (i >= n) break;
+
+          const start = i;
+          while (i < n) {
+            const ch = text[i];
+            if (ch === "\n") {
+              break;
+            }
+            if (ch === "." || ch === "!" || ch === "?") {
+              // Avoid splitting decimals like 14.5 or abbreviations like e.g. or numbered list prefixes like "1."
+              const prevChar = i > 0 ? text[i - 1] : "";
+              const nextChar = i + 1 < n ? text[i + 1] : "";
+              const isDecimal = /\d/.test(prevChar) && /\d/.test(nextChar);
+              const isListNumber = ch === "." && /^\d{1,3}$/.test(text.slice(start, i).trim());
+              if (!isDecimal && !isListNumber && (i + 1 >= n || /\s/.test(nextChar))) {
+                i++; // include punctuation
+                break;
+              }
+            }
+            i++;
+          }
+
+          // Trim trailing whitespace inside segment
+          let end = i;
+          while (end > start && /\s/.test(text[end - 1])) end--;
+          if (end > start) {
+            segments.push({ start, end, text: text.slice(start, end) });
+          }
+        }
+        return segments;
+      }
+
+      // Regex NER Extractor for currency, percentages, and time/notice windows
+      function extractNER(text) {
+        const entities = [];
+        const seen = new Set();
+
+        const patterns = [
+          { type: "money", regex: /(?:₹|\$)\s*\d[\d,]*(?:\.\d+)?(?:\s*(?:k|lakh|lakhs|crore|cr|m))?\b/gi },
+          { type: "money", regex: /\b(?:INR|USD)\s*\d[\d,]*(?:\.\d+)?\b/gi },
+          { type: "percent", regex: /\b\d+(?:\.\d+)?%/g },
+          { type: "time", regex: /\b\d+\s*[- ]?(?:day|days|month|months|year|years|hour|hours|business\s+days?)\b/gi }
+        ];
+
+        for (const p of patterns) {
+          p.regex.lastIndex = 0;
+          let m;
+          while ((m = p.regex.exec(text)) !== null) {
+            const val = m[0].trim();
+            const key = p.type + ":" + val.toLowerCase();
+            if (!seen.has(key)) {
+              seen.add(key);
+              entities.push({ type: p.type, value: val });
+            }
+          }
+        }
+        return entities;
+      }
+
+      // Syllable counter for Flesch-Kincaid Grade Level
+      function countSyllables(word) {
+        const clean = word.toLowerCase().replace(/[^a-z]/g, "");
+        if (!clean) return 0;
+        if (clean.length <= 3) return 1;
+        const stripped = clean.replace(/(?:[^laeiouy]es|ed|[^laeiouy]e)$/, "").replace(/^y/, "");
+        const groups = stripped.match(/[aeiouy]{1,2}/g);
+        return groups ? Math.max(1, groups.length) : 1;
+      }
+
+      function computeReadability(text, sentenceCount) {
+        const words = text.match(/[A-Za-z0-9'-]+/g) || [];
+        const totalWords = words.length;
+        if (totalWords === 0) {
+          return { fkGrade: 0, avgSentenceLen: 0, jargonPct: 0, obfuscationPct: 0, label: "Empty" };
+        }
+
+        const safeSentences = Math.max(1, sentenceCount);
+        let totalSyllables = 0;
+        let jargonCount = 0;
+
+        for (const w of words) {
+          totalSyllables += countSyllables(w);
+          const norm = w.toLowerCase().replace(/[^a-z]/g, "");
+          if (JARGON_WORDS.has(norm)) jargonCount++;
+        }
+
+        const avgSent = totalWords / safeSentences;
+        const avgSylPerWord = totalSyllables / totalWords;
+        const rawFk = 0.39 * avgSent + 11.8 * avgSylPerWord - 15.59;
+        const fkGrade = Math.max(1, Math.min(22, rawFk));
+        const jargonPct = (jargonCount / totalWords) * 100;
+
+        // Combined obfuscation index 0..100
+        const obfuscationPct = Math.min(100, Math.round((fkGrade / 18) * 60 + Math.min(40, jargonPct * 4.5)));
+        let label = "Plain English";
+        if (obfuscationPct >= 70) label = "Heavy Legalese";
+        else if (obfuscationPct >= 42) label = "Moderate Jargon";
+
+        return {
+          fkGrade: fkGrade.toFixed(1),
+          avgSentenceLen: Math.round(avgSent),
+          jargonPct: jargonPct.toFixed(1),
+          obfuscationPct,
+          label
+        };
+      }
+
+      function analyzeSentence(sentenceText) {
+        // Check Safe-Harbor first (protective negation / explicit user protection)
+        const isSafePositive = SAFE_HARBOR_POSITIVE.test(sentenceText);
+        const isTrapNegation = SAFE_HARBOR_TRAP_NEGATION.test(sentenceText);
+
+        if (isSafePositive && !isTrapNegation) {
+          return {
+            matched: true,
+            category: "safe_harbor",
+            severity: "safe",
+            weight: -4,
+            ruleId: "SH01",
+            title: "Safe-Harbor User Protection",
+            explain: "Protective clause explicitly preserves your refund, ownership, or privacy rights.",
+            redline: ""
+          };
+        }
+
+        // Check 22 Risk Rules
+        for (const rule of RISK_RULES) {
+          if (rule.regex.test(sentenceText)) {
+            return {
+              matched: true,
+              category: rule.category,
+              severity: rule.severity,
+              weight: rule.weight,
+              ruleId: rule.id,
+              title: rule.title,
+              explain: rule.explain,
+              redline: rule.redline
+            };
+          }
+        }
+
+        return { matched: false };
+      }
+
+      function analyzeContract(rawText) {
+        const t0 = performance.now();
+        const segments = segmentTextWithOffsets(rawText);
+        const clauses = [];
+        const categoryCounts = {};
+        for (const key of Object.keys(CATEGORIES)) categoryCounts[key] = 0;
+
+        let rawRiskPoints = 0;
+        let safeHarborCredits = 0;
+
+        segments.forEach((seg, idx) => {
+          const res = analyzeSentence(seg.text);
+          if (res.matched) {
+            const ner = extractNER(seg.text);
+            const clause = {
+              id: "c-" + idx,
+              signature: res.ruleId + "::" + seg.text.slice(0, 72),
+              start: seg.start,
+              end: seg.end,
+              text: seg.text,
+              category: res.category,
+              severity: res.severity,
+              ruleId: res.ruleId,
+              title: res.title,
+              explain: res.explain,
+              redline: res.redline,
+              ner
+            };
+            clauses.push(clause);
+            categoryCounts[res.category]++;
+            if (res.category === "safe_harbor") {
+              safeHarborCredits += 4;
+            } else {
+              rawRiskPoints += res.weight;
+            }
+          }
+        });
+
+        // Normalize risk score cleanly into 0-100 with diminishing curve
+        let riskScore = 0;
+        if (rawRiskPoints > 0) {
+          riskScore = Math.round(100 * (1 - Math.exp(-rawRiskPoints / 75)) - Math.min(10, safeHarborCredits * 0.5));
+          riskScore = Math.max(8, Math.min(99, riskScore));
+        }
+
+        const readability = computeReadability(rawText, segments.length);
+        const globalNer = extractNER(rawText);
+        const elapsedMs = Math.max(0.2, performance.now() - t0).toFixed(1);
+
+        return {
+          rawText,
+          clauses,
+          categoryCounts,
+          riskScore,
+          readability,
+          globalNer,
+          elapsedMs,
+          riskFlagCount: clauses.filter((c) => c.category !== "safe_harbor").length,
+          safeCount: categoryCounts.safe_harbor
+        };
+      }
+
+      /* ==========================================================================
+         6. LIVE SCANNER RENDERING & TWO-WAY SYNC
+         ========================================================================== */
+      function runScanner(preserveSelection = true) {
+        const analysis = analyzeContract(state.rawText);
+        state.lastAnalysis = analysis;
+
+        if (!preserveSelection) {
+          state.activeClauseId = null;
+        }
+
+        $("#scanTimeBadge").textContent = analysis.elapsedMs + " ms";
+        renderAnnotatedDocument(analysis);
+        renderMinimap(analysis);
+        renderGaugeAndReadability(analysis);
+        renderGlobalNer(analysis);
+        renderCategoryFilterPills(analysis);
+        renderClauseCards(analysis);
+        syncRedlineCounts();
+      }
+
+      // XSS-safe rendering with exact character offsets
+      function renderAnnotatedDocument(analysis) {
+        const container = $("#docAnnotated");
+        const text = analysis.rawText;
+
+        if (!text.trim()) {
+          container.innerHTML = `<div style="color:#94A3B8; text-align:center; padding:60px 20px;">
+            <p style="font-weight:600; color:#475569; margin-bottom:6px;">No contract loaded</p>
+            <p style="font-size:0.86rem;">Switch to <strong>Edit / Paste Text</strong>, choose a sample template, or drop a <code>.txt</code> file here.</p>
+          </div>`;
+          return;
+        }
+
+        const parts = [];
+        let cursor = 0;
+
+        for (const clause of analysis.clauses) {
+          if (clause.start > cursor) {
+            parts.push(escapeHtml(text.slice(cursor, clause.start)));
+          }
+          const catMeta = CATEGORIES[clause.category];
+          const isActive = state.activeClauseId === clause.id ? " active-highlight" : "";
+          parts.push(
+            `<mark class="clause-mark cat-${clause.category}${isActive}" data-clause-id="${clause.id}" title="${escapeHtml(catMeta.label)}: ${escapeHtml(clause.title)}">${escapeHtml(text.slice(clause.start, clause.end))}</mark>`
+          );
+          cursor = clause.end;
+        }
+
+        if (cursor < text.length) {
+          parts.push(escapeHtml(text.slice(cursor)));
+        }
+
+        container.innerHTML = parts.join("");
+        updateMinimapViewport();
+      }
+
+      function renderMinimap(analysis) {
+        const minimap = $("#docMinimap");
+        const viewportEl = $("#minimapViewport");
+        minimap.innerHTML = "";
+        minimap.appendChild(viewportEl);
+
+        const totalLen = Math.max(1, analysis.rawText.length);
+        for (const clause of analysis.clauses) {
+          const tick = document.createElement("div");
+          tick.className = "minimap-tick";
+          const topPct = (clause.start / totalLen) * 100;
+          const heightPct = Math.max(1.2, ((clause.end - clause.start) / totalLen) * 100);
+          tick.style.top = topPct.toFixed(2) + "%";
+          tick.style.height = heightPct.toFixed(2) + "%";
+          tick.style.background = CATEGORIES[clause.category].color;
+          tick.title = `${CATEGORIES[clause.category].label}: ${clause.title}`;
+          tick.dataset.clauseId = clause.id;
+          minimap.appendChild(tick);
+        }
+        updateMinimapViewport();
+      }
+
+      function updateMinimapViewport() {
+        const viewer = $("#docAnnotated");
+        const vp = $("#minimapViewport");
+        if (!viewer || !vp) return;
+        const scrollH = Math.max(1, viewer.scrollHeight);
+        const clientH = viewer.clientHeight;
+        if (scrollH <= clientH) {
+          vp.style.top = "0%";
+          vp.style.height = "100%";
+          return;
+        }
+        const topPct = (viewer.scrollTop / scrollH) * 100;
+        const hPct = Math.max(8, (clientH / scrollH) * 100);
+        vp.style.top = topPct.toFixed(2) + "%";
+        vp.style.height = hPct.toFixed(2) + "%";
+      }
+
+      function renderGaugeAndReadability(analysis) {
+        const score = analysis.riskScore;
+        const circle = $("#gaugeCircle");
+        const circumference = 2 * Math.PI * 43; // ~270.18
+        const offset = circumference - (score / 100) * circumference;
+
+        let color = "#059669";
+        let label = "LOW RISK";
+        if (score >= 80) { color = "#DC2626"; label = "CRITICAL"; }
+        else if (score >= 60) { color = "#EA580C"; label = "HIGH RISK"; }
+        else if (score >= 30) { color = "#D97706"; label = "MODERATE"; }
+
+        circle.style.strokeDashoffset = offset.toFixed(2);
+        circle.style.stroke = color;
+        $("#gaugeScoreVal").textContent = score;
+        $("#gaugeScoreVal").style.color = color;
+        $("#gaugeRiskLabel").textContent = label;
+        $("#gaugeRiskLabel").style.color = color;
+
+        const r = analysis.readability;
+        $("#statFkGrade").textContent = r.fkGrade;
+        $("#statAvgSent").textContent = r.avgSentenceLen;
+        $("#statJargon").textContent = r.jargonPct + "%";
+        $("#obfuscationBarFill").style.width = r.obfuscationPct + "%";
+        const obfColor = r.obfuscationPct >= 70 ? "#DC2626" : r.obfuscationPct >= 42 ? "#D97706" : "#059669";
+        $("#obfuscationBarFill").style.background = obfColor;
+        $("#obfuscationLevelTag").textContent = r.label;
+        $("#obfuscationLevelTag").style.color = obfColor;
+      }
+
+      function renderGlobalNer(analysis) {
+        const box = $("#globalNerBadges");
+        if (analysis.globalNer.length === 0) {
+          box.innerHTML = `<span style="font-size:0.78rem; color:#64748B;">No monetary sums, percentages, or notice periods detected.</span>`;
+          return;
+        }
+        box.innerHTML = analysis.globalNer
+          .map((e) => `<span class="ner-badge ${e.type}">${escapeHtml(e.value)}</span>`)
+          .join("");
+      }
+
+      function renderCategoryFilterPills(analysis) {
+        const container = $("#categoryFilterPills");
+        const total = analysis.clauses.length;
+        const pills = [
+          `<button class="filter-pill ${state.activeCategoryFilter === "all" ? "active" : ""}" data-cat="all">All (${total})</button>`
+        ];
+
+        for (const [key, meta] of Object.entries(CATEGORIES)) {
+          const cnt = analysis.categoryCounts[key] || 0;
+          if (cnt > 0) {
+            const activeCls = state.activeCategoryFilter === key ? " active" : "";
+            pills.push(
+              `<button class="filter-pill${activeCls}" data-cat="${key}">
+                <span class="cat-dot" style="background:${meta.color};"></span>
+                ${escapeHtml(meta.label)} (${cnt})
+              </button>`
+            );
+          }
+        }
+        container.innerHTML = pills.join("");
+      }
+
+      function renderClauseCards(analysis) {
+        const list = $("#clauseList");
+        const filtered = state.activeCategoryFilter === "all"
+          ? analysis.clauses
+          : analysis.clauses.filter((c) => c.category === state.activeCategoryFilter);
+
+        if (filtered.length === 0) {
+          list.innerHTML = `<div class="empty-state" style="padding:28px 16px;">
+            <p style="margin:0; font-size:0.86rem;">No clauses matched this filter. Paste contract clauses or select <strong>All</strong>.</p>
+          </div>`;
+          return;
+        }
+
+        list.innerHTML = filtered.map((c) => {
+          const meta = CATEGORIES[c.category];
+          const isSafe = c.category === "safe_harbor";
+          const isSelected = state.selectedRedlines.has(c.signature);
+          const isActive = state.activeClauseId === c.id ? " active-card" : "";
+          const nerTags = c.ner.map((n) => `<span class="ner-badge ${n.type}" style="font-size:0.7rem; padding:1px 6px;">${escapeHtml(n.value)}</span>`).join("");
+
+          return `
+            <article class="clause-card${isActive}" data-clause-id="${c.id}" style="border-left-color:${meta.color};">
+              <div class="clause-card-head">
+                <span class="cat-badge" style="background:${meta.bg}; color:${meta.color};">${escapeHtml(meta.label)}</span>
+                <span class="sev-tag">${isSafe ? "PROTECTIVE" : escapeHtml(c.severity) + " RISK"}</span>
+              </div>
+              <div style="font-weight:700; font-size:0.88rem; margin-bottom:6px; color:#0F172A;">${escapeHtml(c.title)}</div>
+              <p class="clause-quote">"${escapeHtml(c.text)}"</p>
+              <p class="clause-explanation">${escapeHtml(c.explain)}</p>
+              <div class="clause-card-foot">
+                <div style="display:flex; flex-wrap:wrap; gap:5px;">${nerTags}</div>
+                <button class="btn-redline-toggle ${isSelected ? "added" : ""}" data-toggle-redline="${c.id}">
+                  ${isSelected ? "✓ Added to Redline Email" : "+ Add to Redline Email"}
+                </button>
+              </div>
+            </article>
+          `;
+        }).join("");
+      }
+
+      // Two-way highlight & scroll sync
+      function focusClause(clauseId, source) {
+        state.activeClauseId = clauseId;
+
+        // If hidden by category filter, reset filter to All when clicked from document
+        if (source === "doc" && state.activeCategoryFilter !== "all" && state.lastAnalysis) {
+          const found = state.lastAnalysis.clauses.find((c) => c.id === clauseId);
+          if (found && found.category !== state.activeCategoryFilter) {
+            state.activeCategoryFilter = "all";
+            renderCategoryFilterPills(state.lastAnalysis);
+            renderClauseCards(state.lastAnalysis);
+          }
+        }
+
+        // Update active highlight classes in document
+        $$("#docAnnotated mark.clause-mark").forEach((m) => {
+          m.classList.toggle("active-highlight", m.dataset.clauseId === clauseId);
+        });
+        // Update active card class in inspector
+        $$("#clauseList .clause-card").forEach((card) => {
+          card.classList.toggle("active-card", card.dataset.clauseId === clauseId);
+        });
+
+        if (source === "card" || source === "minimap") {
+          if (state.viewMode !== "annotated") setScannerViewMode("annotated");
+          const mark = $(`#docAnnotated mark[data-clause-id="${clauseId}"]`);
+          if (mark) mark.scrollIntoView({ behavior: "smooth", block: "center" });
+        }
+
+        if (source === "doc" || source === "minimap") {
+          const card = $(`#clauseList .clause-card[data-clause-id="${clauseId}"]`);
+          if (card) card.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        }
+      }
+
+      function setScannerViewMode(mode) {
+        state.viewMode = mode;
+        const annotated = $("#docAnnotated");
+        const editor = $("#docRawEditor");
+        const minimap = $("#docMinimap");
+        $("#btnModeAnnotated").classList.toggle("active", mode === "annotated");
+        $("#btnModeEdit").classList.toggle("active", mode === "edit");
+
+        if (mode === "edit") {
+          editor.value = state.rawText;
+          annotated.style.display = "none";
+          minimap.style.display = "none";
+          editor.style.display = "block";
+          editor.focus();
+        } else {
+          editor.style.display = "none";
+          annotated.style.display = "block";
+          minimap.style.display = "block";
+          runScanner(true);
+        }
+      }
+
+      /* ==========================================================================
+         7. POLICY DIFF LAB (PURE-JS LCS SENTENCE DIFF ENGINE)
+         ========================================================================== */
+      function splitDiffSentences(text) {
+        return text
+          .split(/\n+|(?<=[.!?])\s+/)
+          .map((s) => s.trim())
+          .filter(Boolean);
+      }
+
+      function computeLcsDiff(origArr, updArr) {
+        const m = origArr.length;
+        const n = updArr.length;
+        const dp = Array.from({ length: m + 1 }, () => new Array(n + 1).fill(0));
+
+        for (let i = m - 1; i >= 0; i--) {
+          for (let j = n - 1; j >= 0; j--) {
+            if (origArr[i] === updArr[j]) {
+              dp[i][j] = 1 + dp[i + 1][j + 1];
+            } else {
+              dp[i][j] = Math.max(dp[i + 1][j], dp[i][j + 1]);
+            }
+          }
+        }
+
+        const ops = [];
+        let i = 0, j = 0;
+        while (i < m && j < n) {
+          if (origArr[i] === updArr[j]) {
+            ops.push({ type: "equal", text: origArr[i] });
+            i++;
+            j++;
+          } else if (dp[i + 1][j] >= dp[i][j + 1]) {
+            ops.push({ type: "removed", text: origArr[i] });
+            i++;
+          } else {
+            ops.push({ type: "added", text: updArr[j] });
+            j++;
+          }
+        }
+        while (i < m) ops.push({ type: "removed", text: origArr[i++] });
+        while (j < n) ops.push({ type: "added", text: updArr[j++] });
+        return ops;
+      }
+
+      function runPolicyDiff() {
+        const origText = $("#diffOriginalInput").value;
+        const updText = $("#diffUpdatedInput").value;
+        const origSentences = splitDiffSentences(origText);
+        const updSentences = splitDiffSentences(updText);
+
+        const ops = computeLcsDiff(origSentences, updSentences);
+
+        let addedCount = 0;
+        let removedCount = 0;
+        let newTrapsCount = 0;
+        let removedProtCount = 0;
+
+        const outEl = $("#diffOutputLines");
+        if (ops.length === 0) {
+          outEl.innerHTML = `<div class="empty-state" style="padding:28px;">Enter policy text in both boxes to run an LCS comparison.</div>`;
+        } else {
+          outEl.innerHTML = ops.map((op, idx) => {
+            const analysis = analyzeSentence(op.text);
+            if (op.type === "equal") {
+              return `
+                <div class="diff-row unchanged">
+                  <span>= &nbsp;${escapeHtml(op.text)}</span>
+                  <span class="diff-tag" style="background:#E2E8F0; color:#475569;">Unchanged</span>
+                </div>`;
+            }
+
+            if (op.type === "added") {
+              addedCount++;
+              if (analysis.matched && analysis.category !== "safe_harbor") {
+                newTrapsCount++;
+                const meta = CATEGORIES[analysis.category];
+                const rowClass = analysis.severity === "high" ? "added-trap" : "added-amber";
+                return `
+                  <div class="diff-row ${rowClass}">
+                    <div>
+                      <div style="font-weight:700; margin-bottom:2px;">+ NEW TRAP ADDED: ${escapeHtml(analysis.title)}</div>
+                      <div>${escapeHtml(op.text)}</div>
+                    </div>
+                    <div style="display:flex; flex-direction:column; align-items:flex-end; gap:6px; flex-shrink:0;">
+                      <span class="diff-tag" style="background:${meta.bg}; color:${meta.color}; border:1px solid ${meta.border};">${escapeHtml(meta.label)}</span>
+                      <button class="btn btn-sm" data-diff-redline="${idx}" data-diff-text="${escapeHtml(op.text)}" data-diff-rule="${escapeHtml(analysis.ruleId)}">+ Redline</button>
+                    </div>
+                  </div>`;
+              }
+              return `
+                <div class="diff-row added-neutral">
+                  <span>+ &nbsp;${escapeHtml(op.text)}</span>
+                  <span class="diff-tag" style="background:#DBEAFE; color:#1D4ED8;">Added</span>
+                </div>`;
+            }
+
+            // removed
+            removedCount++;
+            if (analysis.matched && analysis.category === "safe_harbor") {
+              removedProtCount++;
+              return `
+                <div class="diff-row removed-protection">
+                  <div>
+                    <div style="font-weight:700; margin-bottom:2px;">− USER PROTECTION REMOVED (Safe-Harbor Deleted)</div>
+                    <div>${escapeHtml(op.text)}</div>
+                  </div>
+                  <span class="diff-tag" style="background:#A7F3D0; color:#065F46;">Protection Removed</span>
+                </div>`;
+            }
+            return `
+              <div class="diff-row removed-neutral">
+                <span>− &nbsp;${escapeHtml(op.text)}</span>
+                <span class="diff-tag" style="background:#E2E8F0; color:#475569;">Removed</span>
+              </div>`;
+          }).join("");
+        }
+
+        $("#diffKpiAdded").textContent = addedCount;
+        $("#diffKpiRemoved").textContent = removedCount;
+        $("#diffKpiNewTraps").textContent = newTrapsCount;
+        $("#diffKpiRemovedProt").textContent = removedProtCount;
+      }
+
+      /* ==========================================================================
+         8. REDLINE EMAIL BUILDER
+         ========================================================================== */
+      const RECIPIENT_TEMPLATES = {
+        hr: {
+          greeting: "Dear Hiring Manager / HR Team,",
+          opening: "Thank you for extending the offer for {DOC_REF}. I am excited about the opportunity and look forward to joining the team. Before signing, could we clarify and adjust a few standard legal clauses so the agreement reflects balanced workplace terms?",
+          closing: "Thank you for your time and understanding. I am happy to discuss briefly or sign an updated draft as soon as these minor clarifications are confirmed."
+        },
+        client: {
+          greeting: "Dear Client / Project Lead,",
+          opening: "Thank you for sharing {DOC_REF}. I am excited to collaborate on this project. Before we kick off, I kindly request a few standard adjustments to payment terms, revision scope, and IP transfer timing:",
+          closing: "Please let me know if these balanced contractor terms work for you. Once updated, I am ready to sign and begin immediately."
+        },
+        legal: {
+          greeting: "Dear Legal / Counterparty Counsel,",
+          opening: "Thank you for sending over {DOC_REF}. Following a clause-level review, we would like to propose the following standard, mutually protective revisions prior to execution:",
+          closing: "We appreciate your review and look forward to receiving a redlined or revised execution copy."
+        },
+        landlord: {
+          greeting: "Dear Landlord / Property Management Team,",
+          opening: "Thank you for sharing the lease agreement for {DOC_REF}. Before finalizing the deposit and signing, I kindly request a few small written clarifications on the clauses below:",
+          closing: "Please let me know if we can include these standard tenant protections as an addendum. Happy to complete the signing right away."
+        },
+        billing: {
+          greeting: "Dear Vendor / Billing Support Team,",
+          opening: "I am writing regarding the subscription and privacy terms for {DOC_REF}. Before continuing with our account, I would like to request the following billing and data protection adjustments:",
+          closing: "Please confirm these preferences on our account in writing. Thank you for your prompt assistance."
+        }
+      };
+
+      function syncRedlineCounts() {
+        const count = state.selectedRedlines.size;
+        $("#inspectorSelectedCount").textContent = count;
+        $("#stagedRedlineCount").textContent = count;
+        const navPill = $("#redlineNavCount");
+        navPill.textContent = count;
+        navPill.style.display = count > 0 ? "inline-flex" : "none";
+        navPill.classList.toggle("has-items", count > 0);
+        renderRedlineBuilder();
+      }
+
+      function renderRedlineBuilder() {
+        const stagedList = $("#stagedRedlineList");
+        const items = Array.from(state.selectedRedlines.values());
+
+        if (items.length === 0) {
+          stagedList.innerHTML = `<div style="font-size:0.82rem; color:#64748B; padding:12px; background:#F8FAFC; border:1px dashed #CBD5E1; border-radius:8px;">
+            No clauses selected yet. Toggle <strong>+ Add to Redline Email</strong> in the Live Scanner, or click <strong>Import All Flagged Clauses</strong> above.
+          </div>`;
+        } else {
+          stagedList.innerHTML = items.map((c) => {
+            const meta = CATEGORIES[c.category];
+            return `
+              <div class="staged-clause-item">
+                <div>
+                  <span class="cat-badge" style="background:${meta.bg}; color:${meta.color}; margin-bottom:4px;">${escapeHtml(meta.label)}</span>
+                  <div style="font-weight:600; color:#0F172A;">${escapeHtml(c.title)}</div>
+                </div>
+                <button class="btn btn-sm btn-danger-ghost" data-remove-redline="${escapeHtml(c.signature)}" title="Remove">✕</button>
+              </div>
+            `;
+          }).join("");
+        }
+
+        const role = $("#redlineRecipientRole").value;
+        const tpl = RECIPIENT_TEMPLATES[role] || RECIPIENT_TEMPLATES.hr;
+        const docRef = ($("#redlineDocRef").value || "our agreement").trim();
+        const sender = ($("#redlineSenderName").value || "[Your Name]").trim();
+
+        const subject = `Request for Minor Clause Clarifications — ${docRef}`;
+        $("#emailSubjectInput").value = subject;
+
+        const opening = tpl.opening.replace("{DOC_REF}", docRef);
+        let body = `${tpl.greeting}\n\n${opening}\n\n`;
+
+        if (items.length === 0) {
+          body += `[Select risky clauses in the Live Scanner to automatically populate numbered redline proposals here.]\n\n`;
+        } else {
+          items.forEach((c, idx) => {
+            const suggestion = c.redline || "Clarify this clause with mutually balanced, plain-English terms.";
+            body += `${idx + 1}. ${c.title} (${CATEGORIES[c.category].label})\n`;
+            body += `   • Current text: "${c.text}"\n`;
+            body += `   • Proposed adjustment: ${suggestion}\n\n`;
+          });
+        }
+
+        body += `${tpl.closing}\n\nWarm regards,\n${sender}`;
+        $("#emailBodyTextarea").value = body;
+        updateMailtoHref();
+      }
+
+      function updateMailtoHref() {
+        const to = encodeURIComponent(($("#redlineRecipientEmail").value || "").trim());
+        const subj = encodeURIComponent($("#emailSubjectInput").value || "");
+        const body = encodeURIComponent($("#emailBodyTextarea").value || "");
+        $("#btnMailtoLink").href = `mailto:${to}?subject=${subj}&body=${body}`;
+      }
+
+      /* ==========================================================================
+         9. SAVED AUDITS VAULT (LOCALSTORAGE)
+         ========================================================================== */
+      function loadVault() {
+        try {
+          const raw = localStorage.getItem(VAULT_STORAGE_KEY);
+          state.vault = raw ? JSON.parse(raw) : [];
+          if (!Array.isArray(state.vault)) state.vault = [];
+        } catch (e) {
+          state.vault = [];
+        }
+        renderVault();
+      }
+
+      function persistVault() {
+        try {
+          localStorage.setItem(VAULT_STORAGE_KEY, JSON.stringify(state.vault));
+        } catch (e) {
+          showToast("Could not write to localStorage.");
+        }
+        renderVault();
+      }
+
+      function saveCurrentAuditToVault() {
+        if (!state.rawText.trim()) {
+          showToast("Paste or load a contract before saving.");
+          return;
+        }
+        const analysis = state.lastAnalysis || analyzeContract(state.rawText);
+        const title = ($("#scannerDocTitle").value || "Untitled Contract Audit").trim();
+
+        const entry = {
+          id: "audit_" + Date.now(),
+          title,
+          savedAt: new Date().toISOString(),
+          riskScore: analysis.riskScore,
+          riskFlagCount: analysis.riskFlagCount,
+          safeCount: analysis.safeCount,
+          fkGrade: analysis.readability.fkGrade,
+          rawText: state.rawText,
+          snippet: state.rawText.replace(/\s+/g, " ").slice(0, 150) + (state.rawText.length > 150 ? "..." : "")
+        };
+
+        state.vault.unshift(entry);
+        persistVault();
+        showToast("Saved audit to Vault!");
+      }
+
+      function renderVault() {
+        $("#vaultNavCount").textContent = state.vault.length;
+        $("#vaultNavCount").classList.toggle("has-items", state.vault.length > 0);
+
+        const container = $("#vaultContainer");
+        if (state.vault.length === 0) {
+          container.innerHTML = `
+            <div class="empty-state">
+              <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#94A3B8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path>
+                <polyline points="17 21 17 13 7 13 7 21"></polyline>
+                <polyline points="7 3 7 8 15 8"></polyline>
+              </svg>
+              <h3>Your Saved Audits Vault is Empty</h3>
+              <p style="max-width:440px; margin:0 auto 18px; font-size:0.88rem;">Scan an employment offer, freelance contract, NDA, SaaS terms, or lease in the Live Scanner and click <strong>Save to Vault</strong> to archive it offline.</p>
+              <button class="btn btn-primary" id="btnEmptyVaultGoScanner">Launch Live Scanner</button>
+            </div>`;
+          return;
+        }
+
+        container.innerHTML = `<div class="vault-list">` + state.vault.map((item) => {
+          const dateStr = new Date(item.savedAt).toLocaleString(undefined, {
+            year: "numeric", month: "short", day: "numeric", hour: "2-digit", minute: "2-digit"
+          });
+          let pillBg = "#ECFDF5", pillColor = "#059669";
+          if (item.riskScore >= 80) { pillBg = "#FEE2E2"; pillColor = "#DC2626"; }
+          else if (item.riskScore >= 60) { pillBg = "#FFEDD5"; pillColor = "#EA580C"; }
+          else if (item.riskScore >= 30) { pillBg = "#FEF3C7"; pillColor = "#D97706"; }
+
+          return `
+            <article class="vault-card">
+              <div class="vault-card-head">
+                <div>
+                  <h3 class="vault-title">${escapeHtml(item.title)}</h3>
+                  <div class="vault-meta">${escapeHtml(dateStr)} · ${item.riskFlagCount} Risk Flags · ${item.safeCount} Safe-Harbor · Grade ${escapeHtml(String(item.fkGrade))}</div>
+                </div>
+                <span class="risk-score-pill" style="background:${pillBg}; color:${pillColor};">Risk ${item.riskScore}/100</span>
+              </div>
+              <p class="vault-snippet">${escapeHtml(item.snippet)}</p>
+              <div class="vault-actions">
+                <button class="btn btn-sm btn-primary" data-vault-reopen="${item.id}">Reopen in Scanner</button>
+                <button class="btn btn-sm" data-vault-download="${item.id}">Download .TXT Report</button>
+                <button class="btn btn-sm btn-danger-ghost" data-vault-delete="${item.id}">Delete</button>
+              </div>
+            </article>
+          `;
+        }).join("") + `</div>`;
+      }
+
+      function downloadAuditTxtReport(entry) {
+        const analysis = analyzeContract(entry.rawText);
+        const lines = [
+          "======================================================================",
+          "CLAUSESHIELD — OFFLINE CONTRACT INTELLIGENCE AUDIT REPORT",
+          "======================================================================",
+          `Document Title : ${entry.title}`,
+          `Audit Timestamp: ${new Date(entry.savedAt).toLocaleString()}`,
+          `Risk Score     : ${analysis.riskScore} / 100`,
+          `Risk Flags     : ${analysis.riskFlagCount}`,
+          `Safe-Harbors   : ${analysis.safeCount}`,
+          `Readability    : FK Grade ${analysis.readability.fkGrade} (${analysis.readability.label})`,
+          `Jargon Density : ${analysis.readability.jargonPct}%`,
+          "",
+          "EXTRACTED ENTITIES (NER):",
+          analysis.globalNer.length ? analysis.globalNer.map((e) => `  - [${e.type.toUpperCase()}] ${e.value}`).join("\n") : "  None",
+          "",
+          "----------------------------------------------------------------------",
+          "FLAGGED CLAUSES & SAFE-HARBORS:",
+          "----------------------------------------------------------------------"
+        ];
+
+        analysis.clauses.forEach((c, idx) => {
+          lines.push(`\n${idx + 1}. [${CATEGORIES[c.category].label}] ${c.title} (${c.severity.toUpperCase()})`);
+          lines.push(`   Text: "${c.text}"`);
+          lines.push(`   Why it matters: ${c.explain}`);
+          if (c.redline) lines.push(`   Suggested Redline: ${c.redline}`);
+        });
+
+        lines.push("\n======================================================================");
+        lines.push("FULL CONTRACT TEXT");
+        lines.push("======================================================================");
+        lines.push(entry.rawText);
+
+        const blob = new Blob([lines.join("\n")], { type: "text/plain;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = entry.title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") + "-clauseshield-report.txt";
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        showToast("Downloaded .TXT audit report!");
+      }
+
+      /* ==========================================================================
+         10. NAVIGATION & TEMPLATE LOADING
+         ========================================================================== */
+      function switchTab(tabId) {
+        state.activeTab = tabId;
+        $$(".nav-tab").forEach((btn) => {
+          const isTarget = btn.dataset.tab === tabId;
+          btn.classList.toggle("active", isTarget);
+          btn.setAttribute("aria-selected", isTarget ? "true" : "false");
+        });
+        $$(".view-section").forEach((sec) => {
+          sec.classList.toggle("active", sec.id === "view-" + tabId);
+        });
+        if (tabId === "scanner") {
+          updateMinimapViewport();
+        }
+        window.scrollTo({ top: 0, behavior: "instant" });
+      }
+
+      function loadTemplateIntoScanner(key) {
+        const tpl = TEMPLATES[key];
+        if (!tpl) return;
+        state.rawText = tpl.text;
+        state.docTitle = tpl.title;
+        state.activeCategoryFilter = "all";
+        $("#scannerDocTitle").value = tpl.title;
+        $("#sampleSwitcher").value = key;
+        $("#docRawEditor").value = tpl.text;
+        $("#redlineDocRef").value = tpl.title;
+        $("#redlineRecipientRole").value = tpl.recipientRole;
+        setScannerViewMode("annotated");
+        switchTab("scanner");
+      }
+
+      /* ==========================================================================
+         11. EVENT LISTENERS
+         ========================================================================== */
+      function bindEvents() {
+        // Navigation
+        $$(".nav-tab").forEach((btn) => {
+          btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+        });
+        $("#brandHomeLink").addEventListener("click", () => switchTab("overview"));
+
+        // Hero CTAs
+        $("#btnLaunchScanner").addEventListener("click", () => switchTab("scanner"));
+        $("#btnScrollTemplates").addEventListener("click", () => {
+          $("#templatesSection").scrollIntoView({ behavior: "smooth" });
+        });
+
+        // Overview 4 Template Cards
+        $$(".btn-tpl-scan").forEach((btn) => {
+          btn.addEventListener("click", () => loadTemplateIntoScanner(btn.dataset.template));
+        });
+
+        // Scanner Toolbar
+        $("#sampleSwitcher").addEventListener("change", (e) => {
+          if (e.target.value) loadTemplateIntoScanner(e.target.value);
+        });
+
+        $("#scannerDocTitle").addEventListener("input", (e) => {
+          state.docTitle = e.target.value;
+          $("#redlineDocRef").value = e.target.value || "Contract Agreement";
+          renderRedlineBuilder();
+        });
+
+        $("#btnClearScanner").addEventListener("click", () => {
+          state.rawText = "";
+          state.docTitle = "Untitled Contract";
+          $("#scannerDocTitle").value = state.docTitle;
+          $("#sampleSwitcher").value = "";
+          $("#docRawEditor").value = "";
+          setScannerViewMode("edit");
+          runScanner(false);
+        });
+
+        $("#btnSaveToVault").addEventListener("click", saveCurrentAuditToVault);
+        $("#btnGoToRedline").addEventListener("click", () => switchTab("redline"));
+
+        // View Mode Toggle & Live Editing
+        $("#btnModeAnnotated").addEventListener("click", () => setScannerViewMode("annotated"));
+        $("#btnModeEdit").addEventListener("click", () => setScannerViewMode("edit"));
+
+        let editDebounce = null;
+        $("#docRawEditor").addEventListener("input", (e) => {
+          state.rawText = e.target.value;
+          clearTimeout(editDebounce);
+          editDebounce = setTimeout(() => {
+            const analysis = analyzeContract(state.rawText);
+            state.lastAnalysis = analysis;
+            $("#scanTimeBadge").textContent = analysis.elapsedMs + " ms";
+            renderGaugeAndReadability(analysis);
+            renderGlobalNer(analysis);
+            renderCategoryFilterPills(analysis);
+            renderClauseCards(analysis);
+          }, 120);
+        });
+
+        // File upload & drag-drop (.txt)
+        function handleTxtFile(file) {
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = (ev) => {
+            state.rawText = String(ev.target.result || "");
+            state.docTitle = file.name.replace(/\.txt$/i, "");
+            $("#scannerDocTitle").value = state.docTitle;
+            $("#redlineDocRef").value = state.docTitle;
+            $("#sampleSwitcher").value = "";
+            setScannerViewMode("annotated");
+            showToast(`Loaded "${file.name}"`);
+          };
+          reader.readAsText(file);
+        }
+
+        $("#txtFileInput").addEventListener("change", (e) => {
+          handleTxtFile(e.target.files[0]);
+          e.target.value = "";
+        });
+
+        [$("#txtDropzone"), $("#docViewerShell")].forEach((zone) => {
+          zone.addEventListener("dragover", (e) => {
+            e.preventDefault();
+            zone.classList.add("drag-over");
+          });
+          zone.addEventListener("dragleave", () => zone.classList.remove("drag-over"));
+          zone.addEventListener("drop", (e) => {
+            e.preventDefault();
+            zone.classList.remove("drag-over");
+            if (e.dataTransfer.files && e.dataTransfer.files[0]) {
+              handleTxtFile(e.dataTransfer.files[0]);
+            }
+          });
+        });
+
+        // Document scroll -> Minimap viewport
+        $("#docAnnotated").addEventListener("scroll", updateMinimapViewport);
+
+        // Minimap click -> jump to clause or offset
+        $("#docMinimap").addEventListener("click", (e) => {
+          const tick = e.target.closest(".minimap-tick");
+          if (tick && tick.dataset.clauseId) {
+            focusClause(tick.dataset.clauseId, "minimap");
+            return;
+          }
+          const rect = $("#docMinimap").getBoundingClientRect();
+          const ratio = Math.max(0, Math.min(1, (e.clientY - rect.top) / rect.height));
+          const viewer = $("#docAnnotated");
+          viewer.scrollTo({ top: ratio * (viewer.scrollHeight - viewer.clientHeight), behavior: "smooth" });
+        });
+
+        // Two-way sync: click <mark> in Document Viewer
+        $("#docAnnotated").addEventListener("click", (e) => {
+          const mark = e.target.closest("mark.clause-mark");
+          if (mark && mark.dataset.clauseId) {
+            focusClause(mark.dataset.clauseId, "doc");
+          }
+        });
+
+        // Category Filter Pills
+        $("#categoryFilterPills").addEventListener("click", (e) => {
+          const pill = e.target.closest(".filter-pill");
+          if (!pill) return;
+          state.activeCategoryFilter = pill.dataset.cat;
+          renderCategoryFilterPills(state.lastAnalysis);
+          renderClauseCards(state.lastAnalysis);
+        });
+
+        // Two-way sync + Redline Toggle on Clause Cards
+        $("#clauseList").addEventListener("click", (e) => {
+          const toggleBtn = e.target.closest("[data-toggle-redline]");
+          if (toggleBtn) {
+            e.stopPropagation();
+            const cid = toggleBtn.dataset.toggleRedline;
+            const clause = state.lastAnalysis.clauses.find((c) => c.id === cid);
+            if (!clause) return;
+            if (state.selectedRedlines.has(clause.signature)) {
+              state.selectedRedlines.delete(clause.signature);
+              showToast("Removed from Redline Email");
+            } else {
+              state.selectedRedlines.set(clause.signature, clause);
+              showToast("Added to Redline Email");
+            }
+            renderClauseCards(state.lastAnalysis);
+            syncRedlineCounts();
+            return;
+          }
+
+          const card = e.target.closest(".clause-card");
+          if (card && card.dataset.clauseId) {
+            focusClause(card.dataset.clauseId, "card");
+          }
+        });
+
+        // Policy Diff Lab events
+        function loadDiffPreset(key) {
+          if (key === "custom") {
+            $("#diffOriginalInput").value = "";
+            $("#diffUpdatedInput").value = "";
+          } else if (DIFF_PRESETS[key]) {
+            $("#diffOriginalInput").value = DIFF_PRESETS[key].original;
+            $("#diffUpdatedInput").value = DIFF_PRESETS[key].updated;
+          }
+          runPolicyDiff();
+        }
+
+        $("#diffPresetSelect").addEventListener("change", (e) => loadDiffPreset(e.target.value));
+        $("#btnRunDiff").addEventListener("click", runPolicyDiff);
+
+        let diffTimer = null;
+        [$("#diffOriginalInput"), $("#diffUpdatedInput")].forEach((ta) => {
+          ta.addEventListener("input", () => {
+            clearTimeout(diffTimer);
+            diffTimer = setTimeout(runPolicyDiff, 180);
+          });
+        });
+
+        $("#diffOutputLines").addEventListener("click", (e) => {
+          const btn = e.target.closest("[data-diff-redline]");
+          if (!btn) return;
+          const text = btn.dataset.diffText;
+          const analysis = analyzeSentence(text);
+          if (analysis.matched) {
+            const sig = analysis.ruleId + "::" + text.slice(0, 72);
+            state.selectedRedlines.set(sig, {
+              signature: sig,
+              text,
+              category: analysis.category,
+              title: analysis.title,
+              redline: analysis.redline
+            });
+            syncRedlineCounts();
+            showToast("Added newly detected trap to Redline Email!");
+          }
+        });
+
+        // Redline Email Builder events
+        ["#redlineRecipientRole", "#redlineDocRef", "#redlineSenderName"].forEach((sel) => {
+          $(sel).addEventListener("input", renderRedlineBuilder);
+        });
+        $("#redlineRecipientEmail").addEventListener("input", updateMailtoHref);
+        $("#emailSubjectInput").addEventListener("input", updateMailtoHref);
+        $("#emailBodyTextarea").addEventListener("input", updateMailtoHref);
+
+        $("#stagedRedlineList").addEventListener("click", (e) => {
+          const btn = e.target.closest("[data-remove-redline]");
+          if (!btn) return;
+          state.selectedRedlines.delete(btn.dataset.removeRedline);
+          if (state.lastAnalysis) renderClauseCards(state.lastAnalysis);
+          syncRedlineCounts();
+        });
+
+        $("#btnClearRedlines").addEventListener("click", () => {
+          state.selectedRedlines.clear();
+          if (state.lastAnalysis) renderClauseCards(state.lastAnalysis);
+          syncRedlineCounts();
+        });
+
+        $("#btnImportAllRisks").addEventListener("click", () => {
+          if (!state.lastAnalysis) return;
+          const risks = state.lastAnalysis.clauses.filter((c) => c.category !== "safe_harbor");
+          risks.forEach((c) => state.selectedRedlines.set(c.signature, c));
+          renderClauseCards(state.lastAnalysis);
+          syncRedlineCounts();
+          showToast(`Imported ${risks.length} flagged clauses!`);
+        });
+
+        $("#btnCopyEmail").addEventListener("click", () => {
+          const full = `Subject: ${$("#emailSubjectInput").value}\n\n${$("#emailBodyTextarea").value}`;
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(full).then(() => showToast("Email copied to clipboard!"));
+          } else {
+            $("#emailBodyTextarea").select();
+            document.execCommand("copy");
+            showToast("Email copied!");
+          }
+        });
+
+        // Saved Audits Vault events
+        $("#btnVaultNewScan").addEventListener("click", () => switchTab("scanner"));
+
+        $("#vaultContainer").addEventListener("click", (e) => {
+          if (e.target.id === "btnEmptyVaultGoScanner") {
+            switchTab("scanner");
+            return;
+          }
+
+          const reopenBtn = e.target.closest("[data-vault-reopen]");
+          if (reopenBtn) {
+            const item = state.vault.find((v) => v.id === reopenBtn.dataset.vaultReopen);
+            if (!item) return;
+            state.rawText = item.rawText;
+            state.docTitle = item.title;
+            $("#scannerDocTitle").value = item.title;
+            $("#redlineDocRef").value = item.title;
+            $("#sampleSwitcher").value = "";
+            setScannerViewMode("annotated");
+            switchTab("scanner");
+            showToast("Audit reopened in Live Scanner");
+            return;
+          }
+
+          const dlBtn = e.target.closest("[data-vault-download]");
+          if (dlBtn) {
+            const item = state.vault.find((v) => v.id === dlBtn.dataset.vaultDownload);
+            if (item) downloadAuditTxtReport(item);
+            return;
+          }
+
+          const delBtn = e.target.closest("[data-vault-delete]");
+          if (delBtn) {
+            state.vault = state.vault.filter((v) => v.id !== delBtn.dataset.vaultDelete);
+            persistVault();
+            showToast("Audit deleted from Vault");
+          }
+        });
+      }
+
+      /* ==========================================================================
+         12. INITIALIZATION
+         ========================================================================== */
+      function init() {
+        bindEvents();
+        loadVault();
+
+        // Pre-populate Live Scanner with Full-Time Employment template
+        $("#scannerDocTitle").value = state.docTitle;
+        $("#redlineDocRef").value = state.docTitle;
+        $("#redlineRecipientRole").value = TEMPLATES.fulltime.recipientRole;
+        runScanner(false);
+
+        // Pre-populate Policy Diff Lab with Employment Offer v1 vs Final Contract
+        $("#diffOriginalInput").value = DIFF_PRESETS.employment_v2.original;
+        $("#diffUpdatedInput").value = DIFF_PRESETS.employment_v2.updated;
+        runPolicyDiff();
+      }
+
+      init();
+    })();
+  </script>
+</body>
+</html>
