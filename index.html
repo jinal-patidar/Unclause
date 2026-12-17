@@ -3,7 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ClauseShield — Universal Contract &amp; Agreement Intelligence Hub</title>
+  <meta name="description" content="Unclause — Offline contract screening, diffing, and redline drafting. 100% client-side contract analysis with zero servers or AI APIs." />
+  <title>Unclause — Offline contract screening, diffing, and redline drafting.</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230F172A'/%3E%3Cpath d='M11 8H8v16h3M21 8h3v16h-3' stroke='%233B82F6' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3Cline x1='16' y1='10' x2='16' y2='22' stroke='%23FFFFFF' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E" />
   <style>
     :root {
       --bg-page: #F8FAFC;
@@ -1631,11 +1633,12 @@
       <a class="brand" id="brandHomeLink" role="button" tabindex="0">
         <span class="brand-icon" aria-hidden="true">
           <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
-            <path d="m9 12 2 2 4-4"></path>
+            <path d="M9 5H6a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h3"></path>
+            <path d="M15 5h3a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-3"></path>
+            <line x1="12" y1="6" x2="12" y2="18"></line>
           </svg>
         </span>
-        <span>ClauseShield</span>
+        <span>Unclause</span>
       </a>
 
       <nav class="nav-tabs" role="tablist" aria-label="Primary Navigation">
@@ -1662,6 +1665,9 @@
         <div class="hero-left">
           <div class="hero-badge">UNIVERSAL CONTRACT &amp; AGREEMENT INTELLIGENCE</div>
           <h1 class="hero-headline">Stop Signing Away Your Rights in Fine Print.</h1>
+          <p style="margin:0 0 12px; color:#93C5FD; font-size:0.98rem; font-weight:600; letter-spacing:-0.01em;">
+            Offline contract screening, diffing, and redline drafting.
+          </p>
           <p class="hero-subtitle">
             Before you sign an employment offer, freelance contract, NDA, SaaS terms, loan agreement, or lease, scan the fine print locally in your browser. Detect hidden auto-renewals, IP grabs, non-competes, unilateral termination, and liability traps—and generate polite counter-proposals in seconds.
           </p>
@@ -2075,7 +2081,7 @@
     <div class="site-footer-inner">
       <span class="footer-pill">DISCLAIMER</span>
       <p class="footer-text">
-        ClauseShield is an automated, client-side educational and first-pass screening tool. It uses deterministic regex pattern matching—not legal reasoning—and does <strong>not</strong> constitute legal advice. Always consult a qualified attorney before signing binding agreements.
+        Unclause is an automated, client-side educational and first-pass screening tool. It uses deterministic regex pattern matching—not legal reasoning—and does <strong>not</strong> constitute legal advice. Always consult a qualified attorney before signing binding agreements.
       </p>
     </div>
   </footer>
@@ -2617,7 +2623,8 @@ Company may modify these terms at any time without prior notice and users waive 
       /* ==========================================================================
          3. APPLICATION STATE
          ========================================================================== */
-      const VAULT_STORAGE_KEY = "clauseshield_vault_v1";
+      const VAULT_STORAGE_KEY = "unclause_vault_v1";
+      const LEGACY_VAULT_STORAGE_KEY = "clauseshield_vault_v1";
 
       const state = {
         activeTab: "overview",
@@ -3356,7 +3363,17 @@ Company may modify these terms at any time without prior notice and users waive 
          ========================================================================== */
       function loadVault() {
         try {
-          const raw = localStorage.getItem(VAULT_STORAGE_KEY);
+          let raw = localStorage.getItem(VAULT_STORAGE_KEY);
+          if (raw === null) {
+            const legacyRaw = localStorage.getItem(LEGACY_VAULT_STORAGE_KEY);
+            if (legacyRaw) {
+              const parsedLegacy = JSON.parse(legacyRaw);
+              if (Array.isArray(parsedLegacy) && parsedLegacy.length > 0) {
+                raw = JSON.stringify(parsedLegacy);
+                localStorage.setItem(VAULT_STORAGE_KEY, raw);
+              }
+            }
+          }
           state.vault = raw ? JSON.parse(raw) : [];
           if (!Array.isArray(state.vault)) state.vault = [];
         } catch (e) {
@@ -3452,7 +3469,7 @@ Company may modify these terms at any time without prior notice and users waive 
         const analysis = analyzeContract(entry.rawText);
         const lines = [
           "======================================================================",
-          "CLAUSESHIELD — OFFLINE CONTRACT INTELLIGENCE AUDIT REPORT",
+          "UNCLAUSE — OFFLINE CONTRACT AUDIT REPORT",
           "======================================================================",
           `Document Title : ${entry.title}`,
           `Audit Timestamp: ${new Date(entry.savedAt).toLocaleString()}`,
@@ -3486,7 +3503,9 @@ Company may modify these terms at any time without prior notice and users waive 
         const url = URL.createObjectURL(blob);
         const a = document.createElement("a");
         a.href = url;
-        a.download = entry.title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") + "-clauseshield-report.txt";
+        const dateStamp = new Date(entry.savedAt || Date.now()).toISOString().slice(0, 10);
+        const slug = entry.title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+        a.download = `unclause-audit-${dateStamp}${slug ? "-" + slug : ""}.txt`;
         document.body.appendChild(a);
         a.click();
         a.remove();
