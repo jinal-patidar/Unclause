@@ -697,6 +697,114 @@
       flex: 1;
     }
 
+    /* Annotations & Bookmarks */
+    .note-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-sm);
+      padding: 11px 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .note-card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .btn-bookmark {
+      padding: 4px 8px;
+      border-radius: 6px;
+      border: 1px solid var(--border-light);
+      background: var(--bg-surface);
+      color: var(--text-secondary);
+      font-size: 0.72rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-bookmark.bookmarked {
+      background: var(--accent-periwinkle);
+      border-color: #B7C9EA;
+      color: var(--text-primary);
+    }
+
+    /* Dedicated Print / PDF Report Layout */
+    .pdf-print-report {
+      display: none;
+    }
+
+    @media print {
+      @page {
+        size: letter;
+        margin: 0.65in;
+      }
+      body {
+        background: #FFFFFF !important;
+        color: #111827 !important;
+      }
+      .app-shell, .toast {
+        display: none !important;
+      }
+      .pdf-print-report {
+        display: block !important;
+        font-family: var(--font-sans);
+        color: #202B40;
+        line-height: 1.5;
+      }
+      .pdf-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-end;
+        padding-bottom: 14px;
+        border-bottom: 2px solid #202B40;
+        margin-bottom: 18px;
+      }
+      .pdf-brand {
+        font-family: var(--font-serif);
+        font-size: 1.5rem;
+        font-weight: 700;
+      }
+      .pdf-section {
+        margin-bottom: 18px;
+        break-inside: avoid;
+      }
+      .pdf-section h2 {
+        font-family: var(--font-serif);
+        font-size: 1.08rem;
+        margin: 0 0 8px;
+        padding-bottom: 4px;
+        border-bottom: 1px solid #E5E7EB;
+      }
+      .pdf-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 0.82rem;
+        margin-bottom: 10px;
+      }
+      .pdf-table th, .pdf-table td {
+        border: 1px solid #E5E7EB;
+        padding: 6px 8px;
+        text-align: left;
+      }
+      .pdf-table th {
+        background: #F5F3EE;
+        font-weight: 700;
+      }
+      .pdf-clause-item {
+        border: 1px solid #E5E7EB;
+        border-left: 3px solid #345694;
+        padding: 9px 11px;
+        margin-bottom: 9px;
+        border-radius: 4px;
+        break-inside: avoid;
+        font-size: 0.82rem;
+      }
+    }
+
     .nav-pill.has-items {
       background: #FFFFFF;
       color: var(--accent-blue);
@@ -2875,6 +2983,7 @@
         </div>
         <div class="toolbar-group">
           <button class="btn" id="btnClearScanner">Clear</button>
+          <button class="btn" id="btnExportPdf">Export PDF</button>
           <button class="btn btn-primary" id="btnSaveToVault">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path><polyline points="17 21 17 13 7 13 7 21"></polyline><polyline points="7 3 7 8 15 8"></polyline></svg>
             Save to Vault
@@ -3206,6 +3315,7 @@
   </div>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <div id="pdfPrintReport" class="pdf-print-report" aria-hidden="true"></div>
 
   <script>
     (function () {
@@ -3744,6 +3854,7 @@ Company may modify these terms at any time without prior notice and users waive 
          ========================================================================== */
       const VAULT_STORAGE_KEY = "unclause_vault_v1";
       const LEGACY_VAULT_STORAGE_KEY = "clauseshield_vault_v1";
+      const ANNOTATIONS_STORAGE_KEY = "unclause_annotations_v1";
 
       const state = {
         activeTab: "overview",
@@ -3755,6 +3866,7 @@ Company may modify these terms at any time without prior notice and users waive 
         lastAnalysis: null,
         selectedRedlines: new Map(), // key: signature -> clause object
         chatHistories: new Map(), // key: docKey -> array of { role, text, sources }
+        annotations: {}, // key: docKey -> array of { id, clauseId, clauseText, note, isBookmark, updatedAt }
         vault: []
       };
 
@@ -4028,6 +4140,7 @@ Company may modify these terms at any time without prior notice and users waive 
         renderHealthScore(analysis);
         renderDatesAndObligations(analysis);
         renderAskContract(analysis);
+        renderAnnotations(analysis);
         renderGlobalNer(analysis);
         renderCategoryFilterPills(analysis);
         renderClauseCards(analysis);
@@ -4476,6 +4589,150 @@ Company may modify these terms at any time without prior notice and users waive 
         if (thread) thread.scrollTop = thread.scrollHeight;
       }
 
+      /* ==========================================================================
+         6C. DOCUMENT ANNOTATIONS & BOOKMARKS + PDF REPORT
+         ========================================================================== */
+      function loadAnnotations() {
+        try {
+          const raw = localStorage.getItem(ANNOTATIONS_STORAGE_KEY);
+          state.annotations = raw ? JSON.parse(raw) : {};
+          if (!state.annotations || typeof state.annotations !== "object") state.annotations = {};
+        } catch (e) {
+          state.annotations = {};
+        }
+      }
+
+      function persistAnnotations() {
+        try {
+          localStorage.setItem(ANNOTATIONS_STORAGE_KEY, JSON.stringify(state.annotations));
+        } catch (e) {
+          showToast("Could not save annotations to localStorage.");
+        }
+      }
+
+      function renderAnnotations(analysis) {
+        const container = $("#annotationsContainer");
+        if (!container) return;
+        const docKey = getDocKey(analysis ? analysis.rawText : "");
+        const items = state.annotations[docKey] || [];
+
+        const listHtml = items.length
+          ? items.map((it) => `
+              <article class="note-card" data-note-id="${escapeHtml(it.id)}">
+                <div class="note-card-head">
+                  <span class="timeline-badge">${it.isBookmark ? "★ Bookmarked Clause" : "Personal Note"}</span>
+                  <div style="display:flex; gap:6px;">
+                    <button type="button" class="btn btn-sm" data-note-edit="${escapeHtml(it.id)}">Edit</button>
+                    <button type="button" class="btn btn-sm btn-danger-ghost" data-note-delete="${escapeHtml(it.id)}">Delete</button>
+                  </div>
+                </div>
+                ${it.clauseText ? `<div style="font-size:0.78rem; color:var(--text-secondary); background:var(--bg-surface-subtle); padding:7px 9px; border-radius:6px; border:1px solid var(--border-light);">"${escapeHtml(it.clauseText)}"</div>` : ""}
+                <div style="font-size:0.82rem; color:var(--text-primary); line-height:1.5;">${escapeHtml(it.note || "Bookmarked for follow-up review.")}</div>
+              </article>`).join("")
+          : `<div class="empty-state" style="padding:22px 14px;">
+              <p style="margin:0; font-size:0.83rem;">No bookmarks or notes for this document yet. Bookmark a clause from the Clauses tab or add a note below.</p>
+            </div>`;
+
+        container.innerHTML = `
+          <form id="noteForm" style="display:flex; flex-direction:column; gap:8px;">
+            <textarea id="noteInput" class="input-control" rows="3" placeholder="Add a personal note, question, or negotiation reminder for this document..." style="resize:vertical;"></textarea>
+            <button type="submit" class="btn btn-primary btn-sm" style="align-self:flex-start;">Save Note</button>
+          </form>
+          <div style="display:flex; flex-direction:column; gap:8px;">
+            <div class="health-section-title">Saved Annotations (${items.length})</div>
+            ${listHtml}
+          </div>`;
+      }
+
+      function exportPdfReport() {
+        const analysis = state.lastAnalysis || analyzeContract(state.rawText);
+        if (!analysis.rawText.trim()) {
+          showToast("Load or paste a contract before exporting a PDF report.");
+          return;
+        }
+        const title = ($("#scannerDocTitle").value || "Untitled Agreement").trim();
+        const healthScore = Math.max(0, Math.min(100, 100 - analysis.riskScore));
+        const dateStr = new Date().toLocaleDateString(undefined, { year: "numeric", month: "long", day: "numeric" });
+        const riskClauses = analysis.clauses.filter((c) => c.category !== "safe_harbor");
+        const datesData = extractDatesAndObligations(analysis.rawText, analysis);
+
+        const catRows = Object.entries(CATEGORIES)
+          .filter(([k]) => k !== "safe_harbor")
+          .map(([, meta]) => {
+            const cnt = analysis.categoryCounts[meta.id] || 0;
+            return `<tr><td>${escapeHtml(meta.label)}</td><td>${cnt}</td></tr>`;
+          }).join("");
+
+        const clausesHtml = riskClauses.length
+          ? riskClauses.map((c, idx) => `
+              <div class="pdf-clause-item">
+                <div style="font-weight:700; margin-bottom:4px;">${idx + 1}. ${escapeHtml(c.title)} (${escapeHtml(CATEGORIES[c.category].label)} · ${escapeHtml(c.severity.toUpperCase())})</div>
+                <div style="margin-bottom:4px; color:#374151;"><strong>Original Excerpt:</strong> "${escapeHtml(c.text)}"</div>
+                <div style="margin-bottom:4px;"><strong>Explanation:</strong> ${escapeHtml(c.explain)}</div>
+                ${c.redline ? `<div><strong>Suggested Direction:</strong> ${escapeHtml(c.redline)}</div>` : ""}
+              </div>`).join("")
+          : `<p style="font-size:0.84rem;">No risk clauses flagged by pattern matching.</p>`;
+
+        const datesHtml = datesData.items.length
+          ? `<ul style="margin:0; padding-left:18px; font-size:0.82rem;">${datesData.items.slice(0, 10).map((it) => `<li><strong>${escapeHtml(it.label)}:</strong> "${escapeHtml(it.text)}"</li>`).join("")}</ul>`
+          : `<p style="font-size:0.82rem;">No explicit dates or deadlines detected.</p>`;
+
+        const reportEl = $("#pdfPrintReport");
+        reportEl.innerHTML = `
+          <div class="pdf-header">
+            <div>
+              <div class="pdf-brand">Unclause</div>
+              <div style="font-size:0.82rem; color:#4D596E;">Contract Intelligence Report</div>
+            </div>
+            <div style="text-align:right; font-size:0.8rem; color:#4D596E;">
+              <div><strong>Date:</strong> ${escapeHtml(dateStr)}</div>
+              <div><strong>Health Score:</strong> ${healthScore}/100</div>
+            </div>
+          </div>
+
+          <div class="pdf-section">
+            <h2>Executive Summary</h2>
+            <p style="font-size:0.84rem; margin:0 0 8px;"><strong>Document:</strong> ${escapeHtml(title)}</p>
+            <table class="pdf-table">
+              <tr><th>Contract Health Score</th><td>${healthScore} / 100 (Risk Index: ${analysis.riskScore}/100)</td><th>Readability</th><td>FK Grade ${escapeHtml(String(analysis.readability.fkGrade))} (${escapeHtml(analysis.readability.label)})</td></tr>
+              <tr><th>Flagged Risk Clauses</th><td>${analysis.riskFlagCount}</td><th>Protective Safe-Harbors</th><td>${analysis.safeCount}</td></tr>
+            </table>
+          </div>
+
+          <div class="pdf-section">
+            <h2>Risk Category Breakdown</h2>
+            <table class="pdf-table">
+              <thead><tr><th>Category</th><th>Findings</th></tr></thead>
+              <tbody>${catRows}</tbody>
+            </table>
+          </div>
+
+          <div class="pdf-section">
+            <h2>Flagged Clauses &amp; Explanations</h2>
+            ${clausesHtml}
+          </div>
+
+          <div class="pdf-section">
+            <h2>Important Dates &amp; Obligations</h2>
+            ${datesHtml}
+          </div>
+
+          <div class="pdf-section">
+            <h2>Suggested Questions Before Signing</h2>
+            <ul style="margin:0; padding-left:18px; font-size:0.82rem;">
+              <li>Are renewal, cancellation, and refund terms clearly stated in writing?</li>
+              <li>Are pre-existing tools, off-hours work, and portfolio rights protected?</li>
+              <li>Are termination notice periods and liability caps mutual?</li>
+            </ul>
+          </div>
+
+          <div class="pdf-section" style="font-size:0.75rem; color:#4D596E; border-top:1px solid #E5E7EB; padding-top:10px;">
+            <strong>Disclaimer:</strong> This report was generated locally by Unclause using deterministic pattern matching. It is for informational purposes only and does not constitute legal advice or guarantee legal validity. Consult a qualified attorney before signing binding agreements.
+          </div>`;
+
+        window.print();
+      }
+
       function renderGlobalNer(analysis) {
         const box = $("#globalNerBadges");
         if (analysis.globalNer.length === 0) {
@@ -4532,6 +4789,9 @@ Company may modify these terms at any time without prior notice and users waive 
           const sevClass = isSafe ? " sev-tag--safe" : isHigh ? " sev-tag--high" : "";
           const sevLabel = isSafe ? "Protective Clause" : (isHigh ? "High Priority" : escapeHtml(c.severity) + " Risk");
           const nerTags = c.ner.map((n) => `<span class="ner-badge ${n.type}" style="font-size:0.7rem; padding:1px 6px;">${escapeHtml(n.value)}</span>`).join("");
+          const docKey = getDocKey(analysis.rawText);
+          const docNotes = state.annotations[docKey] || [];
+          const isBookmarked = docNotes.some((n) => n.isBookmark && n.clauseText === c.text);
 
           return `
             <article class="clause-card${kindClass}${isActive}" data-clause-id="${c.id}" style="border-left-color:${meta.color};">
@@ -4545,6 +4805,7 @@ Company may modify these terms at any time without prior notice and users waive 
               <div class="clause-card-foot">
                 <div style="display:flex; flex-wrap:wrap; gap:5px;">${nerTags}</div>
                 <div style="display:flex; flex-wrap:wrap; gap:6px; align-items:center;">
+                  <button type="button" class="btn-bookmark ${isBookmarked ? "bookmarked" : ""}" data-bookmark-clause="${c.id}" title="Bookmark clause">${isBookmarked ? "★ Saved" : "☆ Bookmark"}</button>
                   <button type="button" class="btn btn-sm" data-explain-clause="${c.id}">Explain &amp; Suggest</button>
                   <button class="btn-redline-toggle ${isSelected ? "added" : ""}" data-toggle-redline="${c.id}">
                     ${isSelected ? "✓ Added to Redline" : "+ Add to Redline"}
@@ -5342,6 +5603,8 @@ Company may modify these terms at any time without prior notice and users waive 
         });
 
         $("#btnSaveToVault").addEventListener("click", saveCurrentAuditToVault);
+        const btnExportPdf = $("#btnExportPdf");
+        if (btnExportPdf) btnExportPdf.addEventListener("click", exportPdfReport);
         $("#btnGoToRedline").addEventListener("click", () => switchTab("redline"));
         $("#btnDismissScannerNotice").addEventListener("click", () => {
           $("#scannerNoticeBanner").style.display = "none";
@@ -5363,6 +5626,7 @@ Company may modify these terms at any time without prior notice and users waive 
             renderHealthScore(analysis);
             renderDatesAndObligations(analysis);
             renderAskContract(analysis);
+            renderAnnotations(analysis);
             renderGlobalNer(analysis);
             renderCategoryFilterPills(analysis);
             renderClauseCards(analysis);
@@ -5535,6 +5799,66 @@ Company may modify these terms at any time without prior notice and users waive 
             }
           });
         }
+
+        const annotationsContainer = $("#annotationsContainer");
+        if (annotationsContainer) {
+          annotationsContainer.addEventListener("submit", (e) => {
+            if (e.target && e.target.id === "noteForm") {
+              e.preventDefault();
+              const input = $("#noteInput");
+              const val = input ? input.value.trim() : "";
+              if (!val) {
+                showToast("Enter a note before saving.");
+                return;
+              }
+              const analysis = state.lastAnalysis || analyzeContract(state.rawText);
+              const docKey = getDocKey(analysis.rawText);
+              const list = state.annotations[docKey] || [];
+              list.unshift({
+                id: "note_" + Date.now(),
+                clauseId: null,
+                clauseText: "",
+                note: val,
+                isBookmark: false,
+                updatedAt: new Date().toISOString()
+              });
+              state.annotations[docKey] = list;
+              persistAnnotations();
+              renderAnnotations(analysis);
+              showToast("Note saved!");
+            }
+          });
+
+          annotationsContainer.addEventListener("click", (e) => {
+            const analysis = state.lastAnalysis || analyzeContract(state.rawText);
+            const docKey = getDocKey(analysis.rawText);
+            const list = state.annotations[docKey] || [];
+
+            const delBtn = e.target.closest("[data-note-delete]");
+            if (delBtn) {
+              state.annotations[docKey] = list.filter((n) => n.id !== delBtn.dataset.noteDelete);
+              persistAnnotations();
+              renderClauseCards(analysis);
+              renderAnnotations(analysis);
+              showToast("Annotation deleted");
+              return;
+            }
+
+            const editBtn = e.target.closest("[data-note-edit]");
+            if (editBtn) {
+              const item = list.find((n) => n.id === editBtn.dataset.noteEdit);
+              if (!item) return;
+              const updated = window.prompt("Edit annotation:", item.note || "");
+              if (updated !== null && updated.trim()) {
+                item.note = updated.trim();
+                item.updatedAt = new Date().toISOString();
+                persistAnnotations();
+                renderAnnotations(analysis);
+                showToast("Annotation updated");
+              }
+            }
+          });
+        }
         const healthContainer = $("#healthScoreContainer");
         if (healthContainer) {
           healthContainer.addEventListener("click", (e) => {
@@ -5547,8 +5871,38 @@ Company may modify these terms at any time without prior notice and users waive 
           });
         }
 
-        // Two-way sync + Redline Toggle + Explain Drawer on Clause Cards
+        // Two-way sync + Redline Toggle + Bookmark + Explain Drawer on Clause Cards
         $("#clauseList").addEventListener("click", (e) => {
+          const bmBtn = e.target.closest("[data-bookmark-clause]");
+          if (bmBtn && state.lastAnalysis) {
+            e.stopPropagation();
+            const cid = bmBtn.dataset.bookmarkClause;
+            const clause = state.lastAnalysis.clauses.find((c) => c.id === cid);
+            if (!clause) return;
+            const docKey = getDocKey(state.lastAnalysis.rawText);
+            const list = state.annotations[docKey] || [];
+            const existingIdx = list.findIndex((n) => n.isBookmark && n.clauseText === clause.text);
+            if (existingIdx !== -1) {
+              list.splice(existingIdx, 1);
+              showToast("Bookmark removed");
+            } else {
+              list.unshift({
+                id: "note_" + Date.now(),
+                clauseId: cid,
+                clauseText: clause.text,
+                note: `${clause.title} — flagged for review.`,
+                isBookmark: true,
+                updatedAt: new Date().toISOString()
+              });
+              showToast("Clause bookmarked!");
+            }
+            state.annotations[docKey] = list;
+            persistAnnotations();
+            renderClauseCards(state.lastAnalysis);
+            renderAnnotations(state.lastAnalysis);
+            return;
+          }
+
           const explainBtn = e.target.closest("[data-explain-clause]");
           if (explainBtn) {
             e.stopPropagation();
@@ -5751,6 +6105,7 @@ Company may modify these terms at any time without prior notice and users waive 
          12. INITIALIZATION
          ========================================================================== */
       function init() {
+        loadAnnotations();
         bindEvents();
         loadVault();
 
