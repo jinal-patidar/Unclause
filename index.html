@@ -387,144 +387,134 @@
     }
 
     /* ================= OVERVIEW PAGE (70% LIGHT & PREMIUM + 30% MODERN TECH) ================= */
+    /* ================= OVERVIEW (EDITORIAL DASHBOARD) ================= */
     .ov-section {
-      margin-top: 56px;
+      margin-top: 40px;
     }
 
     .ov-section-head {
-      text-align: center;
-      max-width: 660px;
-      margin: 0 auto 30px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 18px;
     }
 
     .ov-eyebrow {
       display: inline-flex;
       align-items: center;
       gap: 7px;
-      padding: 5px 13px;
-      border-radius: 999px;
-      background: var(--accent-blue-light);
-      border: 1px solid #BFDBFE;
-      color: var(--accent-blue);
       font-size: 0.72rem;
       font-weight: 700;
-      letter-spacing: 0.07em;
+      letter-spacing: 0.08em;
       text-transform: uppercase;
-      margin-bottom: 14px;
+      color: var(--accent-blue);
+      margin-bottom: 6px;
     }
 
     .ov-title {
-      margin: 0 0 10px;
-      font-size: clamp(1.45rem, 2.2vw, 1.9rem);
-      font-weight: 800;
-      letter-spacing: -0.025em;
+      margin: 0;
+      font-family: var(--font-serif);
+      font-size: clamp(1.35rem, 2vw, 1.65rem);
+      font-weight: 700;
+      letter-spacing: -0.02em;
       color: var(--text-primary);
-      line-height: 1.2;
+      line-height: 1.25;
     }
 
     .ov-subtitle {
-      margin: 0;
-      font-size: 0.96rem;
-      color: var(--text-muted);
-      line-height: 1.6;
+      margin: 4px 0 0;
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+      line-height: 1.55;
     }
 
-    /* Section 1: Hero */
-    .hero-shell {
-      position: relative;
-      background: linear-gradient(180deg, #FFFFFF 0%, #F7F8FC 100%);
-      border: 1px solid var(--border-light);
-      border-radius: var(--radius-xl);
-      padding: 48px 44px;
-      box-shadow: var(--shadow-md);
+    /* Overview Hero + Upload Focus */
+    .ov-hero-grid {
       display: grid;
       grid-template-columns: 1.05fr 1fr;
-      gap: 44px;
-      align-items: center;
-      overflow: hidden;
+      gap: 28px;
+      align-items: stretch;
     }
 
-    .hero-shell::after {
-      content: "";
-      position: absolute;
-      top: -90px;
-      right: -70px;
-      width: 480px;
-      height: 480px;
-      background: radial-gradient(circle, rgba(37, 99, 235, 0.12) 0%, rgba(233, 232, 255, 0.45) 42%, transparent 72%);
-      pointer-events: none;
-    }
-
-    .hero-left {
-      position: relative;
-      z-index: 1;
+    .ov-welcome-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-lg);
+      padding: 34px 32px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
     }
 
     .hero-badge {
       display: inline-flex;
       align-items: center;
       gap: 8px;
-      padding: 6px 14px;
+      padding: 5px 12px;
       border-radius: 999px;
-      background: var(--accent-blue-light);
-      border: 1px solid #BFDBFE;
-      color: var(--accent-blue);
+      background: var(--accent-periwinkle);
+      border: 1px solid #C7D4EE;
+      color: var(--text-primary);
       font-size: 0.72rem;
-      font-weight: 700;
-      letter-spacing: 0.06em;
+      font-weight: 600;
+      letter-spacing: 0.04em;
       text-transform: uppercase;
       margin-bottom: 18px;
+      width: fit-content;
     }
 
     .hero-headline {
-      margin: 0 0 16px;
+      margin: 0 0 14px;
+      font-family: var(--font-serif);
       color: var(--text-primary);
-      font-size: clamp(2.15rem, 3.6vw, 3.05rem);
-      font-weight: 800;
-      line-height: 1.1;
-      letter-spacing: -0.035em;
+      font-size: clamp(2rem, 3.1vw, 2.65rem);
+      font-weight: 700;
+      line-height: 1.14;
+      letter-spacing: -0.025em;
     }
 
     .hero-headline .accent-word {
       color: var(--accent-blue);
-      position: relative;
-      display: inline-block;
+      font-style: italic;
     }
 
     .hero-subtitle {
-      margin: 0 0 26px;
+      margin: 0 0 24px;
       color: var(--text-secondary);
-      font-size: 1.02rem;
+      font-size: 0.96rem;
       line-height: 1.65;
-      max-width: 540px;
+      max-width: 500px;
     }
 
     .hero-ctas {
       display: flex;
       flex-wrap: wrap;
-      gap: 12px;
+      gap: 10px;
       align-items: center;
-      margin-bottom: 18px;
+      margin-bottom: 20px;
     }
 
     .btn-primary-hero {
       display: inline-flex;
       align-items: center;
       gap: 8px;
-      padding: 13px 22px;
-      background: var(--accent-blue);
+      padding: 11px 20px;
+      background: var(--text-primary);
       color: #FFFFFF;
-      border: 1px solid var(--accent-blue);
-      border-radius: 10px;
-      font-size: 0.95rem;
+      border: 1px solid var(--text-primary);
+      border-radius: var(--radius-sm);
+      font-size: 0.9rem;
       font-weight: 600;
       cursor: pointer;
-      transition: background 0.15s ease, transform 0.12s ease, box-shadow 0.15s ease;
-      box-shadow: var(--shadow-glow);
+      transition: background 0.15s ease, border-color 0.15s ease, transform 0.12s ease;
     }
 
     .btn-primary-hero:hover {
-      background: var(--accent-blue-hover);
+      background: var(--accent-blue);
+      border-color: var(--accent-blue);
       transform: translateY(-1px);
     }
 
@@ -532,367 +522,144 @@
       display: inline-flex;
       align-items: center;
       gap: 8px;
-      padding: 13px 20px;
-      background: #FFFFFF;
+      padding: 11px 18px;
+      background: var(--bg-surface);
       color: var(--text-primary);
       border: 1px solid var(--border-slate);
-      border-radius: 10px;
-      font-size: 0.95rem;
+      border-radius: var(--radius-sm);
+      font-size: 0.9rem;
       font-weight: 600;
       cursor: pointer;
-      transition: background 0.15s ease, border-color 0.15s ease, transform 0.12s ease;
+      transition: background 0.15s ease, border-color 0.15s ease;
     }
 
     .btn-secondary-hero:hover {
-      background: var(--accent-blue-light);
-      border-color: #93C5FD;
-      color: var(--accent-blue);
-      transform: translateY(-1px);
+      background: var(--bg-surface-subtle);
+      border-color: var(--text-primary);
     }
 
-    .hero-offline-note {
+    .ov-meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border-light);
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .ov-meta-item {
       display: inline-flex;
       align-items: center;
-      gap: 8px;
-      font-size: 0.81rem;
-      font-weight: 500;
-      color: var(--text-muted);
+      gap: 6px;
     }
 
     .offline-dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: #10B981;
-      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.18);
-    }
-
-    /* Hero Right: Product Interface Preview */
-    .hero-preview-stage {
-      position: relative;
-      z-index: 1;
-      padding: 14px;
-      border-radius: 18px;
-      background: linear-gradient(135deg, var(--accent-blue-light) 0%, var(--accent-lavender) 100%);
-      border: 1px solid rgba(37, 99, 235, 0.15);
-      box-shadow: var(--shadow-lg);
-    }
-
-    .hero-mock-window {
-      background: var(--bg-navy-1);
-      border: 1px solid #24324D;
-      border-radius: 13px;
-      overflow: hidden;
-      color: #E2E8F0;
-    }
-
-    .mock-topbar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 10px 14px;
-      background: #0F172A;
-      border-bottom: 1px solid #24324D;
-      font-size: 0.74rem;
-    }
-
-    .mock-dots {
-      display: inline-flex;
-      gap: 5px;
-    }
-
-    .mock-dots span {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: #334155;
-    }
-
-    .mock-dots span:first-child { background: #EF4444; }
-    .mock-dots span:nth-child(2) { background: #F59E0B; }
-    .mock-dots span:nth-child(3) { background: #10B981; }
-
-    .mock-body {
-      padding: 16px;
-      display: grid;
-      grid-template-columns: 1.15fr 0.85fr;
-      gap: 12px;
-    }
-
-    .mock-doc-pane {
-      background: #0F172A;
-      border: 1px solid #24324D;
-      border-radius: 10px;
-      padding: 12px 13px;
-    }
-
-    .mock-pane-label {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      font-size: 0.68rem;
-      font-weight: 700;
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
-      color: #93C5FD;
-      margin-bottom: 8px;
-    }
-
-    .mock-doc-text {
-      margin: 0;
-      font-size: 0.79rem;
-      line-height: 1.6;
-      color: #CBD5E1;
-    }
-
-    .preview-hl-danger {
-      background: rgba(220, 38, 38, 0.24);
-      border-bottom: 1.5px solid #EF4444;
-      color: #FECACA;
-      padding: 1px 4px;
-      border-radius: 4px;
-    }
-
-    .preview-hl-safe {
-      background: rgba(5, 150, 105, 0.22);
-      border-bottom: 1.5px solid #10B981;
-      color: #A7F3D0;
-      padding: 1px 4px;
-      border-radius: 4px;
-    }
-
-    .mock-telemetry-pane {
-      background: #1B2845;
-      border: 1px solid #293859;
-      border-radius: 10px;
-      padding: 12px;
-      display: flex;
-      flex-direction: column;
-      gap: 9px;
-    }
-
-    .mock-score-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding-bottom: 8px;
-      border-bottom: 1px solid rgba(148, 163, 184, 0.16);
-    }
-
-    .mock-score-num {
-      font-size: 1.35rem;
-      font-weight: 800;
-      color: #FCA5A5;
-      line-height: 1;
-    }
-
-    .mock-score-tag {
-      font-size: 0.66rem;
-      font-weight: 700;
-      padding: 3px 8px;
-      border-radius: 999px;
-      background: rgba(220, 38, 38, 0.2);
-      color: #FCA5A5;
-      border: 1px solid rgba(239, 68, 68, 0.4);
-    }
-
-    .mock-cat-list {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      font-size: 0.74rem;
-    }
-
-    .mock-cat-item {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 5px 8px;
-      border-radius: 7px;
-      background: rgba(15, 23, 42, 0.55);
-      color: #E2E8F0;
-    }
-
-    .mock-cat-dot {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .mock-cat-dot i {
       width: 7px;
       height: 7px;
       border-radius: 50%;
-      display: inline-block;
+      background: #15803D;
     }
 
-    /* Section 2: Trust Indicators */
-    .trust-grid {
-      margin-top: 26px;
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 18px;
-    }
-
-    .trust-card {
-      background: #FFFFFF;
-      border: 1px solid var(--border-light);
-      border-radius: var(--radius-md);
-      padding: 20px 22px;
-      display: flex;
-      align-items: center;
-      gap: 16px;
-      box-shadow: var(--shadow-sm);
-      transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
-    }
-
-    .trust-card:hover {
-      transform: translateY(-2px);
-      box-shadow: var(--shadow-md);
-      border-color: #BFDBFE;
-    }
-
-    .trust-icon {
-      width: 44px;
-      height: 44px;
-      border-radius: 11px;
-      background: var(--accent-blue-light);
-      border: 1px solid #BFDBFE;
-      color: var(--accent-blue);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-    }
-
-    .trust-val {
-      font-size: 1.04rem;
-      font-weight: 800;
-      color: var(--text-primary);
-      letter-spacing: -0.015em;
-    }
-
-    .trust-desc {
-      font-size: 0.82rem;
-      color: var(--text-muted);
-      margin-top: 2px;
-    }
-
-    /* Section 3: How Unclause Works */
-    .workflow-grid {
-      position: relative;
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 22px;
-    }
-
-    .workflow-grid::before {
-      content: "";
-      position: absolute;
-      top: 38px;
-      left: 16%;
-      right: 16%;
-      height: 2px;
-      background: linear-gradient(90deg, #BFDBFE, #C7D2FE, #BFDBFE);
-      z-index: 0;
-    }
-
-    .workflow-step {
-      position: relative;
-      z-index: 1;
-      background: #FFFFFF;
+    /* Prominent Upload Action Card */
+    .ov-upload-card {
+      background: var(--bg-surface);
       border: 1px solid var(--border-light);
       border-radius: var(--radius-lg);
-      padding: 24px 22px;
-      box-shadow: var(--shadow-sm);
-      transition: transform 0.16s ease, box-shadow 0.16s ease;
-    }
-
-    .workflow-step:hover {
-      transform: translateY(-2px);
+      padding: 26px;
       box-shadow: var(--shadow-md);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 16px;
     }
 
-    .step-top {
+    .ov-upload-dropzone {
+      flex: 1;
+      min-height: 210px;
+      border: 1.5px dashed #B7C9EA;
+      border-radius: var(--radius-md);
+      background: var(--bg-surface-subtle);
+      padding: 28px 22px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .ov-upload-dropzone:hover,
+    .ov-upload-dropzone.drag-over {
+      background: var(--accent-blue-light);
+      border-color: var(--accent-blue);
+    }
+
+    .ov-upload-dropzone input[type="file"] {
+      display: none;
+    }
+
+    .ov-upload-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 12px;
+      background: var(--accent-periwinkle);
+      color: var(--text-primary);
       display: flex;
       align-items: center;
-      justify-content: space-between;
-      margin-bottom: 16px;
-    }
-
-    .step-num {
-      width: 30px;
-      height: 30px;
-      border-radius: 999px;
-      background: var(--text-primary);
-      color: #FFFFFF;
-      font-size: 0.82rem;
-      font-weight: 800;
-      display: inline-flex;
-      align-items: center;
       justify-content: center;
+      margin-bottom: 14px;
     }
 
-    .step-icon {
-      width: 38px;
-      height: 38px;
-      border-radius: 10px;
-      background: var(--accent-blue-light);
-      color: var(--accent-blue);
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .step-title {
-      margin: 0 0 7px;
-      font-size: 1rem;
+    .ov-upload-title {
+      margin: 0 0 6px;
+      font-family: var(--font-serif);
+      font-size: 1.18rem;
       font-weight: 700;
       color: var(--text-primary);
     }
 
-    .step-desc {
-      margin: 0;
-      font-size: 0.86rem;
-      color: var(--text-muted);
-      line-height: 1.55;
+    .ov-upload-desc {
+      margin: 0 0 14px;
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+      max-width: 320px;
+      line-height: 1.5;
     }
 
-    /* Section 4: Templates */
-    .templates-section {
-      margin-top: 56px;
-    }
-
-    .section-header {
-      display: flex;
-      align-items: baseline;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 12px;
-      margin-bottom: 22px;
-    }
-
-    .section-title {
-      margin: 0;
-      font-size: 1.4rem;
-      font-weight: 800;
-      letter-spacing: -0.025em;
+    .ov-upload-btn-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 8px 16px;
+      border-radius: var(--radius-sm);
+      background: #FFFFFF;
+      border: 1px solid var(--border-slate);
+      font-size: 0.82rem;
+      font-weight: 600;
       color: var(--text-primary);
+      box-shadow: var(--shadow-sm);
     }
 
-    .section-sub {
-      margin: 4px 0 0;
-      font-size: 0.9rem;
+    .ov-upload-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 0.78rem;
       color: var(--text-muted);
     }
 
-    .templates-grid {
+    /* Quick Access Tools */
+    .features-grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 18px;
     }
 
-    .template-card {
+    .feature-card {
       background: var(--bg-surface);
       border: 1px solid var(--border-light);
       border-radius: var(--radius-md);
@@ -900,131 +667,54 @@
       display: flex;
       flex-direction: column;
       box-shadow: var(--shadow-sm);
-      transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+      transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
     }
 
-    .template-card:hover {
-      transform: translateY(-3px);
+    .feature-card:hover {
+      transform: translateY(-2px);
       box-shadow: var(--shadow-md);
-      border-color: #BFDBFE;
+      border-color: #C7D4EE;
     }
 
-    .tpl-icon-wrap {
-      width: 42px;
-      height: 42px;
-      border-radius: 10px;
+    .feature-icon-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .feature-icon-box {
+      width: 38px;
+      height: 38px;
+      border-radius: 9px;
+      background: var(--accent-periwinkle);
+      color: var(--text-primary);
       display: flex;
       align-items: center;
       justify-content: center;
-      margin-bottom: 14px;
-      background: var(--accent-blue-light);
-      color: var(--accent-blue);
-      border: 1px solid #BFDBFE;
     }
 
-    .tpl-title {
-      margin: 0 0 8px;
+    .feature-tag {
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--bg-surface-subtle);
+      border: 1px solid var(--border-light);
+      color: var(--text-secondary);
+    }
+
+    .feature-title {
+      margin: 0 0 6px;
       font-size: 1.02rem;
       font-weight: 700;
       color: var(--text-primary);
     }
 
-    .tpl-desc {
-      margin: 0 0 18px;
-      font-size: 0.86rem;
-      color: var(--text-secondary);
-      line-height: 1.55;
-      flex: 1;
-    }
-
-    .btn-tpl-scan {
-      width: 100%;
-      padding: 10px 14px;
-      border-radius: 8px;
-      background: #F8FAFC;
-      border: 1px solid var(--border-slate);
-      color: var(--text-primary);
-      font-size: 0.875rem;
-      font-weight: 600;
-      cursor: pointer;
-      transition: all 0.15s ease;
-    }
-
-    .btn-tpl-scan:hover {
-      background: var(--accent-blue);
-      border-color: var(--accent-blue);
-      color: #FFFFFF;
-    }
-
-    /* Section 5: Product Features */
-    .features-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 20px;
-    }
-
-    .feature-card {
-      background: #FFFFFF;
-      border: 1px solid var(--border-light);
-      border-radius: var(--radius-lg);
-      padding: 20px;
-      display: flex;
-      flex-direction: column;
-      box-shadow: var(--shadow-sm);
-      transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
-    }
-
-    .feature-card:hover {
-      transform: translateY(-3px);
-      box-shadow: var(--shadow-md);
-      border-color: #BFDBFE;
-    }
-
-    .feature-preview {
-      background: linear-gradient(135deg, #F7F8FC 0%, var(--accent-blue-light) 100%);
-      border: 1px solid #DBEAFE;
-      border-radius: 10px;
-      padding: 14px;
-      margin-bottom: 16px;
-      min-height: 124px;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      gap: 8px;
-    }
-
-    .fp-line {
-      background: #FFFFFF;
-      border: 1px solid var(--border-light);
-      border-radius: 7px;
-      padding: 7px 10px;
-      font-size: 0.75rem;
-      color: var(--text-secondary);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-    }
-
-    .fp-pill {
-      font-size: 0.66rem;
-      font-weight: 700;
-      padding: 2px 7px;
-      border-radius: 999px;
-      white-space: nowrap;
-    }
-
-    .feature-title {
-      margin: 0 0 8px;
-      font-size: 1.05rem;
-      font-weight: 700;
-      color: var(--text-primary);
-    }
-
     .feature-desc {
-      margin: 0 0 18px;
-      font-size: 0.86rem;
-      color: var(--text-muted);
+      margin: 0 0 16px;
+      font-size: 0.85rem;
+      color: var(--text-secondary);
       line-height: 1.55;
       flex: 1;
     }
@@ -1037,8 +727,8 @@
       border: none;
       padding: 0;
       color: var(--accent-blue);
-      font-size: 0.86rem;
-      font-weight: 700;
+      font-size: 0.84rem;
+      font-weight: 600;
       cursor: pointer;
       transition: gap 0.15s ease;
     }
@@ -1047,94 +737,212 @@
       gap: 9px;
     }
 
-    /* Section 6: Privacy Band */
-    .privacy-band {
-      margin-top: 56px;
-      background: linear-gradient(135deg, var(--accent-blue-light) 0%, var(--accent-lavender) 100%);
-      border: 1px solid #C7D2FE;
-      border-radius: var(--radius-lg);
-      padding: 32px 36px;
+    /* Recent Document Activity */
+    .ov-recent-list {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
+
+    .ov-recent-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-md);
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .ov-recent-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .ov-recent-title {
+      margin: 0;
+      font-size: 0.94rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      line-height: 1.35;
+    }
+
+    .ov-recent-date {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .ov-recent-meta {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 0.76rem;
+      color: var(--text-secondary);
+    }
+
+    .ov-recent-empty {
+      background: var(--bg-surface);
+      border: 1px dashed var(--border-slate);
+      border-radius: var(--radius-md);
+      padding: 26px 24px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 28px;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+
+    /* Templates */
+    .templates-section {
+      margin-top: 40px;
+    }
+
+    .section-header {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .section-title {
+      margin: 0;
+      font-family: var(--font-serif);
+      font-size: 1.4rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+    }
+
+    .section-sub {
+      margin: 4px 0 0;
+      font-size: 0.88rem;
+      color: var(--text-secondary);
+    }
+
+    .templates-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
+
+    .template-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-md);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+    }
+
+    .template-card:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-md);
+      border-color: #C7D4EE;
+    }
+
+    .tpl-icon-wrap {
+      width: 38px;
+      height: 38px;
+      border-radius: 9px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 12px;
+      background: var(--accent-periwinkle);
+      color: var(--text-primary);
+      border: 1px solid #C7D4EE;
+    }
+
+    .tpl-title {
+      margin: 0 0 6px;
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .tpl-desc {
+      margin: 0 0 16px;
+      font-size: 0.84rem;
+      color: var(--text-secondary);
+      line-height: 1.55;
+      flex: 1;
+    }
+
+    .btn-tpl-scan {
+      width: 100%;
+      padding: 9px 14px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-surface-subtle);
+      border: 1px solid var(--border-slate);
+      color: var(--text-primary);
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .btn-tpl-scan:hover {
+      background: var(--text-primary);
+      border-color: var(--text-primary);
+      color: #FFFFFF;
+    }
+
+    /* Privacy Band */
+    .privacy-band {
+      margin-top: 40px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-light);
+      border-left: 4px solid var(--accent-blue);
+      border-radius: var(--radius-md);
+      padding: 24px 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+      box-shadow: var(--shadow-sm);
     }
 
     .privacy-left {
       display: flex;
       align-items: flex-start;
-      gap: 18px;
-      max-width: 760px;
+      gap: 16px;
+      max-width: 720px;
     }
 
     .privacy-lock {
-      width: 48px;
-      height: 48px;
-      border-radius: 12px;
-      background: #FFFFFF;
-      border: 1px solid #BFDBFE;
-      color: var(--accent-blue);
+      width: 42px;
+      height: 42px;
+      border-radius: 10px;
+      background: var(--accent-periwinkle);
+      color: var(--text-primary);
       display: flex;
       align-items: center;
       justify-content: center;
       flex-shrink: 0;
-      box-shadow: var(--shadow-sm);
     }
 
     .privacy-title {
-      margin: 0 0 6px;
-      font-size: 1.15rem;
-      font-weight: 800;
+      margin: 0 0 4px;
+      font-family: var(--font-serif);
+      font-size: 1.08rem;
+      font-weight: 700;
       color: var(--text-primary);
     }
 
     .privacy-desc {
       margin: 0;
-      font-size: 0.9rem;
+      font-size: 0.86rem;
       color: var(--text-secondary);
-      line-height: 1.6;
-    }
-
-    /* Section 7: Final Dark Navy CTA */
-    .final-cta-card {
-      margin-top: 48px;
-      position: relative;
-      background: linear-gradient(135deg, var(--bg-navy-1) 0%, #0F172A 100%);
-      border: 1px solid #24324D;
-      border-radius: var(--radius-xl);
-      padding: 52px 40px;
-      text-align: center;
-      overflow: hidden;
-      box-shadow: var(--shadow-lg);
-    }
-
-    .final-cta-card::before {
-      content: "";
-      position: absolute;
-      inset: 0;
-      background: radial-gradient(circle at 50% 0%, rgba(37, 99, 235, 0.28), transparent 65%);
-      pointer-events: none;
-    }
-
-    .final-cta-inner {
-      position: relative;
-      z-index: 1;
-      max-width: 600px;
-      margin: 0 auto;
-    }
-
-    .final-cta-title {
-      margin: 0 0 12px;
-      font-size: clamp(1.7rem, 2.8vw, 2.3rem);
-      font-weight: 800;
-      letter-spacing: -0.03em;
-      color: #FFFFFF;
-    }
-
-    .final-cta-sub {
-      margin: 0 0 26px;
-      font-size: 1.02rem;
-      color: #CBD5E1;
+      line-height: 1.55;
     }
 
     /* ================= SHARED BUTTONS & TOOLBARS ================= */
@@ -2134,19 +1942,13 @@
 
     /* Responsive */
     @media (max-width: 1024px) {
-      .hero-shell {
+      .ov-hero-grid {
         grid-template-columns: 1fr;
-        padding: 34px 26px;
-        gap: 28px;
       }
-      .trust-grid,
-      .workflow-grid,
       .features-grid,
-      .templates-grid {
+      .templates-grid,
+      .ov-recent-list {
         grid-template-columns: repeat(2, 1fr);
-      }
-      .workflow-grid::before {
-        display: none;
       }
       .privacy-band {
         flex-direction: column;
@@ -2196,19 +1998,18 @@
       .hero-shell {
         padding: 24px 18px;
       }
-      .mock-body,
-      .trust-grid,
-      .workflow-grid,
       .features-grid,
       .templates-grid,
+      .ov-recent-list,
       .diff-kpis {
         grid-template-columns: 1fr;
       }
-      .privacy-band {
-        padding: 24px 20px;
+      .ov-welcome-card,
+      .ov-upload-card {
+        padding: 22px 18px;
       }
-      .final-cta-card {
-        padding: 38px 20px;
+      .privacy-band {
+        padding: 20px 18px;
       }
       .telemetry-top {
         grid-template-columns: 1fr;
@@ -2294,174 +2095,143 @@
     <!-- ================= VIEW 1: OVERVIEW ================= -->
     <section id="view-overview" class="view-section active">
 
-      <!-- Section 1: Hero -->
-      <div class="hero-shell">
-        <div class="hero-left">
-          <div class="hero-badge">Universal Contract &amp; Agreement Intelligence</div>
-          <h1 class="hero-headline">Understand what you're <span class="accent-word">signing</span>.</h1>
-          <p class="hero-subtitle">
-            Before you sign an employment offer, freelance contract, NDA, SaaS terms, or lease, scan the fine print locally in your browser. Detect hidden auto-renewals, IP grabs, non-competes, and liability traps—and draft polite counter-proposals in seconds.
-          </p>
-          <div class="hero-ctas">
-            <button class="btn-primary-hero" id="btnLaunchScanner">
-              Launch Live Scanner
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
-            </button>
-            <button class="btn-secondary-hero" id="btnScrollTemplates">
-              Explore Templates
-            </button>
+      <!-- Section 1: Editorial Welcome & Primary Upload Action -->
+      <div class="ov-hero-grid">
+        <div class="ov-welcome-card">
+          <div>
+            <div class="hero-badge">Local Contract Intelligence</div>
+            <h1 class="hero-headline">Understand what you are <span class="accent-word">signing</span>.</h1>
+            <p class="hero-subtitle">
+              Screen employment offers, freelance agreements, NDAs, SaaS terms, and leases directly in your browser. Identify risk clauses, compare revisions, and draft polite counter-proposals—without uploading a single word to external servers.
+            </p>
+            <div class="hero-ctas">
+              <button class="btn-primary-hero" id="btnLaunchScanner">
+                Open Document Scanner
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+              </button>
+              <button class="btn-secondary-hero" id="btnScrollTemplates">
+                Browse Templates
+              </button>
+            </div>
           </div>
-          <div class="hero-offline-note">
-            <span class="offline-dot" aria-hidden="true"></span>
-            <span>Offline browser processing — no server uploads or external APIs</span>
+          <div class="ov-meta-row">
+            <span class="ov-meta-item"><span class="offline-dot" aria-hidden="true"></span> Offline browser processing</span>
+            <span class="ov-meta-item">32 detection rules</span>
+            <span class="ov-meta-item">6 risk categories</span>
           </div>
         </div>
 
-        <div class="hero-preview-stage" aria-label="Product Interface Preview">
-          <div class="hero-mock-window">
-            <div class="mock-topbar">
-              <div class="mock-dots" aria-hidden="true"><span></span><span></span><span></span></div>
-              <span style="color:#94A3B8; font-weight:600;">Unclause Live Scanner · Preview</span>
-              <span style="color:#6EE7B7; font-weight:700;">Offline</span>
+        <div class="ov-upload-card">
+          <label class="ov-upload-dropzone" id="ovDropzone" for="ovFileInput">
+            <input type="file" id="ovFileInput" accept=".txt,text/plain" />
+            <div class="ov-upload-icon" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
             </div>
-            <div class="mock-body">
-              <div class="mock-doc-pane">
-                <div class="mock-pane-label">
-                  <span>Annotated Clauses</span>
-                  <span style="color:#FCA5A5;">2 Flags</span>
-                </div>
-                <p class="mock-doc-text">
-                  "<span class="preview-hl-danger">All inventions and code created by Contractor—even outside working hours—belong exclusively to Company in perpetuity.</span> However, <span class="preview-hl-safe">pre-existing open-source libraries are not transferred.</span>"
-                </p>
-              </div>
-              <div class="mock-telemetry-pane">
-                <div class="mock-score-row">
-                  <div>
-                    <div style="font-size:0.68rem; color:#94A3B8; text-transform:uppercase; font-weight:700;">Risk Score</div>
-                    <div class="mock-score-num">69<span style="font-size:0.75rem; color:#94A3B8;">/100</span></div>
-                  </div>
-                  <span class="mock-score-tag">HIGH RISK</span>
-                </div>
-                <div class="mock-cat-list">
-                  <div class="mock-cat-item">
-                    <span class="mock-cat-dot"><i style="background:#8B5CF6;"></i> IP Ownership</span>
-                    <span style="color:#C4B5FD; font-weight:700;">Flagged</span>
-                  </div>
-                  <div class="mock-cat-item">
-                    <span class="mock-cat-dot"><i style="background:#F97316;"></i> Lock-In</span>
-                    <span style="color:#FDBA74; font-weight:700;">Flagged</span>
-                  </div>
-                  <div class="mock-cat-item">
-                    <span class="mock-cat-dot"><i style="background:#10B981;"></i> Safe-Harbor</span>
-                    <span style="color:#6EE7B7; font-weight:700;">Protected</span>
-                  </div>
-                </div>
-              </div>
-            </div>
+            <h2 class="ov-upload-title">Upload an agreement to scan</h2>
+            <p class="ov-upload-desc">Drag and drop a <code>.txt</code> contract here, or select a file from your device to launch an immediate clause analysis.</p>
+            <span class="ov-upload-btn-pill">Choose .TXT File</span>
+          </label>
+          <div class="ov-upload-footer">
+            <span>Prefer pasting text directly?</span>
+            <button type="button" class="feature-cta" data-nav-jump="scanner">Paste in Scanner &rarr;</button>
           </div>
         </div>
       </div>
 
-      <!-- Section 2: Trust Indicators -->
-      <div class="trust-grid">
-        <div class="trust-card">
-          <div class="trust-icon" aria-hidden="true">
-            <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path><path d="m9 12 2 2 4-4"></path></svg>
-          </div>
-          <div>
-            <div class="trust-val">32 Detection Rules</div>
-            <div class="trust-desc">Deterministic regex &amp; safe-harbor checks</div>
-          </div>
-        </div>
-        <div class="trust-card">
-          <div class="trust-icon" aria-hidden="true">
-            <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"></rect><rect x="14" y="3" width="7" height="7" rx="1"></rect><rect x="14" y="14" width="7" height="7" rx="1"></rect><rect x="3" y="14" width="7" height="7" rx="1"></rect></svg>
-          </div>
-          <div>
-            <div class="trust-val">6 Risk Categories</div>
-            <div class="trust-desc">Billing, Deposits, IP, Privacy, Lock-In &amp; Waivers</div>
-          </div>
-        </div>
-        <div class="trust-card">
-          <div class="trust-icon" aria-hidden="true">
-            <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
-          </div>
-          <div>
-            <div class="trust-val">Offline Browser Processing</div>
-            <div class="trust-desc">Runs client-side with localStorage vault</div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Section 3: How Unclause Works -->
+      <!-- Section 2: Quick Access to Core Tools -->
       <section class="ov-section">
         <div class="ov-section-head">
-          <div class="ov-eyebrow">Workflow</div>
-          <h2 class="ov-title">How Unclause Works</h2>
-          <p class="ov-subtitle">From raw fine print to a structured negotiation email in three client-side steps.</p>
+          <div>
+            <div class="ov-eyebrow">Workspace Tools</div>
+            <h2 class="ov-title">Core Legal Review Suite</h2>
+          </div>
         </div>
 
-        <div class="workflow-grid">
-          <article class="workflow-step">
-            <div class="step-top">
-              <span class="step-num">1</span>
-              <span class="step-icon" aria-hidden="true">
-                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
-              </span>
+        <div class="features-grid">
+          <article class="feature-card">
+            <div class="feature-icon-row">
+              <div class="feature-icon-box" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><circle cx="11.5" cy="14.5" r="2.5"></circle><line x1="13.5" y1="16.5" x2="16" y2="19"></line></svg>
+              </div>
+              <span class="feature-tag">32 Rules</span>
             </div>
-            <h3 class="step-title">Upload or paste your agreement</h3>
-            <p class="step-desc">Drop a <code>.txt</code> contract, paste raw terms directly, or load any of the 6 built-in agreement templates.</p>
+            <h3 class="feature-title">Document Scanner</h3>
+            <p class="feature-desc">Annotated document viewer with minimap, risk score gauge, Flesch-Kincaid readability, and extracted figures.</p>
+            <button type="button" class="feature-cta" data-nav-jump="scanner">
+              Open Scanner
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+            </button>
           </article>
 
-          <article class="workflow-step">
-            <div class="step-top">
-              <span class="step-num">2</span>
-              <span class="step-icon" aria-hidden="true">
-                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
-              </span>
+          <article class="feature-card">
+            <div class="feature-icon-row">
+              <div class="feature-icon-box" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="8" height="16" rx="1.5"></rect><rect x="13" y="4" width="8" height="16" rx="1.5"></rect></svg>
+              </div>
+              <span class="feature-tag">LCS Diff</span>
             </div>
-            <h3 class="step-title">Detect suspicious clauses and understand risks</h3>
-            <p class="step-desc">Inspect highlighted clauses, Flesch-Kincaid readability, extracted monetary figures, notice days, and safe-harbors.</p>
+            <h3 class="feature-title">Compare Documents</h3>
+            <p class="feature-desc">Side-by-side sentence comparison that surfaces newly added risk traps and quietly removed user protections.</p>
+            <button type="button" class="feature-cta" data-nav-jump="diff">
+              Compare Revisions
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+            </button>
           </article>
 
-          <article class="workflow-step">
-            <div class="step-top">
-              <span class="step-num">3</span>
-              <span class="step-icon" aria-hidden="true">
-                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg>
-              </span>
+          <article class="feature-card">
+            <div class="feature-icon-row">
+              <div class="feature-icon-box" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"></path><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path></svg>
+              </div>
+              <span class="feature-tag">5 Roles</span>
             </div>
-            <h3 class="step-title">Generate suggested redlines and negotiation emails</h3>
-            <p class="step-desc">Toggle flagged clauses into the Redline Builder to draft a polite counter-proposal tailored to the recipient.</p>
+            <h3 class="feature-title">Redline Editor</h3>
+            <p class="feature-desc">Compile flagged clauses into a structured, polite counter-proposal email with one-click copy and Mail app export.</p>
+            <button type="button" class="feature-cta" data-nav-jump="redline">
+              Open Redline Editor
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+            </button>
           </article>
         </div>
+      </section>
+
+      <!-- Section 3: Recent Document Activity -->
+      <section class="ov-section" id="overviewRecentSection">
+        <div class="ov-section-head">
+          <div>
+            <div class="ov-eyebrow">Recent Activity</div>
+            <h2 class="ov-title">Saved Document Summaries</h2>
+          </div>
+          <button type="button" class="btn btn-sm" data-nav-jump="vault">View All in Vault</button>
+        </div>
+        <div id="overviewRecentActivity"></div>
       </section>
 
       <!-- Section 4: Contract Templates -->
       <div class="templates-section" id="templatesSection">
         <div class="section-header">
           <div>
-            <h2 class="section-title">Universal Contract &amp; Agreement Templates</h2>
-            <p class="section-sub">Load a realistic workplace, commercial, or consumer agreement into the offline scanner to inspect traps and generate redlines.</p>
+            <h2 class="section-title">Contract &amp; Agreement Templates</h2>
+            <p class="section-sub">Load a realistic workplace, commercial, or consumer agreement into the scanner to inspect clauses and draft redlines.</p>
           </div>
         </div>
 
         <div class="templates-grid">
           <article class="template-card">
-            <div class="tpl-icon-wrap" style="background:#EDE9FE; color:#7C3AED; border-color:#DDD6FE;">
-              <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <div class="tpl-icon-wrap" aria-hidden="true">
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect>
                 <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path>
               </svg>
             </div>
             <h3 class="tpl-title">Full-Time Job Offer</h3>
             <p class="tpl-desc">Employment contract with broad post-termination non-compete, at-will termination without severance, and off-hours IP assignment.</p>
-            <button class="btn-tpl-scan" data-template="fulltime">Scan</button>
+            <button class="btn-tpl-scan" data-template="fulltime">Scan Template</button>
           </article>
 
           <article class="template-card">
-            <div class="tpl-icon-wrap" style="background:#EFF6FF; color:#2563EB; border-color:#BFDBFE;">
-              <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <div class="tpl-icon-wrap" aria-hidden="true">
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
                 <polyline points="14 2 14 8 20 8"></polyline>
                 <line x1="16" y1="13" x2="8" y2="13"></line>
@@ -2470,132 +2240,64 @@
             </div>
             <h3 class="tpl-title">Freelance &amp; Client Contract</h3>
             <p class="tpl-desc">Independent contractor agreement featuring net-90 payment delays, unlimited revisions, Kill-Fee omission, and full IP transfer before final payment.</p>
-            <button class="btn-tpl-scan" data-template="freelance">Scan</button>
+            <button class="btn-tpl-scan" data-template="freelance">Scan Template</button>
           </article>
 
           <article class="template-card">
-            <div class="tpl-icon-wrap" style="background:#FAE8FF; color:#C026D3; border-color:#F5D0FE;">
-              <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <div class="tpl-icon-wrap" aria-hidden="true">
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
                 <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
               </svg>
             </div>
             <h3 class="tpl-title">Mutual / One-Way NDA</h3>
             <p class="tpl-desc">Non-disclosure agreement with perpetual confidentiality obligations, broad residual-knowledge restrictions, and one-sided indemnification.</p>
-            <button class="btn-tpl-scan" data-template="nda">Scan</button>
+            <button class="btn-tpl-scan" data-template="nda">Scan Template</button>
           </article>
 
           <article class="template-card">
-            <div class="tpl-icon-wrap" style="background:#FEF3C7; color:#D97706; border-color:#FDE68A;">
-              <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <div class="tpl-icon-wrap" aria-hidden="true">
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <rect x="1" y="4" width="22" height="16" rx="2" ry="2"></rect>
                 <line x1="1" y1="10" x2="23" y2="10"></line>
               </svg>
             </div>
             <h3 class="tpl-title">SaaS &amp; App Terms of Service</h3>
             <p class="tpl-desc">Software subscription and privacy policy with silent auto-renewal price hikes, mandatory binding arbitration, and third-party data monetization.</p>
-            <button class="btn-tpl-scan" data-template="saas">Scan</button>
+            <button class="btn-tpl-scan" data-template="saas">Scan Template</button>
           </article>
 
           <article class="template-card">
-            <div class="tpl-icon-wrap" style="background:#E0F2FE; color:#0284C7; border-color:#BAE6FD;">
-              <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <div class="tpl-icon-wrap" aria-hidden="true">
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M22 10v6M2 10l10-5 10 5-10 5z"></path>
                 <path d="M6 12v5c3 3 9 3 12 0v-5"></path>
               </svg>
             </div>
             <h3 class="tpl-title">Internship Agreement</h3>
             <p class="tpl-desc">Stipend/unpaid internship contract containing training-bond penalties, unpaid overtime, and portfolio showcase bans.</p>
-            <button class="btn-tpl-scan" data-template="internship">Scan</button>
+            <button class="btn-tpl-scan" data-template="internship">Scan Template</button>
           </article>
 
           <article class="template-card">
-            <div class="tpl-icon-wrap" style="background:#FEE2E2; color:#DC2626; border-color:#FECACA;">
-              <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <div class="tpl-icon-wrap" aria-hidden="true">
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
                 <polyline points="9 22 9 12 15 12 15 22"></polyline>
               </svg>
             </div>
             <h3 class="tpl-title">Rental &amp; Lease Agreement</h3>
             <p class="tpl-desc">Residential/commercial lease with 11-month lock-in, 100% security deposit forfeiture, and unilateral rent escalation.</p>
-            <button class="btn-tpl-scan" data-template="lease">Scan</button>
+            <button class="btn-tpl-scan" data-template="lease">Scan Template</button>
           </article>
         </div>
       </div>
 
-      <!-- Section 5: Product Features -->
-      <section class="ov-section">
-        <div class="ov-section-head">
-          <div class="ov-eyebrow">Core Toolkit</div>
-          <h2 class="ov-title">Built for Every Stage of Contract Review</h2>
-          <p class="ov-subtitle">Screen fine print, compare revisions, and draft polite counter-proposals from one workspace.</p>
-        </div>
-
-        <div class="features-grid">
-          <article class="feature-card">
-            <div class="feature-preview" aria-hidden="true">
-              <div class="fp-line">
-                <span>Off-Hours IP Grab</span>
-                <span class="fp-pill" style="background:#EDE9FE; color:#7C3AED;">IP Ownership</span>
-              </div>
-              <div class="fp-line">
-                <span>Extracted: $15,000 · 60 days</span>
-                <span class="fp-pill" style="background:#EFF6FF; color:#2563EB;">Regex NER</span>
-              </div>
-            </div>
-            <h3 class="feature-title">Live Contract Scanner</h3>
-            <p class="feature-desc">Annotated document viewer with vertical heat-map minimap, risk score gauge, Flesch-Kincaid meter, and 6-category filtering.</p>
-            <button type="button" class="feature-cta" data-nav-jump="scanner">
-              Open Live Scanner
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
-            </button>
-          </article>
-
-          <article class="feature-card">
-            <div class="feature-preview" aria-hidden="true">
-              <div class="fp-line" style="border-color:#FECACA; background:#FEF2F2;">
-                <span style="color:#991B1B;">+ Mandatory binding arbitration</span>
-                <span class="fp-pill" style="background:#FEE2E2; color:#DC2626;">New Trap</span>
-              </div>
-              <div class="fp-line" style="border-color:#A7F3D0; background:#ECFDF5;">
-                <span style="color:#065F46;">− 14 days reciprocal notice</span>
-                <span class="fp-pill" style="background:#D1FAE5; color:#059669;">Removed</span>
-              </div>
-            </div>
-            <h3 class="feature-title">Policy Diff Lab</h3>
-            <p class="feature-desc">Side-by-side LCS sentence comparison that surfaces newly added risk traps and quietly removed user protections.</p>
-            <button type="button" class="feature-cta" data-nav-jump="diff">
-              Open Policy Diff Lab
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
-            </button>
-          </article>
-
-          <article class="feature-card">
-            <div class="feature-preview" aria-hidden="true">
-              <div class="fp-line">
-                <span>Role: HR / Hiring Manager</span>
-                <span class="fp-pill" style="background:#EAF1FF; color:#2563EB;">5 Roles</span>
-              </div>
-              <div class="fp-line">
-                <span>3 Redline Proposals Staged</span>
-                <span class="fp-pill" style="background:#D1FAE5; color:#059669;">Ready</span>
-              </div>
-            </div>
-            <h3 class="feature-title">Redline Email Builder</h3>
-            <p class="feature-desc">Compiles flagged clauses into a polite, structured counter-proposal email with one-click copy and Mail app launch.</p>
-            <button type="button" class="feature-cta" data-nav-jump="redline">
-              Open Redline Builder
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
-            </button>
-          </article>
-        </div>
-      </section>
-
-      <!-- Section 6: Privacy -->
+      <!-- Section 5: Privacy Assurance -->
       <section class="privacy-band" aria-label="Local Browser Privacy">
         <div class="privacy-left">
           <div class="privacy-lock" aria-hidden="true">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
           </div>
           <div>
             <h2 class="privacy-title">Your contracts stay in your browser.</h2>
@@ -2605,20 +2307,8 @@
           </div>
         </div>
         <button type="button" class="btn-secondary-hero" data-nav-jump="vault" style="flex-shrink:0;">
-          View Saved Vault
+          Open Document Vault
         </button>
-      </section>
-
-      <!-- Section 7: Final CTA -->
-      <section class="final-cta-card">
-        <div class="final-cta-inner">
-          <h2 class="final-cta-title">Launch the Live Scanner today.</h2>
-          <p class="final-cta-sub">Understand. Compare. Negotiate — all in one place.</p>
-          <button type="button" class="btn-primary-hero" data-nav-jump="scanner">
-            Launch Scanner
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
-          </button>
-        </div>
       </section>
     </section>
 
@@ -4199,6 +3889,7 @@ Company may modify these terms at any time without prior notice and users waive 
           state.vault = [];
         }
         renderVault();
+        renderOverviewActivity();
       }
 
       function persistVault() {
@@ -4208,6 +3899,47 @@ Company may modify these terms at any time without prior notice and users waive 
           showToast("Could not write to localStorage.");
         }
         renderVault();
+        renderOverviewActivity();
+      }
+
+      function renderOverviewActivity() {
+        const container = $("#overviewRecentActivity");
+        if (!container) return;
+        if (!state.vault.length) {
+          container.innerHTML = `
+            <div class="ov-recent-empty">
+              <div>
+                <div style="font-weight:700; color:var(--text-primary); margin-bottom:3px;">No saved document audits yet</div>
+                <div style="font-size:0.84rem; color:var(--text-secondary);">Scan an agreement and click <strong>Save to Vault</strong> to see recent summaries and risk scores here.</div>
+              </div>
+              <button type="button" class="btn btn-sm btn-primary" data-ov-scan-sample="fulltime">Scan Sample Offer</button>
+            </div>`;
+          return;
+        }
+        const recent = state.vault.slice(0, 3);
+        container.innerHTML = `<div class="ov-recent-list">${recent.map((item) => {
+          const scoreColor = item.riskScore >= 60 ? "#B91C1C" : item.riskScore >= 30 ? "#B45309" : "#156B4B";
+          const scoreBg = item.riskScore >= 60 ? "#FDF0F0" : item.riskScore >= 30 ? "#FEF7E6" : "#ECF7F2";
+          const dateStr = new Date(item.savedAt).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" });
+          return `
+            <article class="ov-recent-card">
+              <div class="ov-recent-top">
+                <div>
+                  <h3 class="ov-recent-title">${escapeHtml(item.title)}</h3>
+                  <div class="ov-recent-date">${escapeHtml(dateStr)}</div>
+                </div>
+                <span class="vault-score-pill" style="background:${scoreBg}; color:${scoreColor};">${item.riskScore}/100</span>
+              </div>
+              <div class="ov-recent-meta">
+                <span>${item.riskFlagCount} flagged</span>
+                <span>&middot;</span>
+                <span>${item.safeCount} protective</span>
+                <span>&middot;</span>
+                <span>Grade ${item.fkGrade}</span>
+              </div>
+              <button type="button" class="btn btn-sm" data-ov-reopen="${escapeHtml(item.id)}" style="align-self:flex-start; margin-top:auto;">Reopen in Scanner</button>
+            </article>`;
+        }).join("")}</div>`;
       }
 
       function saveCurrentAuditToVault() {
@@ -4453,7 +4185,7 @@ Company may modify these terms at any time without prior notice and users waive 
         });
 
         // File upload & drag-drop (.txt)
-        function handleTxtFile(file) {
+        function handleTxtFile(file, jumpToScanner = false) {
           if (!file) return;
           const reader = new FileReader();
           reader.onload = (ev) => {
@@ -4463,6 +4195,7 @@ Company may modify these terms at any time without prior notice and users waive 
             $("#redlineDocRef").value = state.docTitle;
             $("#sampleSwitcher").value = "";
             setScannerViewMode("annotated");
+            if (jumpToScanner) switchTab("scanner");
             showToast(`Loaded "${file.name}"`);
           };
           reader.readAsText(file);
@@ -4472,6 +4205,54 @@ Company may modify these terms at any time without prior notice and users waive 
           handleTxtFile(e.target.files[0]);
           e.target.value = "";
         });
+
+        const ovFileInput = $("#ovFileInput");
+        if (ovFileInput) {
+          ovFileInput.addEventListener("change", (e) => {
+            handleTxtFile(e.target.files[0], true);
+            e.target.value = "";
+          });
+        }
+
+        const ovDropzone = $("#ovDropzone");
+        if (ovDropzone) {
+          ovDropzone.addEventListener("dragover", (e) => {
+            e.preventDefault();
+            ovDropzone.classList.add("drag-over");
+          });
+          ovDropzone.addEventListener("dragleave", () => ovDropzone.classList.remove("drag-over"));
+          ovDropzone.addEventListener("drop", (e) => {
+            e.preventDefault();
+            ovDropzone.classList.remove("drag-over");
+            if (e.dataTransfer.files && e.dataTransfer.files[0]) {
+              handleTxtFile(e.dataTransfer.files[0], true);
+            }
+          });
+        }
+
+        const overviewRecentActivity = $("#overviewRecentActivity");
+        if (overviewRecentActivity) {
+          overviewRecentActivity.addEventListener("click", (e) => {
+            const sampleBtn = e.target.closest("[data-ov-scan-sample]");
+            if (sampleBtn) {
+              loadTemplateIntoScanner(sampleBtn.dataset.ovScanSample);
+              return;
+            }
+            const reopenBtn = e.target.closest("[data-ov-reopen]");
+            if (reopenBtn) {
+              const item = state.vault.find((v) => v.id === reopenBtn.dataset.ovReopen);
+              if (!item) return;
+              state.rawText = item.rawText;
+              state.docTitle = item.title;
+              $("#scannerDocTitle").value = item.title;
+              $("#redlineDocRef").value = item.title;
+              $("#sampleSwitcher").value = "";
+              setScannerViewMode("annotated");
+              switchTab("scanner");
+              showToast("Audit reopened in Document Scanner");
+            }
+          });
+        }
 
         [$("#txtDropzone"), $("#docViewerShell")].forEach((zone) => {
           zone.addEventListener("dragover", (e) => {
