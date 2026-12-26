@@ -256,12 +256,11 @@
     .workspace-subtabs {
       display: flex;
       align-items: center;
+      flex-wrap: wrap;
       gap: 4px;
-      padding: 8px 14px;
+      padding: 8px 12px;
       background: var(--bg-surface-subtle);
       border-bottom: 1px solid var(--border-light);
-      overflow-x: auto;
-      scrollbar-width: none;
     }
 
     .workspace-subtabs::-webkit-scrollbar {
@@ -2400,6 +2399,10 @@
       text-decoration: line-through;
     }
 
+    .diff-row.diff-row-focus {
+      box-shadow: 0 0 0 2px var(--accent-blue);
+    }
+
     .diff-tag {
       flex-shrink: 0;
       padding: 2px 8px;
@@ -2715,9 +2718,13 @@
     @media (max-width: 960px) {
       .sidebar {
         transform: translateX(-100%);
+        visibility: hidden;
+        pointer-events: none;
       }
       .sidebar.open {
         transform: translateX(0);
+        visibility: visible;
+        pointer-events: auto;
         box-shadow: var(--shadow-lg);
       }
       .app-workspace {
@@ -2870,7 +2877,7 @@
 
         <div class="ov-upload-card">
           <label class="ov-upload-dropzone" id="ovDropzone" for="ovFileInput">
-            <input type="file" id="ovFileInput" accept=".txt,text/plain" />
+            <input type="file" id="ovFileInput" accept=".txt,text/plain" multiple />
             <div class="ov-upload-icon" aria-hidden="true">
               <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
             </div>
@@ -3088,7 +3095,7 @@
           <label class="dropzone-inline" id="txtDropzone" title="Upload or drop a .txt contract file">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
             <span>Upload .TXT</span>
-            <input type="file" id="txtFileInput" accept=".txt,text/plain" />
+            <input type="file" id="txtFileInput" accept=".txt,text/plain" multiple />
           </label>
         </div>
         <div class="toolbar-group">
@@ -3285,7 +3292,10 @@
       <div class="diff-output-card">
         <div class="pane-header">
           <div class="pane-title">Structured Comparison Summary</div>
-          <span class="section-sub" style="font-size:0.78rem; margin:0;">Red/Amber = Newly Added Trap · Green = Removed Protection</span>
+          <div class="toolbar-group">
+            <span class="section-sub" style="font-size:0.78rem; margin:0;">Red/Amber = Newly Added Trap · Green = Removed Protection</span>
+            <button type="button" class="btn btn-sm" id="btnNextDiff">Next Change &darr;</button>
+          </div>
         </div>
         <div class="diff-lines" id="diffOutputLines"></div>
       </div>
@@ -5976,14 +5986,14 @@ Company may modify these terms at any time without prior notice and users waive 
         }
 
         $("#txtFileInput").addEventListener("change", (e) => {
-          handleTxtFile(e.target.files[0]);
+          Array.from(e.target.files || []).forEach((f) => handleTxtFile(f));
           e.target.value = "";
         });
 
         const ovFileInput = $("#ovFileInput");
         if (ovFileInput) {
           ovFileInput.addEventListener("change", (e) => {
-            handleTxtFile(e.target.files[0], true);
+            Array.from(e.target.files || []).forEach((f, idx) => handleTxtFile(f, idx === 0));
             e.target.value = "";
           });
         }
@@ -6312,6 +6322,23 @@ Company may modify these terms at any time without prior notice and users waive 
 
         $("#diffPresetSelect").addEventListener("change", (e) => loadDiffPreset(e.target.value));
         $("#btnRunDiff").addEventListener("click", runPolicyDiff);
+
+        let diffJumpIdx = 0;
+        const btnNextDiff = $("#btnNextDiff");
+        if (btnNextDiff) {
+          btnNextDiff.addEventListener("click", () => {
+            const changes = Array.from(document.querySelectorAll("#diffOutputLines .diff-row:not(.unchanged)"));
+            if (!changes.length) {
+              showToast("No differences to jump to.");
+              return;
+            }
+            changes.forEach((el) => el.classList.remove("diff-row-focus"));
+            const target = changes[diffJumpIdx % changes.length];
+            diffJumpIdx = (diffJumpIdx + 1) % changes.length;
+            target.classList.add("diff-row-focus");
+            target.scrollIntoView({ behavior: "smooth", block: "center" });
+          });
+        }
 
         let diffTimer = null;
         [$("#diffOriginalInput"), $("#diffUpdatedInput")].forEach((ta) => {
