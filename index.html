@@ -805,6 +805,111 @@
       }
     }
 
+    /* Multi-Document Workspace Strip */
+    .doc-tabs-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .doc-tabs-list {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      flex: 1;
+    }
+
+    .doc-tab-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 11px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-light);
+      background: var(--bg-surface);
+      color: var(--text-secondary);
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      max-width: 240px;
+      transition: background 0.14s ease, border-color 0.14s ease;
+    }
+
+    .doc-tab-pill span.doc-tab-name {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .doc-tab-pill.active {
+      background: var(--accent-periwinkle);
+      border-color: #B7C9EA;
+      color: var(--text-primary);
+    }
+
+    .doc-tab-close {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      line-height: 1;
+      padding: 0 2px;
+      cursor: pointer;
+    }
+
+    .doc-tab-close:hover {
+      color: var(--text-primary);
+    }
+
+    /* Risk Analytics View */
+    .analytics-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+      margin-top: 18px;
+    }
+
+    .analytics-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-md);
+      padding: 18px 20px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .analytics-card h3 {
+      margin: 0 0 14px;
+      font-family: var(--font-serif);
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .analytics-bar-row {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      margin-bottom: 11px;
+      font-size: 0.8rem;
+    }
+
+    .analytics-bar-meta {
+      display: flex;
+      justify-content: space-between;
+      color: var(--text-secondary);
+      font-weight: 600;
+    }
+
+    @media (max-width: 900px) {
+      .analytics-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
     .nav-pill.has-items {
       background: #FFFFFF;
       color: var(--accent-blue);
@@ -2963,6 +3068,11 @@
         </div>
       </div>
 
+      <div class="doc-tabs-bar" id="workspaceDocBar">
+        <div class="doc-tabs-list" id="workspaceDocTabs"></div>
+        <button type="button" class="btn btn-sm" id="btnCompareOpenDocs" style="display:none;">Compare Open Docs &rarr;</button>
+      </div>
+
       <div class="scanner-toolbar">
         <div class="toolbar-group">
           <input type="text" id="scannerDocTitle" class="input-control doc-title-input" value="Full-Time Employment Offer — Vertex Cloud Systems" placeholder="Document title..." aria-label="Document title" />
@@ -3867,6 +3977,15 @@ Company may modify these terms at any time without prior notice and users waive 
         selectedRedlines: new Map(), // key: signature -> clause object
         chatHistories: new Map(), // key: docKey -> array of { role, text, sources }
         annotations: {}, // key: docKey -> array of { id, clauseId, clauseText, note, isBookmark, updatedAt }
+        openDocs: [
+          {
+            id: "doc_init_1",
+            title: TEMPLATES.fulltime.title,
+            rawText: TEMPLATES.fulltime.text,
+            templateKey: "fulltime"
+          }
+        ],
+        activeDocId: "doc_init_1",
         vault: []
       };
 
@@ -5292,6 +5411,7 @@ Company may modify these terms at any time without prior notice and users waive 
         }
         renderVault();
         renderOverviewActivity();
+        renderAnalytics();
       }
 
       function persistVault() {
@@ -5302,6 +5422,124 @@ Company may modify these terms at any time without prior notice and users waive 
         }
         renderVault();
         renderOverviewActivity();
+        renderAnalytics();
+      }
+
+      function renderAnalytics() {
+        const container = $("#analyticsContainer");
+        if (!container) return;
+
+        if (state.vault.length === 0) {
+          container.innerHTML = `
+            <div class="empty-state">
+              <h3>No Analytics Data Yet</h3>
+              <p style="max-width:440px; margin:0 auto 18px; font-size:0.88rem;">Analytics are computed strictly from documents you save to your Document Vault. Scan an agreement and click <strong>Save to Vault</strong> to begin tracking risk trends.</p>
+              <button type="button" class="btn btn-primary" data-nav-jump="scanner">Open Document Scanner</button>
+            </div>`;
+          return;
+        }
+
+        const totalDocs = state.vault.length;
+        const avgRisk = Math.round(state.vault.reduce((acc, v) => acc + (v.riskScore || 0), 0) / totalDocs);
+        const avgHealth = Math.max(0, 100 - avgRisk);
+        const highDocs = state.vault.filter((v) => v.riskScore >= 60).length;
+        const medDocs = state.vault.filter((v) => v.riskScore >= 30 && v.riskScore < 60).length;
+        const lowDocs = state.vault.filter((v) => v.riskScore < 30).length;
+        const totalFlags = state.vault.reduce((acc, v) => acc + (v.riskFlagCount || 0), 0);
+
+        const catTotals = {};
+        Object.keys(CATEGORIES).forEach((k) => { if (k !== "safe_harbor") catTotals[k] = 0; });
+        state.vault.forEach((entry) => {
+          if (!entry.rawText) return;
+          const a = analyzeContract(entry.rawText);
+          Object.keys(catTotals).forEach((k) => {
+            catTotals[k] += a.categoryCounts[k] || 0;
+          });
+        });
+        const maxCat = Math.max(1, ...Object.values(catTotals));
+
+        const catBarsHtml = Object.entries(catTotals)
+          .sort((a, b) => b[1] - a[1])
+          .map(([key, cnt]) => {
+            const meta = CATEGORIES[key];
+            const pct = Math.round((cnt / maxCat) * 100);
+            return `
+              <div class="analytics-bar-row">
+                <div class="analytics-bar-meta">
+                  <span>${escapeHtml(meta.label)}</span>
+                  <span>${cnt}</span>
+                </div>
+                <div class="health-bar-track">
+                  <div class="health-bar-fill" style="width:${cnt > 0 ? Math.max(6, pct) : 0}%; background:${meta.color};"></div>
+                </div>
+              </div>`;
+          }).join("");
+
+        const distRows = [
+          { label: "High Risk (60–100)", count: highDocs, color: "#B91C1C" },
+          { label: "Moderate Risk (30–59)", count: medDocs, color: "#B45309" },
+          { label: "Low Risk (0–29)", count: lowDocs, color: "#156B4B" }
+        ].map((d) => {
+          const pct = Math.round((d.count / totalDocs) * 100);
+          return `
+            <div class="analytics-bar-row">
+              <div class="analytics-bar-meta">
+                <span>${d.label}</span>
+                <span>${d.count} (${pct}%)</span>
+              </div>
+              <div class="health-bar-track">
+                <div class="health-bar-fill" style="width:${d.count > 0 ? Math.max(6, pct) : 0}%; background:${d.color};"></div>
+              </div>
+            </div>`;
+        }).join("");
+
+        const recentRows = state.vault.slice(0, 6).map((item) => {
+          const dateStr = new Date(item.savedAt).toLocaleDateString(undefined, { month: "short", day: "numeric" });
+          return `
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; padding:8px 0; border-bottom:1px solid var(--border-light); font-size:0.82rem;">
+              <div style="min-width:0;">
+                <div style="font-weight:600; color:var(--text-primary); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(item.title)}</div>
+                <div style="font-size:0.74rem; color:var(--text-muted);">${escapeHtml(dateStr)} · ${item.riskFlagCount} risk flags</div>
+              </div>
+              <span class="vault-score-pill" style="background:var(--bg-surface-subtle); color:var(--text-primary); border:1px solid var(--border-light);">Health ${100 - item.riskScore}/100</span>
+            </div>`;
+        }).join("");
+
+        container.innerHTML = `
+          <div class="diff-kpis">
+            <div class="diff-kpi">
+              <div class="diff-kpi-val">${totalDocs}</div>
+              <div class="diff-kpi-lbl">Documents Analysed</div>
+            </div>
+            <div class="diff-kpi">
+              <div class="diff-kpi-val">${avgHealth}/100</div>
+              <div class="diff-kpi-lbl">Average Health Score</div>
+            </div>
+            <div class="diff-kpi">
+              <div class="diff-kpi-val" style="color:#B91C1C;">${highDocs}</div>
+              <div class="diff-kpi-lbl">High-Risk Documents</div>
+            </div>
+            <div class="diff-kpi">
+              <div class="diff-kpi-val">${totalFlags}</div>
+              <div class="diff-kpi-lbl">Total Clauses Flagged</div>
+            </div>
+          </div>
+
+          <div class="analytics-grid">
+            <div class="analytics-card">
+              <h3>Risk Distribution</h3>
+              ${distRows}
+            </div>
+            <div class="analytics-card">
+              <h3>Frequently Flagged Categories</h3>
+              ${catBarsHtml}
+            </div>
+          </div>
+
+          <div class="analytics-card" style="margin-top:18px;">
+            <h3>Analysis History</h3>
+            ${recentRows}
+          </div>`;
       }
 
       function renderOverviewActivity() {
@@ -5523,18 +5761,71 @@ Company may modify these terms at any time without prior notice and users waive 
         window.scrollTo({ top: 0, behavior: "instant" });
       }
 
+      function renderWorkspaceDocTabs() {
+        const list = $("#workspaceDocTabs");
+        const cmpBtn = $("#btnCompareOpenDocs");
+        if (!list) return;
+
+        list.innerHTML = state.openDocs.map((doc) => {
+          const isActive = doc.id === state.activeDocId;
+          const closeBtn = state.openDocs.length > 1
+            ? `<button type="button" class="doc-tab-close" data-close-doc="${escapeHtml(doc.id)}" aria-label="Close document">&times;</button>`
+            : "";
+          return `
+            <div class="doc-tab-pill ${isActive ? "active" : ""}" data-switch-doc="${escapeHtml(doc.id)}" role="button" tabindex="0">
+              <span class="doc-tab-name">${escapeHtml(doc.title || "Untitled")}</span>
+              ${closeBtn}
+            </div>`;
+        }).join("");
+
+        if (cmpBtn) {
+          cmpBtn.style.display = state.openDocs.length >= 2 ? "inline-flex" : "none";
+        }
+      }
+
+      function openDocumentInWorkspace(title, rawText, templateKey = "") {
+        const existing = state.openDocs.find((d) => d.title === title && d.rawText === rawText);
+        if (existing) {
+          switchWorkspaceDoc(existing.id);
+          return;
+        }
+        const newDoc = {
+          id: "doc_" + Date.now() + "_" + Math.floor(Math.random() * 1000),
+          title: title || "Untitled Contract",
+          rawText: rawText || "",
+          templateKey
+        };
+        state.openDocs.push(newDoc);
+        switchWorkspaceDoc(newDoc.id);
+      }
+
+      function switchWorkspaceDoc(docId) {
+        // Persist current edits back to active doc before switching
+        const current = state.openDocs.find((d) => d.id === state.activeDocId);
+        if (current) {
+          current.rawText = state.rawText;
+          current.title = state.docTitle;
+        }
+
+        const target = state.openDocs.find((d) => d.id === docId);
+        if (!target) return;
+        state.activeDocId = target.id;
+        state.rawText = target.rawText;
+        state.docTitle = target.title;
+        state.activeCategoryFilter = "all";
+        $("#scannerDocTitle").value = target.title;
+        $("#sampleSwitcher").value = target.templateKey || "";
+        $("#docRawEditor").value = target.rawText;
+        $("#redlineDocRef").value = target.title;
+        setScannerViewMode("annotated");
+        renderWorkspaceDocTabs();
+      }
+
       function loadTemplateIntoScanner(key) {
         const tpl = TEMPLATES[key];
         if (!tpl) return;
-        state.rawText = tpl.text;
-        state.docTitle = tpl.title;
-        state.activeCategoryFilter = "all";
-        $("#scannerDocTitle").value = tpl.title;
-        $("#sampleSwitcher").value = key;
-        $("#docRawEditor").value = tpl.text;
-        $("#redlineDocRef").value = tpl.title;
+        openDocumentInWorkspace(tpl.title, tpl.text, key);
         $("#redlineRecipientRole").value = tpl.recipientRole;
-        setScannerViewMode("annotated");
         switchTab("scanner");
       }
 
@@ -5638,16 +5929,50 @@ Company may modify these terms at any time without prior notice and users waive 
           if (!file) return;
           const reader = new FileReader();
           reader.onload = (ev) => {
-            state.rawText = String(ev.target.result || "");
-            state.docTitle = file.name.replace(/\.txt$/i, "");
-            $("#scannerDocTitle").value = state.docTitle;
-            $("#redlineDocRef").value = state.docTitle;
-            $("#sampleSwitcher").value = "";
-            setScannerViewMode("annotated");
+            const content = String(ev.target.result || "");
+            const docName = file.name.replace(/\.txt$/i, "");
+            openDocumentInWorkspace(docName, content, "");
             if (jumpToScanner) switchTab("scanner");
             showToast(`Loaded "${file.name}"`);
           };
           reader.readAsText(file);
+        }
+
+        const workspaceDocTabs = $("#workspaceDocTabs");
+        if (workspaceDocTabs) {
+          workspaceDocTabs.addEventListener("click", (e) => {
+            const closeBtn = e.target.closest("[data-close-doc]");
+            if (closeBtn) {
+              e.stopPropagation();
+              const closeId = closeBtn.dataset.closeDoc;
+              if (state.openDocs.length <= 1) return;
+              state.openDocs = state.openDocs.filter((d) => d.id !== closeId);
+              if (state.activeDocId === closeId) {
+                switchWorkspaceDoc(state.openDocs[0].id);
+              } else {
+                renderWorkspaceDocTabs();
+              }
+              return;
+            }
+            const tab = e.target.closest("[data-switch-doc]");
+            if (tab) {
+              switchWorkspaceDoc(tab.dataset.switchDoc);
+            }
+          });
+        }
+
+        const btnCompareOpenDocs = $("#btnCompareOpenDocs");
+        if (btnCompareOpenDocs) {
+          btnCompareOpenDocs.addEventListener("click", () => {
+            if (state.openDocs.length < 2) return;
+            const current = state.openDocs.find((d) => d.id === state.activeDocId) || state.openDocs[0];
+            const other = state.openDocs.find((d) => d.id !== current.id) || state.openDocs[1];
+            $("#diffOriginalInput").value = other.rawText;
+            $("#diffUpdatedInput").value = current.rawText;
+            runPolicyDiff();
+            switchTab("diff");
+            showToast(`Comparing "${other.title}" vs "${current.title}"`);
+          });
         }
 
         $("#txtFileInput").addEventListener("change", (e) => {
@@ -6113,6 +6438,7 @@ Company may modify these terms at any time without prior notice and users waive 
         $("#scannerDocTitle").value = state.docTitle;
         $("#redlineDocRef").value = state.docTitle;
         $("#redlineRecipientRole").value = TEMPLATES.fulltime.recipientRole;
+        renderWorkspaceDocTabs();
         runScanner(false);
 
         // Pre-populate Policy Diff Lab with Employment Offer v1 vs Final Contract
