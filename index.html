@@ -612,6 +612,91 @@
       border: 1px solid var(--border-light);
     }
 
+    /* Ask Your Contract Chat */
+    .ask-shell {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .ask-suggestions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .ask-chip {
+      padding: 5px 10px;
+      border-radius: 999px;
+      border: 1px solid #C7D4EE;
+      background: var(--accent-blue-light);
+      color: var(--text-primary);
+      font-size: 0.74rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.14s ease, border-color 0.14s ease;
+    }
+
+    .ask-chip:hover {
+      background: var(--accent-periwinkle);
+      border-color: var(--accent-blue);
+    }
+
+    .ask-thread {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-height: 360px;
+      overflow-y: auto;
+      padding: 12px;
+      background: var(--bg-surface-subtle);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-md);
+    }
+
+    .ask-msg {
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      font-size: 0.82rem;
+      line-height: 1.5;
+    }
+
+    .ask-msg--user {
+      align-self: flex-end;
+      max-width: 85%;
+      background: var(--text-primary);
+      color: #FFFFFF;
+    }
+
+    .ask-msg--bot {
+      align-self: flex-start;
+      width: 100%;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-light);
+      color: var(--text-primary);
+    }
+
+    .ask-source-box {
+      margin-top: 8px;
+      padding: 8px 10px;
+      border-radius: 6px;
+      background: var(--bg-surface-subtle);
+      border: 1px solid var(--border-light);
+      border-left: 3px solid var(--accent-blue);
+      font-size: 0.77rem;
+      color: var(--text-secondary);
+    }
+
+    .ask-compose {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .ask-compose .input-control {
+      flex: 1;
+    }
+
     .nav-pill.has-items {
       background: #FFFFFF;
       color: var(--accent-blue);
@@ -3669,8 +3754,19 @@ Company may modify these terms at any time without prior notice and users waive 
         activeClauseId: null,
         lastAnalysis: null,
         selectedRedlines: new Map(), // key: signature -> clause object
+        chatHistories: new Map(), // key: docKey -> array of { role, text, sources }
         vault: []
       };
+
+      function getDocKey(rawText) {
+        let h = 2166136261;
+        const s = String(rawText || "");
+        for (let i = 0; i < s.length; i++) {
+          h ^= s.charCodeAt(i);
+          h = Math.imul(h, 16777619);
+        }
+        return "doc_" + (h >>> 0).toString(36) + "_" + s.length;
+      }
 
       /* ==========================================================================
          4. DOM HELPERS & UTILITIES
@@ -3931,6 +4027,7 @@ Company may modify these terms at any time without prior notice and users waive 
         renderGaugeAndReadability(analysis);
         renderHealthScore(analysis);
         renderDatesAndObligations(analysis);
+        renderAskContract(analysis);
         renderGlobalNer(analysis);
         renderCategoryFilterPills(analysis);
         renderClauseCards(analysis);
@@ -4236,6 +4333,147 @@ Company may modify these terms at any time without prior notice and users waive 
           <div class="info-callout">
             <strong>Extraction Scope:</strong> Dates and obligations are extracted directly from the uploaded text. Unspecified dates are marked as <em>Not specified</em>; automated reminders are not active in this offline browser workspace.
           </div>`;
+      }
+
+      /* ==========================================================================
+         6B. ASK YOUR CONTRACT (DOCUMENT-GROUNDED Q&A)
+         ========================================================================== */
+      const ASK_SUGGESTED_QUESTIONS = [
+        "Can I terminate this agreement?",
+        "Does this contain automatic renewal?",
+        "What happens if I miss a payment?",
+        "Which clauses should I pay attention to?"
+      ];
+
+      function answerContractQuestion(question, analysis) {
+        const q = String(question || "").trim();
+        if (!analysis || !analysis.rawText.trim()) {
+          return {
+            answer: "No contract is currently loaded. Upload or paste a document first to ask questions about it.",
+            sources: []
+          };
+        }
+
+        const qLower = q.toLowerCase();
+        // High-level attention / risk summary intent
+        if (/\b(attention|risk|flag|problem|danger|worry|focus|careful)\b/.test(qLower)) {
+          const risks = analysis.clauses.filter((c) => c.category !== "safe_harbor").slice(0, 3);
+          if (!risks.length) {
+            return {
+              answer: "No high-risk pattern matches were flagged in this document, though you should still read all terms carefully.",
+              sources: []
+            };
+          }
+          return {
+            answer: `Based on the document scan, ${risks.length} key ${risks.length === 1 ? "clause deserves" : "clauses deserve"} particular attention:`,
+            sources: risks.map((c) => ({
+              text: c.text,
+              clauseId: c.id,
+              explain: `${c.title}: ${c.explain}`
+            }))
+          };
+        }
+
+        const intentSynonyms = {
+          terminat: ["terminate", "termination", "cancel", "cancellation", "exit", "notice", "resign", "end", "lock-in", "bond"],
+          renew: ["renew", "renewal", "auto-renew", "automatic", "successive", "recurring", "billing", "window"],
+          pay: ["payment", "pay", "fee", "fees", "deposit", "refund", "late", "withhold", "invoice", "net-60", "net-90", "penalty", "forfeit"],
+          breach: ["breach", "default", "violat", "remedy", "indemnif", "liable", "liability", "damages", "arbitration"],
+          ip: ["intellectual", "property", "invention", "code", "work", "ownership", "copyright", "portfolio", "license"],
+          data: ["data", "privacy", "personal", "third-party", "broker", "train", "ai", "confidential", "nda"],
+          responsibilit: ["shall", "must", "agrees", "responsible", "obligation", "deliverable", "overtime", "duties"]
+        };
+
+        const stopWords = new Set(["can", "i", "the", "this", "is", "are", "does", "do", "what", "happens", "if", "my", "under", "a", "an", "to", "in", "of", "for", "with", "about", "there", "any", "contain", "have"]);
+        const tokens = (qLower.match(/[a-z0-9-]+/g) || []).filter((t) => !stopWords.has(t) && t.length > 1);
+
+        const expandedTerms = new Set(tokens);
+        for (const [stem, syns] of Object.entries(intentSynonyms)) {
+          if (tokens.some((t) => t.includes(stem) || syns.includes(t))) {
+            syns.forEach((s) => expandedTerms.add(s));
+          }
+        }
+
+        const segments = segmentTextWithOffsets(analysis.rawText);
+        const scored = segments.map((seg) => {
+          const sLower = seg.text.toLowerCase();
+          let score = 0;
+          expandedTerms.forEach((term) => {
+            if (sLower.includes(term)) {
+              score += tokens.includes(term) ? 3 : 1.5;
+            }
+          });
+          return { seg, score };
+        }).filter((x) => x.score >= 2.5)
+          .sort((a, b) => b.score - a.score)
+          .slice(0, 3);
+
+        if (!scored.length) {
+          return {
+            answer: "The uploaded document does not appear to contain a clear answer to this question. Unclause only answers from the document text and will not invent terms.",
+            sources: []
+          };
+        }
+
+        const sources = scored.map(({ seg }) => {
+          const matchedClause = analysis.clauses.find((c) => c.start === seg.start || seg.text.includes(c.text));
+          return {
+            text: seg.text,
+            clauseId: matchedClause ? matchedClause.id : null,
+            explain: matchedClause ? `${matchedClause.title}: ${matchedClause.explain}` : "Direct excerpt from the uploaded document."
+          };
+        });
+
+        return {
+          answer: `Found ${sources.length} relevant ${sources.length === 1 ? "section" : "sections"} in the document:`,
+          sources
+        };
+      }
+
+      function renderAskContract(analysis) {
+        const container = $("#askContractContainer");
+        if (!container) return;
+
+        const docKey = getDocKey(analysis ? analysis.rawText : "");
+        const history = state.chatHistories.get(docKey) || [];
+
+        const threadHtml = history.length
+          ? history.map((m) => {
+              if (m.role === "user") {
+                return `<div class="ask-msg ask-msg--user">${escapeHtml(m.text)}</div>`;
+              }
+              const sourcesHtml = (m.sources || []).map((s) => `
+                <div class="ask-source-box">
+                  <div style="font-weight:600; color:var(--text-primary); margin-bottom:3px;">${escapeHtml(s.explain)}</div>
+                  <div>"${escapeHtml(s.text)}"</div>
+                  ${s.clauseId ? `<button type="button" class="btn btn-sm" style="margin-top:6px;" data-ask-focus="${s.clauseId}">Highlight in Document</button>` : ""}
+                </div>`).join("");
+              return `<div class="ask-msg ask-msg--bot"><div>${escapeHtml(m.text)}</div>${sourcesHtml}</div>`;
+            }).join("")
+          : `<div style="font-size:0.82rem; color:var(--text-muted); text-align:center; padding:18px 8px;">
+              Ask a question about this document. Answers cite exact clauses and never invent terms.
+            </div>`;
+
+        container.innerHTML = `
+          <div class="ask-shell">
+            <div class="ask-suggestions">
+              ${ASK_SUGGESTED_QUESTIONS.map((q) => `<button type="button" class="ask-chip" data-ask-suggest="${escapeHtml(q)}">${escapeHtml(q)}</button>`).join("")}
+            </div>
+
+            <div class="ask-thread" id="askThread">${threadHtml}</div>
+
+            <form class="ask-compose" id="askForm">
+              <input type="text" id="askInput" class="input-control" placeholder="Ask a question about this contract..." aria-label="Ask a question about this contract" />
+              <button type="submit" class="btn btn-primary" id="askSendBtn">Ask</button>
+            </form>
+
+            <div class="info-callout">
+              <strong>Document-Grounded Assistant:</strong> Responses are retrieved strictly from the loaded document. If a term is absent, the assistant will say so.
+            </div>
+          </div>`;
+
+        const thread = $("#askThread");
+        if (thread) thread.scrollTop = thread.scrollHeight;
       }
 
       function renderGlobalNer(analysis) {
@@ -5124,6 +5362,7 @@ Company may modify these terms at any time without prior notice and users waive 
             renderGaugeAndReadability(analysis);
             renderHealthScore(analysis);
             renderDatesAndObligations(analysis);
+            renderAskContract(analysis);
             renderGlobalNer(analysis);
             renderCategoryFilterPills(analysis);
             renderClauseCards(analysis);
@@ -5255,6 +5494,45 @@ Company may modify these terms at any time without prior notice and users waive 
             if (!btn) return;
             switchScannerSubtab("clauses");
             renderClauseDetail(btn.dataset.dateJump);
+          });
+        }
+
+        const askContainer = $("#askContractContainer");
+        if (askContainer) {
+          const submitAskQuestion = (questionText) => {
+            const q = String(questionText || "").trim();
+            if (!q) {
+              showToast("Enter a question about the contract.");
+              return;
+            }
+            const analysis = state.lastAnalysis || analyzeContract(state.rawText);
+            const docKey = getDocKey(analysis.rawText);
+            const history = state.chatHistories.get(docKey) || [];
+            history.push({ role: "user", text: q, sources: [] });
+            const res = answerContractQuestion(q, analysis);
+            history.push({ role: "bot", text: res.answer, sources: res.sources });
+            state.chatHistories.set(docKey, history);
+            renderAskContract(analysis);
+          };
+
+          askContainer.addEventListener("click", (e) => {
+            const chip = e.target.closest("[data-ask-suggest]");
+            if (chip) {
+              submitAskQuestion(chip.dataset.askSuggest);
+              return;
+            }
+            const focusBtn = e.target.closest("[data-ask-focus]");
+            if (focusBtn) {
+              focusClause(focusBtn.dataset.askFocus, "card");
+            }
+          });
+
+          askContainer.addEventListener("submit", (e) => {
+            if (e.target && e.target.id === "askForm") {
+              e.preventDefault();
+              const input = $("#askInput");
+              if (input) submitAskQuestion(input.value);
+            }
           });
         }
         const healthContainer = $("#healthScoreContainer");
