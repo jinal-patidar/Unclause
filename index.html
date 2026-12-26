@@ -331,6 +331,123 @@
       color: var(--text-secondary);
     }
 
+    /* Contract Health Score Panel */
+    .health-hero-card {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 16px;
+      align-items: center;
+      padding: 16px;
+      background: var(--bg-surface-subtle);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-md);
+    }
+
+    .health-sev-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .health-sev-box {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-sm);
+      padding: 7px 9px;
+      text-align: center;
+    }
+
+    .health-sev-num {
+      font-family: var(--font-serif);
+      font-size: 1.15rem;
+      font-weight: 700;
+      line-height: 1.1;
+    }
+
+    .health-sev-lbl {
+      font-size: 0.68rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      margin-top: 2px;
+    }
+
+    .health-section-title {
+      margin: 4px 0 8px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+    }
+
+    .health-cat-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .health-cat-row {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      width: 100%;
+      text-align: left;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-light);
+      background: var(--bg-surface);
+      cursor: pointer;
+      transition: border-color 0.14s ease, background 0.14s ease;
+    }
+
+    .health-cat-row:hover {
+      border-color: #C7D4EE;
+      background: var(--bg-surface-subtle);
+    }
+
+    .health-cat-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .health-bar-track {
+      height: 6px;
+      border-radius: 999px;
+      background: #EAE6DC;
+      overflow: hidden;
+    }
+
+    .health-bar-fill {
+      height: 100%;
+      border-radius: 999px;
+    }
+
+    .health-factors-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .health-factor-item {
+      padding: 9px 11px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-light);
+      background: var(--bg-surface);
+      font-size: 0.8rem;
+      line-height: 1.45;
+      color: var(--text-secondary);
+    }
+
+    .health-factor-item strong {
+      color: var(--text-primary);
+    }
+
     .nav-pill.has-items {
       background: #FFFFFF;
       color: var(--accent-blue);
@@ -3644,6 +3761,7 @@ Company may modify these terms at any time without prior notice and users waive 
         renderAnnotatedDocument(analysis);
         renderMinimap(analysis);
         renderGaugeAndReadability(analysis);
+        renderHealthScore(analysis);
         renderGlobalNer(analysis);
         renderCategoryFilterPills(analysis);
         renderClauseCards(analysis);
@@ -3753,6 +3871,96 @@ Company may modify these terms at any time without prior notice and users waive 
         $("#obfuscationBarFill").style.background = obfColor;
         $("#obfuscationLevelTag").textContent = r.label;
         $("#obfuscationLevelTag").style.color = obfColor;
+      }
+
+      function renderHealthScore(analysis) {
+        const container = $("#healthScoreContainer");
+        if (!container) return;
+
+        if (!analysis.rawText.trim()) {
+          container.innerHTML = `<div class="empty-state" style="padding:28px 16px;">
+            <p style="margin:0; font-size:0.86rem;">Load or paste a contract to view its Contract Health Score breakdown.</p>
+          </div>`;
+          return;
+        }
+
+        const healthScore = Math.max(0, Math.min(100, 100 - analysis.riskScore));
+        const circ = 270.18;
+        const offset = circ - (healthScore / 100) * circ;
+        let statusLabel = "Strong";
+        let statusColor = "#156B4B";
+        if (healthScore < 40) { statusLabel = "High Risk"; statusColor = "#B91C1C"; }
+        else if (healthScore < 65) { statusLabel = "Needs Review"; statusColor = "#B54708"; }
+        else if (healthScore < 82) { statusLabel = "Moderate"; statusColor = "#B45309"; }
+
+        const riskClauses = analysis.clauses.filter((c) => c.category !== "safe_harbor");
+        const highCnt = riskClauses.filter((c) => c.severity === "high").length;
+        const medCnt = riskClauses.filter((c) => c.severity === "medium").length;
+        const lowCnt = riskClauses.filter((c) => c.severity === "low").length;
+
+        const catRows = Object.entries(CATEGORIES)
+          .filter(([k]) => k !== "safe_harbor")
+          .map(([key, meta]) => {
+            const cnt = analysis.categoryCounts[key] || 0;
+            const pct = riskClauses.length ? Math.round((cnt / riskClauses.length) * 100) : 0;
+            return `
+              <button type="button" class="health-cat-row" data-health-cat="${key}" title="Click to filter Clauses by ${escapeHtml(meta.label)}">
+                <div class="health-cat-top">
+                  <span>${escapeHtml(meta.label)}</span>
+                  <span style="color:${cnt > 0 ? meta.color : "var(--text-muted)"};">${cnt} ${cnt === 1 ? "finding" : "findings"} &rarr;</span>
+                </div>
+                <div class="health-bar-track">
+                  <div class="health-bar-fill" style="width:${cnt > 0 ? Math.max(8, pct) : 0}%; background:${meta.color};"></div>
+                </div>
+              </button>`;
+          }).join("");
+
+        // Explainable scoring factors
+        const factors = [];
+        if (highCnt > 0) factors.push(`<strong>${highCnt} high-priority risk ${highCnt === 1 ? "clause" : "clauses"}</strong> significantly reduce the health score due to one-sided obligations or waivers.`);
+        if (medCnt > 0) factors.push(`<strong>${medCnt} medium-risk ${medCnt === 1 ? "clause" : "clauses"}</strong> introduce strict windows, lock-ins, or ambiguous obligations.`);
+        if (analysis.safeCount > 0) factors.push(`<strong>${analysis.safeCount} protective Safe-Harbor ${analysis.safeCount === 1 ? "clause" : "clauses"}</strong> detected, offsetting risk by preserving explicit user rights.`);
+        else factors.push(`<strong>No explicit Safe-Harbor protections detected</strong> (e.g., clear refund, data non-sale, or IP carve-out clauses).`);
+        if (Number(analysis.readability.fkGrade) >= 14) factors.push(`<strong>Dense legal wording</strong> (FK Grade ${analysis.readability.fkGrade}, ${analysis.readability.jargonPct}% legal jargon) increases interpretation ambiguity.`);
+
+        container.innerHTML = `
+          <div class="health-hero-card">
+            <div class="gauge-wrap">
+              <svg class="gauge-svg" viewBox="0 0 106 106">
+                <circle class="gauge-bg" cx="53" cy="53" r="43"></circle>
+                <circle class="gauge-fg" cx="53" cy="53" r="43" stroke="${statusColor}" stroke-dasharray="${circ}" stroke-dashoffset="${offset.toFixed(2)}"></circle>
+              </svg>
+              <div class="gauge-center">
+                <div class="gauge-score">${healthScore}</div>
+                <div class="gauge-label" style="color:${statusColor};">${statusLabel}</div>
+              </div>
+            </div>
+            <div>
+              <div style="font-weight:700; font-size:0.94rem; color:var(--text-primary);">Contract Health Score</div>
+              <div style="font-size:0.8rem; color:var(--text-secondary); margin-top:2px;">Higher score indicates fewer detected traps and stronger protective language.</div>
+              <div class="health-sev-grid">
+                <div class="health-sev-box"><div class="health-sev-num" style="color:#B91C1C;">${highCnt}</div><div class="health-sev-lbl">High</div></div>
+                <div class="health-sev-box"><div class="health-sev-num" style="color:#B45309;">${medCnt}</div><div class="health-sev-lbl">Medium</div></div>
+                <div class="health-sev-box"><div class="health-sev-num" style="color:#156B4B;">${analysis.safeCount}</div><div class="health-sev-lbl">Safe</div></div>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <div class="health-section-title">Category Breakdown (Click to Inspect Clauses)</div>
+            <div class="health-cat-list">${catRows}</div>
+          </div>
+
+          <div>
+            <div class="health-section-title">Why This Score Was Assigned</div>
+            <div class="health-factors-list">
+              ${factors.map((f) => `<div class="health-factor-item">${f}</div>`).join("")}
+            </div>
+          </div>
+
+          <div class="info-callout">
+            <strong>Informational Assessment Only:</strong> This score is computed deterministically from pattern-matching rules and readability metrics. It does not constitute legal advice or certify that an agreement is safe.
+          </div>`;
       }
 
       function renderGlobalNer(analysis) {
@@ -4464,6 +4672,7 @@ Company may modify these terms at any time without prior notice and users waive 
             state.lastAnalysis = analysis;
             $("#scanTimeBadge").textContent = analysis.elapsedMs + " ms";
             renderGaugeAndReadability(analysis);
+            renderHealthScore(analysis);
             renderGlobalNer(analysis);
             renderCategoryFilterPills(analysis);
             renderClauseCards(analysis);
@@ -4587,6 +4796,18 @@ Company may modify these terms at any time without prior notice and users waive 
           renderCategoryFilterPills(state.lastAnalysis);
           renderClauseCards(state.lastAnalysis);
         });
+
+        const healthContainer = $("#healthScoreContainer");
+        if (healthContainer) {
+          healthContainer.addEventListener("click", (e) => {
+            const row = e.target.closest("[data-health-cat]");
+            if (!row || !state.lastAnalysis) return;
+            state.activeCategoryFilter = row.dataset.healthCat;
+            renderCategoryFilterPills(state.lastAnalysis);
+            renderClauseCards(state.lastAnalysis);
+            switchScannerSubtab("clauses");
+          });
+        }
 
         // Two-way sync + Redline Toggle on Clause Cards
         $("#clauseList").addEventListener("click", (e) => {
