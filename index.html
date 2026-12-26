@@ -1752,10 +1752,10 @@
       letter-spacing: 0.04em;
     }
 
-    /* ================= REDLINE EMAIL BUILDER ================= */
+    /* ================= REDLINE EDITOR ================= */
     .redline-grid {
       display: grid;
-      grid-template-columns: 0.92fr 1.15fr;
+      grid-template-columns: 1.25fr 0.85fr;
       gap: 20px;
       align-items: start;
     }
@@ -1766,7 +1766,7 @@
 
     .form-field label {
       display: block;
-      font-size: 0.8rem;
+      font-size: 0.78rem;
       font-weight: 700;
       color: var(--text-secondary);
       margin-bottom: 6px;
@@ -1779,22 +1779,22 @@
 
     .email-preview-textarea {
       width: 100%;
-      min-height: 440px;
+      min-height: 460px;
       border: 1px solid var(--border-light);
-      border-radius: 10px;
-      padding: 16px;
+      border-radius: var(--radius-sm);
+      padding: 18px;
       font-family: var(--font-sans);
-      font-size: 0.9rem;
-      line-height: 1.65;
+      font-size: 0.91rem;
+      line-height: 1.7;
       color: var(--text-primary);
-      background: #F8FAFC;
+      background: var(--bg-surface);
       resize: vertical;
       outline: none;
     }
 
     .email-preview-textarea:focus {
       border-color: var(--accent-blue);
-      background: #FFFFFF;
+      box-shadow: 0 0 0 3px rgba(52, 86, 148, 0.1);
     }
 
     .staged-clause-item {
@@ -1803,29 +1803,55 @@
       justify-content: space-between;
       gap: 10px;
       padding: 10px 12px;
-      background: #F8FAFC;
+      background: var(--bg-surface-subtle);
       border: 1px solid var(--border-light);
-      border-radius: 8px;
+      border-radius: var(--radius-sm);
       margin-bottom: 8px;
       font-size: 0.82rem;
     }
 
-    /* ================= SAVED AUDITS VAULT ================= */
+    /* ================= DOCUMENT VAULT ================= */
+    .vault-toolbar {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-md);
+      padding: 12px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .vault-search-input {
+      min-width: 240px;
+      flex: 1;
+      max-width: 380px;
+    }
+
     .vault-list {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
       gap: 16px;
     }
 
     .vault-card {
-      background: #FFFFFF;
+      background: var(--bg-surface);
       border: 1px solid var(--border-light);
-      border-radius: 12px;
+      border-radius: var(--radius-md);
       padding: 18px 20px;
       box-shadow: var(--shadow-sm);
       display: flex;
       flex-direction: column;
       gap: 12px;
+      transition: box-shadow 0.15s ease, border-color 0.15s ease;
+    }
+
+    .vault-card:hover {
+      box-shadow: var(--shadow-md);
+      border-color: #C7D4EE;
     }
 
     .vault-card-head {
@@ -1837,32 +1863,33 @@
 
     .vault-title {
       margin: 0 0 4px;
-      font-size: 1rem;
+      font-size: 0.98rem;
       font-weight: 700;
       color: var(--text-primary);
     }
 
     .vault-meta {
-      font-size: 0.78rem;
+      font-size: 0.77rem;
       color: var(--text-muted);
     }
 
-    .risk-score-pill {
-      padding: 4px 10px;
+    .risk-score-pill,
+    .vault-score-pill {
+      padding: 3px 10px;
       border-radius: 999px;
-      font-size: 0.78rem;
-      font-weight: 800;
+      font-size: 0.75rem;
+      font-weight: 700;
       flex-shrink: 0;
     }
 
     .vault-snippet {
       font-size: 0.83rem;
       color: var(--text-secondary);
-      background: #F8FAFC;
+      background: var(--bg-surface-subtle);
       padding: 10px 12px;
-      border-radius: 8px;
-      border: 1px solid #F1F5F9;
-      line-height: 1.5;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-light);
+      line-height: 1.55;
       margin: 0;
     }
 
@@ -1875,10 +1902,10 @@
     }
 
     .empty-state {
-      background: #FFFFFF;
+      background: var(--bg-surface);
       border: 1px dashed var(--border-slate);
-      border-radius: 14px;
-      padding: 48px 24px;
+      border-radius: var(--radius-md);
+      padding: 44px 24px;
       text-align: center;
       color: var(--text-muted);
     }
@@ -2569,10 +2596,49 @@
 
     <!-- ================= VIEW 4: REDLINE EMAIL BUILDER ================= -->
     <section id="view-redline" class="view-section">
+      <div class="view-page-header">
+        <div>
+          <h1 class="view-page-title">Redline Editor</h1>
+          <p class="view-page-sub">Draft a structured, polite counter-proposal with contextual clause annotations.</p>
+        </div>
+      </div>
+
       <div class="redline-grid">
+        <!-- Document-First Primary Column -->
         <div class="pane-card">
           <div class="pane-header">
-            <div class="pane-title">Counter-Proposal Configuration</div>
+            <div class="pane-title">Counter-Proposal Draft</div>
+            <div class="toolbar-group">
+              <button class="btn btn-sm" id="btnCopyEmail">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                Copy Email
+              </button>
+              <a class="btn btn-sm btn-primary" id="btnMailtoLink" href="mailto:" style="text-decoration:none;">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg>
+                Open in Mail App
+              </a>
+            </div>
+          </div>
+          <div style="padding:18px;">
+            <div class="form-field">
+              <label for="emailSubjectInput">Email Subject</label>
+              <input type="text" id="emailSubjectInput" class="input-control" />
+            </div>
+            <div class="form-field" style="margin-bottom:0;">
+              <label for="emailBodyTextarea">Document / Email Body (Editable)</label>
+              <textarea id="emailBodyTextarea" class="email-preview-textarea"></textarea>
+              <p class="redline-helper-note">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#64748B" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
+                <span>Review and personalize this counter-proposal with your specific context, dates, and tone before sending.</span>
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Contextual Annotations & Configuration Panel -->
+        <div class="pane-card">
+          <div class="pane-header">
+            <div class="pane-title">Context &amp; Annotations</div>
             <button class="btn btn-sm" id="btnClearRedlines">Clear All</button>
           </div>
           <div style="padding:18px;">
@@ -2601,40 +2667,10 @@
 
             <div style="margin-top:18px; border-top:1px solid var(--border-light); padding-top:14px;">
               <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-                <span style="font-size:0.84rem; font-weight:700;">Selected Clauses (<span id="stagedRedlineCount">0</span>)</span>
-                <button class="btn btn-sm" id="btnImportAllRisks">Import All Flagged Clauses</button>
+                <span style="font-size:0.84rem; font-weight:700;">Annotated Clauses (<span id="stagedRedlineCount">0</span>)</span>
+                <button class="btn btn-sm" id="btnImportAllRisks">Import All Flagged</button>
               </div>
               <div id="stagedRedlineList"></div>
-            </div>
-          </div>
-        </div>
-
-        <div class="pane-card">
-          <div class="pane-header">
-            <div class="pane-title">Generated Polite Redline Email</div>
-            <div class="toolbar-group">
-              <button class="btn btn-sm" id="btnCopyEmail">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
-                Copy Email
-              </button>
-              <a class="btn btn-sm btn-primary" id="btnMailtoLink" href="mailto:" style="text-decoration:none;">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg>
-                Open in Mail App
-              </a>
-            </div>
-          </div>
-          <div style="padding:18px;">
-            <div class="form-field">
-              <label for="emailSubjectInput">Email Subject</label>
-              <input type="text" id="emailSubjectInput" class="input-control" />
-            </div>
-            <div class="form-field" style="margin-bottom:0;">
-              <label for="emailBodyTextarea">Email Body (Editable)</label>
-              <textarea id="emailBodyTextarea" class="email-preview-textarea"></textarea>
-              <p class="redline-helper-note">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#64748B" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
-                <span>Review and personalize this counter-proposal with your specific context, dates, and tone before sending.</span>
-              </p>
             </div>
           </div>
         </div>
@@ -2643,13 +2679,26 @@
 
     <!-- ================= VIEW 5: SAVED AUDITS VAULT ================= -->
     <section id="view-vault" class="view-section">
-      <div class="section-header" style="margin-bottom:22px;">
+      <div class="view-page-header">
         <div>
-          <h2 class="section-title">Saved Audits Vault</h2>
-          <p class="section-sub">Offline contract audit reports persisted locally in your browser's <code>localStorage</code>.</p>
+          <h1 class="view-page-title">Document Vault</h1>
+          <p class="view-page-sub">Saved contract audits persisted locally in your browser's <code>localStorage</code>.</p>
         </div>
         <button class="btn btn-primary" id="btnVaultNewScan">+ New Contract Scan</button>
       </div>
+
+      <div class="vault-toolbar">
+        <input type="search" id="vaultSearchInput" class="input-control vault-search-input" placeholder="Search saved contracts by title or text..." aria-label="Search saved contracts" />
+        <div class="toolbar-group">
+          <select id="vaultRiskFilter" class="select-control" aria-label="Filter by risk level">
+            <option value="all">All Risk Levels</option>
+            <option value="high">High Risk (60+)</option>
+            <option value="medium">Moderate Risk (30–59)</option>
+            <option value="low">Low Risk (0–29)</option>
+          </select>
+        </div>
+      </div>
+
       <div id="vaultContainer"></div>
     </section>
 
@@ -4050,40 +4099,63 @@ Company may modify these terms at any time without prior notice and users waive 
         if (state.vault.length === 0) {
           container.innerHTML = `
             <div class="empty-state">
-              <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#94A3B8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#8B95A7" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path>
                 <polyline points="17 21 17 13 7 13 7 21"></polyline>
                 <polyline points="7 3 7 8 15 8"></polyline>
               </svg>
-              <h3>Your Saved Audits Vault is Empty</h3>
-              <p style="max-width:440px; margin:0 auto 18px; font-size:0.88rem;">Scan an employment offer, freelance contract, NDA, SaaS terms, or lease in the Live Scanner and click <strong>Save to Vault</strong> to archive it offline.</p>
-              <button class="btn btn-primary" id="btnEmptyVaultGoScanner">Launch Live Scanner</button>
+              <h3>Your Document Vault is Empty</h3>
+              <p style="max-width:440px; margin:0 auto 18px; font-size:0.88rem;">Scan an employment offer, freelance contract, NDA, SaaS terms, or lease in the Document Scanner and click <strong>Save to Vault</strong> to archive it offline.</p>
+              <button class="btn btn-primary" id="btnEmptyVaultGoScanner">Open Document Scanner</button>
             </div>`;
           return;
         }
 
-        container.innerHTML = `<div class="vault-list">` + state.vault.map((item) => {
+        const query = ($("#vaultSearchInput") ? $("#vaultSearchInput").value : "").trim().toLowerCase();
+        const riskFilter = $("#vaultRiskFilter") ? $("#vaultRiskFilter").value : "all";
+
+        const filtered = state.vault.filter((item) => {
+          const matchesQuery = !query
+            || item.title.toLowerCase().includes(query)
+            || (item.rawText && item.rawText.toLowerCase().includes(query));
+          if (!matchesQuery) return false;
+          if (riskFilter === "high") return item.riskScore >= 60;
+          if (riskFilter === "medium") return item.riskScore >= 30 && item.riskScore < 60;
+          if (riskFilter === "low") return item.riskScore < 30;
+          return true;
+        });
+
+        if (filtered.length === 0) {
+          container.innerHTML = `
+            <div class="empty-state">
+              <h3>No matching documents found</h3>
+              <p style="max-width:400px; margin:0 auto; font-size:0.86rem;">Try adjusting your search query or risk-level filter.</p>
+            </div>`;
+          return;
+        }
+
+        container.innerHTML = `<div class="vault-list">` + filtered.map((item) => {
           const dateStr = new Date(item.savedAt).toLocaleString(undefined, {
             year: "numeric", month: "short", day: "numeric", hour: "2-digit", minute: "2-digit"
           });
-          let pillBg = "#ECFDF5", pillColor = "#059669";
-          if (item.riskScore >= 80) { pillBg = "#FEE2E2"; pillColor = "#DC2626"; }
-          else if (item.riskScore >= 60) { pillBg = "#FFEDD5"; pillColor = "#EA580C"; }
-          else if (item.riskScore >= 30) { pillBg = "#FEF3C7"; pillColor = "#D97706"; }
+          let pillBg = "#ECF7F2", pillColor = "#156B4B";
+          if (item.riskScore >= 80) { pillBg = "#FDF0F0"; pillColor = "#B91C1C"; }
+          else if (item.riskScore >= 60) { pillBg = "#FDF3EB"; pillColor = "#B54708"; }
+          else if (item.riskScore >= 30) { pillBg = "#FEF7E6"; pillColor = "#B45309"; }
 
           return `
             <article class="vault-card">
               <div class="vault-card-head">
                 <div>
                   <h3 class="vault-title">${escapeHtml(item.title)}</h3>
-                  <div class="vault-meta">${escapeHtml(dateStr)} · ${item.riskFlagCount} Risk Flags · ${item.safeCount} Safe-Harbor · Grade ${escapeHtml(String(item.fkGrade))}</div>
+                  <div class="vault-meta">${escapeHtml(dateStr)} · ${item.riskFlagCount} Risk Flags · ${item.safeCount} Protective · Grade ${escapeHtml(String(item.fkGrade))}</div>
                 </div>
                 <span class="risk-score-pill" style="background:${pillBg}; color:${pillColor};">Risk ${item.riskScore}/100</span>
               </div>
               <p class="vault-snippet">${escapeHtml(item.snippet)}</p>
               <div class="vault-actions">
                 <button class="btn btn-sm btn-primary" data-vault-reopen="${item.id}">Reopen in Scanner</button>
-                <button class="btn btn-sm" data-vault-download="${item.id}">Download .TXT Report</button>
+                <button class="btn btn-sm" data-vault-download="${item.id}">Download .TXT</button>
                 <button class="btn btn-sm btn-danger-ghost" data-vault-delete="${item.id}">Delete</button>
               </div>
             </article>
@@ -4489,6 +4561,10 @@ Company may modify these terms at any time without prior notice and users waive 
 
         // Saved Audits Vault events
         $("#btnVaultNewScan").addEventListener("click", () => switchTab("scanner"));
+        const vaultSearchInput = $("#vaultSearchInput");
+        const vaultRiskFilter = $("#vaultRiskFilter");
+        if (vaultSearchInput) vaultSearchInput.addEventListener("input", renderVault);
+        if (vaultRiskFilter) vaultRiskFilter.addEventListener("change", renderVault);
 
         $("#vaultContainer").addEventListener("click", (e) => {
           if (e.target.id === "btnEmptyVaultGoScanner") {
