@@ -523,6 +523,95 @@
       }
     }
 
+    /* Dates & Obligations Timeline */
+    .dates-summary-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .dates-summary-card {
+      background: var(--bg-surface-subtle);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-sm);
+      padding: 10px 11px;
+    }
+
+    .dates-summary-lbl {
+      font-size: 0.68rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+    }
+
+    .dates-summary-val {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-top: 3px;
+    }
+
+    .timeline-list {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding-left: 16px;
+      border-left: 2px solid var(--border-light);
+      margin-left: 6px;
+    }
+
+    .timeline-item {
+      position: relative;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-sm);
+      padding: 11px 13px;
+    }
+
+    .timeline-item::before {
+      content: "";
+      position: absolute;
+      left: -22px;
+      top: 15px;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--accent-blue);
+      border: 2px solid var(--bg-surface);
+    }
+
+    .timeline-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 5px;
+    }
+
+    .timeline-badge {
+      font-size: 0.68rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--accent-periwinkle);
+      color: var(--text-primary);
+    }
+
+    .timeline-badge--explicit {
+      background: #ECF7F2;
+      color: #156B4B;
+    }
+
+    .timeline-badge--obligation {
+      background: var(--bg-surface-subtle);
+      color: var(--text-secondary);
+      border: 1px solid var(--border-light);
+    }
+
     .nav-pill.has-items {
       background: #FFFFFF;
       color: var(--accent-blue);
@@ -3841,6 +3930,7 @@ Company may modify these terms at any time without prior notice and users waive 
         renderMinimap(analysis);
         renderGaugeAndReadability(analysis);
         renderHealthScore(analysis);
+        renderDatesAndObligations(analysis);
         renderGlobalNer(analysis);
         renderCategoryFilterPills(analysis);
         renderClauseCards(analysis);
@@ -4039,6 +4129,112 @@ Company may modify these terms at any time without prior notice and users waive 
 
           <div class="info-callout">
             <strong>Informational Assessment Only:</strong> This score is computed deterministically from pattern-matching rules and readability metrics. It does not constitute legal advice or certify that an agreement is safe.
+          </div>`;
+      }
+
+      function extractDatesAndObligations(rawText, analysis) {
+        const segments = segmentTextWithOffsets(rawText);
+        const dateRegex = /\b(?:(?:Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|Jul(?:y)?|Aug(?:ust)?|Sep(?:tember)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)\s+\d{1,2}(?:st|nd|rd|th)?(?:,\s*\d{4})?|\d{4}-\d{2}-\d{2}|\d{1,2}\/\d{1,2}\/\d{2,4})\b/gi;
+        const timeWindowRegex = /\b\d+\s*[- ]?(?:day|days|month|months|year|years|hour|hours|business\s+days?)\b/i;
+        const netRegex = /\bnet[- ]?\d+\b/i;
+        const obligationRegex = /\b(shall|must|agrees?\s+to|required\s+to|responsible\s+for|payable\s+within|may\s+terminate|prior\s+written\s+notice|forfeit)\b/i;
+
+        let explicitStart = null;
+        let explicitEnd = null;
+        let renewalWindow = null;
+
+        const items = [];
+        const seenText = new Set();
+
+        segments.forEach((seg) => {
+          const t = seg.text;
+          const dateMatches = t.match(dateRegex);
+          if (dateMatches) {
+            if (!explicitStart && /\b(effective|start|commence|begin)\b/i.test(t)) explicitStart = dateMatches[0];
+            if (!explicitEnd && /\b(end|expir|terminat|conclud)\b/i.test(t)) explicitEnd = dateMatches[0];
+            if (!seenText.has(t)) {
+              seenText.add(t);
+              items.push({ kind: "explicit", label: "Explicit Date: " + dateMatches[0], text: t, start: seg.start });
+            }
+          }
+
+          const tw = t.match(timeWindowRegex) || t.match(netRegex);
+          if (tw) {
+            if (!renewalWindow && /\b(renew|cancel|notice)\b/i.test(t)) renewalWindow = tw[0];
+            if (!seenText.has(t)) {
+              seenText.add(t);
+              items.push({ kind: "timeframe", label: "Timeframe: " + tw[0], text: t, start: seg.start });
+            }
+          } else if (obligationRegex.test(t) && items.filter((i) => i.kind === "obligation").length < 8) {
+            if (!seenText.has(t)) {
+              seenText.add(t);
+              items.push({ kind: "obligation", label: "Obligation / Condition", text: t, start: seg.start });
+            }
+          }
+        });
+
+        // Match to analyzed clause IDs if available for quick jump
+        const clauses = analysis ? analysis.clauses : [];
+        items.forEach((item) => {
+          const match = clauses.find((c) => c.start === item.start || item.text.includes(c.text));
+          item.clauseId = match ? match.id : null;
+        });
+
+        return { explicitStart, explicitEnd, renewalWindow, items };
+      }
+
+      function renderDatesAndObligations(analysis) {
+        const container = $("#datesObligationsContainer");
+        if (!container) return;
+
+        if (!analysis.rawText.trim()) {
+          container.innerHTML = `<div class="empty-state" style="padding:28px 16px;">
+            <p style="margin:0; font-size:0.86rem;">Load or paste a contract to extract dates, notice windows, and obligations.</p>
+          </div>`;
+          return;
+        }
+
+        const data = extractDatesAndObligations(analysis.rawText, analysis);
+        const timelineHtml = data.items.length
+          ? `<div class="timeline-list">${data.items.map((it) => {
+              const badgeCls = it.kind === "explicit" ? "timeline-badge--explicit" : it.kind === "obligation" ? "timeline-badge--obligation" : "";
+              const jumpBtn = it.clauseId ? `<button type="button" class="btn btn-sm" data-date-jump="${it.clauseId}">Inspect Clause</button>` : "";
+              return `
+                <article class="timeline-item">
+                  <div class="timeline-head">
+                    <span class="timeline-badge ${badgeCls}">${escapeHtml(it.label)}</span>
+                    ${jumpBtn}
+                  </div>
+                  <div style="font-size:0.81rem; line-height:1.5; color:var(--text-primary);">"${escapeHtml(it.text)}"</div>
+                </article>`;
+            }).join("")}</div>`
+          : `<div class="empty-state" style="padding:24px 16px;">
+              <p style="margin:0; font-size:0.84rem;">No explicit calendar dates, deadlines, or obligation statements were detected in this text.</p>
+            </div>`;
+
+        container.innerHTML = `
+          <div class="dates-summary-grid">
+            <div class="dates-summary-card">
+              <div class="dates-summary-lbl">Start Date</div>
+              <div class="dates-summary-val">${escapeHtml(data.explicitStart || "Not specified")}</div>
+            </div>
+            <div class="dates-summary-card">
+              <div class="dates-summary-lbl">End / Expiry</div>
+              <div class="dates-summary-val">${escapeHtml(data.explicitEnd || "Not specified")}</div>
+            </div>
+            <div class="dates-summary-card">
+              <div class="dates-summary-lbl">Notice / Renewal</div>
+              <div class="dates-summary-val">${escapeHtml(data.renewalWindow || "Not specified")}</div>
+            </div>
+          </div>
+
+          <div>
+            <div class="health-section-title">Extracted Timeline &amp; Key Obligations (${data.items.length})</div>
+            ${timelineHtml}
+          </div>
+
+          <div class="info-callout">
+            <strong>Extraction Scope:</strong> Dates and obligations are extracted directly from the uploaded text. Unspecified dates are marked as <em>Not specified</em>; automated reminders are not active in this offline browser workspace.
           </div>`;
       }
 
@@ -4927,6 +5123,7 @@ Company may modify these terms at any time without prior notice and users waive 
             $("#scanTimeBadge").textContent = analysis.elapsedMs + " ms";
             renderGaugeAndReadability(analysis);
             renderHealthScore(analysis);
+            renderDatesAndObligations(analysis);
             renderGlobalNer(analysis);
             renderCategoryFilterPills(analysis);
             renderClauseCards(analysis);
@@ -5051,6 +5248,15 @@ Company may modify these terms at any time without prior notice and users waive 
           renderClauseCards(state.lastAnalysis);
         });
 
+        const datesContainer = $("#datesObligationsContainer");
+        if (datesContainer) {
+          datesContainer.addEventListener("click", (e) => {
+            const btn = e.target.closest("[data-date-jump]");
+            if (!btn) return;
+            switchScannerSubtab("clauses");
+            renderClauseDetail(btn.dataset.dateJump);
+          });
+        }
         const healthContainer = $("#healthScoreContainer");
         if (healthContainer) {
           healthContainer.addEventListener("click", (e) => {
