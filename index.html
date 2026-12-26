@@ -1595,12 +1595,12 @@
       color: #FFFFFF;
     }
 
-    /* ================= POLICY DIFF LAB ================= */
+    /* ================= COMPARE DOCUMENTS (POLICY DIFF LAB) ================= */
     .diff-toolbar {
-      background: #FFFFFF;
+      background: var(--bg-surface);
       border: 1px solid var(--border-light);
-      border-radius: 12px;
-      padding: 14px 18px;
+      border-radius: var(--radius-md);
+      padding: 12px 16px;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
@@ -1614,27 +1614,38 @@
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 18px;
-      margin-bottom: 20px;
+      margin-bottom: 18px;
     }
 
     .diff-editor-card {
-      background: #FFFFFF;
+      background: var(--bg-surface);
       border: 1px solid var(--border-light);
-      border-radius: 12px;
+      border-radius: var(--radius-md);
       overflow: hidden;
       box-shadow: var(--shadow-sm);
     }
 
     .diff-editor-card textarea {
       width: 100%;
-      height: 220px;
+      height: 230px;
       border: none;
-      padding: 14px 16px;
+      padding: 16px 18px;
       resize: vertical;
-      font-size: 0.86rem;
-      line-height: 1.6;
+      font-size: 0.87rem;
+      line-height: 1.65;
       color: var(--text-primary);
+      background: var(--bg-surface);
       outline: none;
+    }
+
+    .diff-version-pill {
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--bg-surface-subtle);
+      border: 1px solid var(--border-light);
+      color: var(--text-secondary);
     }
 
     .diff-kpis {
@@ -1645,35 +1656,38 @@
     }
 
     .diff-kpi {
-      background: #FFFFFF;
+      background: var(--bg-surface);
       border: 1px solid var(--border-light);
-      border-radius: 10px;
+      border-radius: var(--radius-md);
       padding: 14px 16px;
       box-shadow: var(--shadow-sm);
     }
 
     .diff-kpi-val {
-      font-size: 1.45rem;
-      font-weight: 800;
+      font-family: var(--font-serif);
+      font-size: 1.55rem;
+      font-weight: 700;
       color: var(--text-primary);
+      line-height: 1.1;
+      margin-bottom: 4px;
     }
 
     .diff-kpi-lbl {
-      font-size: 0.78rem;
-      color: var(--text-muted);
+      font-size: 0.76rem;
+      color: var(--text-secondary);
       font-weight: 600;
     }
 
     .diff-output-card {
-      background: #FFFFFF;
+      background: var(--bg-surface);
       border: 1px solid var(--border-light);
-      border-radius: 12px;
+      border-radius: var(--radius-md);
       overflow: hidden;
       box-shadow: var(--shadow-sm);
     }
 
     .diff-lines {
-      padding: 12px 16px;
+      padding: 14px 16px;
       display: flex;
       flex-direction: column;
       gap: 8px;
@@ -1684,47 +1698,47 @@
       align-items: flex-start;
       justify-content: space-between;
       gap: 12px;
-      padding: 10px 14px;
-      border-radius: 8px;
-      font-size: 0.88rem;
+      padding: 11px 14px;
+      border-radius: var(--radius-sm);
+      font-size: 0.87rem;
       line-height: 1.55;
       border: 1px solid transparent;
     }
 
     .diff-row.unchanged {
-      background: #F8FAFC;
+      background: var(--bg-surface-subtle);
       color: var(--text-secondary);
-      border-color: #F1F5F9;
+      border-color: var(--border-light);
     }
 
     .diff-row.added-trap {
-      background: #FEF2F2;
-      border-color: #FECACA;
+      background: #FDF0F0;
+      border-color: #F4C7C7;
       color: #7F1D1D;
     }
 
     .diff-row.added-amber {
-      background: #FFFBEB;
-      border-color: #FDE68A;
+      background: #FEF7E6;
+      border-color: #F3D999;
       color: #78350F;
     }
 
     .diff-row.added-neutral {
-      background: #EFF6FF;
-      border-color: #BFDBFE;
-      color: #1E3A8A;
+      background: var(--accent-blue-light);
+      border-color: #C7D4EE;
+      color: var(--text-primary);
     }
 
     .diff-row.removed-protection {
-      background: #ECFDF5;
-      border-color: #A7F3D0;
-      color: #065F46;
+      background: #ECF7F2;
+      border-color: #B7E0CE;
+      color: #156B4B;
     }
 
     .diff-row.removed-neutral {
-      background: #F1F5F9;
-      border-color: #E2E8F0;
-      color: #475569;
+      background: #F4F2EC;
+      border-color: var(--border-light);
+      color: var(--text-muted);
       text-decoration: line-through;
     }
 
@@ -2489,11 +2503,15 @@
 
     <!-- ================= VIEW 3: POLICY DIFF LAB ================= -->
     <section id="view-diff" class="view-section">
-      <div class="diff-toolbar">
+      <div class="view-page-header">
         <div>
-          <h2 class="section-title" style="font-size:1.15rem;">Policy Diff Lab — LCS Sentence Comparison</h2>
-          <p class="section-sub">Detects newly added risk traps and quietly removed user protections between contract revisions.</p>
+          <h1 class="view-page-title">Compare Documents</h1>
+          <p class="view-page-sub">Side-by-side sentence comparison to surface newly added risks and quietly removed protections.</p>
         </div>
+      </div>
+
+      <div class="diff-toolbar">
+        <div class="pane-title">Revision Comparison</div>
         <div class="toolbar-group">
           <select id="diffPresetSelect" class="select-control" aria-label="Load Diff Preset">
             <option value="employment_v2">Preset: Employment Offer v1 vs. Final Contract</option>
@@ -2507,13 +2525,15 @@
       <div class="diff-editors">
         <div class="diff-editor-card">
           <div class="pane-header">
-            <div class="pane-title">Original Policy (v1)</div>
+            <div class="pane-title">Original Document</div>
+            <span class="diff-version-pill">v1 · Baseline</span>
           </div>
           <textarea id="diffOriginalInput" placeholder="Paste original policy text..."></textarea>
         </div>
         <div class="diff-editor-card">
           <div class="pane-header">
-            <div class="pane-title">Updated Policy (v2)</div>
+            <div class="pane-title">Updated Document</div>
+            <span class="diff-version-pill">v2 · Revision</span>
           </div>
           <textarea id="diffUpdatedInput" placeholder="Paste updated policy text..."></textarea>
         </div>
@@ -2528,20 +2548,20 @@
           <div class="diff-kpi-val" id="diffKpiRemoved">0</div>
           <div class="diff-kpi-lbl">Removed Sentences</div>
         </div>
-        <div class="diff-kpi" style="border-color:#FECACA; background:#FEF2F2;">
-          <div class="diff-kpi-val" style="color:#DC2626;" id="diffKpiNewTraps">0</div>
-          <div class="diff-kpi-lbl" style="color:#991B1B;">Newly Added Traps</div>
+        <div class="diff-kpi" style="border-color:#F4C7C7; background:#FDF0F0;">
+          <div class="diff-kpi-val" style="color:#B91C1C;" id="diffKpiNewTraps">0</div>
+          <div class="diff-kpi-lbl" style="color:#7F1D1D;">Newly Added Traps</div>
         </div>
-        <div class="diff-kpi" style="border-color:#A7F3D0; background:#ECFDF5;">
-          <div class="diff-kpi-val" style="color:#059669;" id="diffKpiRemovedProt">0</div>
-          <div class="diff-kpi-lbl" style="color:#065F46;">Removed Protections</div>
+        <div class="diff-kpi" style="border-color:#B7E0CE; background:#ECF7F2;">
+          <div class="diff-kpi-val" style="color:#156B4B;" id="diffKpiRemovedProt">0</div>
+          <div class="diff-kpi-lbl" style="color:#156B4B;">Removed Protections</div>
         </div>
       </div>
 
       <div class="diff-output-card">
         <div class="pane-header">
-          <div class="pane-title">Sentence-Level LCS Diff Analysis</div>
-          <span class="section-sub" style="font-size:0.78rem;">Red/Amber = Newly Added Trap · Green = Removed User Protection</span>
+          <div class="pane-title">Structured Comparison Summary</div>
+          <span class="section-sub" style="font-size:0.78rem; margin:0;">Red/Amber = Newly Added Trap · Green = Removed Protection</span>
         </div>
         <div class="diff-lines" id="diffOutputLines"></div>
       </div>
