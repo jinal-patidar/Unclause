@@ -448,6 +448,81 @@
       color: var(--text-primary);
     }
 
+    /* Explain This Clause & Side-by-Side Suggestions Drawer */
+    .clause-detail-drawer {
+      background: var(--bg-surface);
+      border: 1px solid #C7D4EE;
+      border-radius: var(--radius-md);
+      padding: 16px;
+      box-shadow: var(--shadow-md);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .clause-detail-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border-light);
+    }
+
+    .clause-detail-section-lbl {
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      margin-bottom: 5px;
+    }
+
+    .clause-detail-block {
+      background: var(--bg-surface-subtle);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      font-size: 0.82rem;
+      line-height: 1.55;
+      color: var(--text-primary);
+    }
+
+    .clause-compare-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .clause-compare-box {
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      font-size: 0.8rem;
+      line-height: 1.5;
+      background: var(--bg-surface);
+    }
+
+    .clause-compare-box--suggested {
+      background: #F6FAF8;
+      border-color: #B7E0CE;
+    }
+
+    .clause-q-list {
+      margin: 0;
+      padding-left: 18px;
+      font-size: 0.8rem;
+      line-height: 1.55;
+      color: var(--text-secondary);
+    }
+
+    @media (max-width: 640px) {
+      .clause-compare-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
     .nav-pill.has-items {
       background: #FFFFFF;
       color: var(--accent-blue);
@@ -2730,6 +2805,9 @@
               <!-- Category Filter Pills -->
               <div class="filter-pills" id="categoryFilterPills"></div>
 
+              <!-- Contextual Clause Explanation & Suggestion Drawer -->
+              <div id="clauseDetailDrawer" class="clause-detail-drawer" style="display:none;"></div>
+
               <!-- Clause Cards -->
               <div class="clause-list" id="clauseList"></div>
             </div>
@@ -3755,6 +3833,7 @@ Company may modify these terms at any time without prior notice and users waive 
 
         if (!preserveSelection) {
           state.activeClauseId = null;
+          closeClauseDetail();
         }
 
         $("#scanTimeBadge").textContent = analysis.elapsedMs + " ms";
@@ -4031,13 +4110,188 @@ Company may modify these terms at any time without prior notice and users waive 
               <p class="clause-explanation">${escapeHtml(c.explain)}</p>
               <div class="clause-card-foot">
                 <div style="display:flex; flex-wrap:wrap; gap:5px;">${nerTags}</div>
-                <button class="btn-redline-toggle ${isSelected ? "added" : ""}" data-toggle-redline="${c.id}">
-                  ${isSelected ? "✓ Added to Redline" : "+ Add to Redline"}
-                </button>
+                <div style="display:flex; flex-wrap:wrap; gap:6px; align-items:center;">
+                  <button type="button" class="btn btn-sm" data-explain-clause="${c.id}">Explain &amp; Suggest</button>
+                  <button class="btn-redline-toggle ${isSelected ? "added" : ""}" data-toggle-redline="${c.id}">
+                    ${isSelected ? "✓ Added to Redline" : "+ Add to Redline"}
+                  </button>
+                </div>
               </div>
             </article>
           `;
         }).join("");
+      }
+
+      const CLAUSE_CATEGORY_GUIDANCE = {
+        auto_renewal: {
+          implications: "You may be billed automatically for a new term or face a price increase if you miss a narrow cancellation window.",
+          tradeoff: "Counterparty may ask for a shorter notice window (e.g. 7–15 days) instead of unlimited last-minute cancellation.",
+          questions: [
+            "Will I receive an email reminder at least 15–30 days before renewal?",
+            "Can I cancel online via self-service without calling support?",
+            "Are renewal price increases capped or subject to advance written notice?"
+          ]
+        },
+        deposits: {
+          implications: "You risk forfeiting upfront fees, deposits, or paying disproportionate penalties even if the other party cancels or fails to deliver.",
+          tradeoff: "Counterparty may retain a small non-refundable onboarding fee to cover initial setup costs while refunding unused balances.",
+          questions: [
+            "Under what specific conditions is the deposit or fee refundable?",
+            "Is there a pro-rata refund if the agreement is terminated early without cause?",
+            "What objective standard defines 'damage' or 'breach' for withholding funds?"
+          ]
+        },
+        ip_ownership: {
+          implications: "You could lose rights to side projects, pre-existing tools, or portfolio work—or transfer IP before receiving full payment.",
+          tradeoff: "You may still need to grant a license to deliverables created specifically for the engagement once paid in full.",
+          questions: [
+            "Are pre-existing tools, open-source libraries, and off-hours personal projects explicitly carved out?",
+            "Does IP ownership transfer only upon receipt of final payment?",
+            "Can I display non-confidential work samples in my portfolio?"
+          ]
+        },
+        data_privacy: {
+          implications: "Your personal data, uploaded content, or usage patterns may be shared with third parties or used to train external AI models.",
+          tradeoff: "Service providers may still need limited processing rights strictly to host, secure, and deliver the service to you.",
+          questions: [
+            "Can I opt out of AI/ML training and third-party data sharing?",
+            "Is my data deleted within a defined window (e.g. 30 days) after account closure?",
+            "Who owns the outputs generated from my uploaded content?"
+          ]
+        },
+        lock_in: {
+          implications: "This clause restricts your mobility, ability to work with other clients/employers, or ability to exit a poorly performing arrangement.",
+          tradeoff: "Counterparty may request a narrower non-solicitation clause limited to specific active accounts for 6–12 months.",
+          questions: [
+            "Is the restriction limited in geography, duration, and direct competitors?",
+            "Can either party terminate for convenience with reasonable notice (e.g. 14–30 days)?",
+            "Are any early-exit fees waived if the counterparty breaches first?"
+          ]
+        },
+        unilateral: {
+          implications: "The counterparty can change pricing or terms unilaterally or require you to waive court/jury/class-action rights.",
+          tradeoff: "Counterparty may retain the right to update minor operational policies with advance notice and a penalty-free exit option.",
+          questions: [
+            "Will I receive 30 days' notice and a right to terminate penalty-free if material terms change?",
+            "Is liability capped mutually rather than only limiting the counterparty's liability?",
+            "Can disputes be brought in local small-claims court?"
+          ]
+        },
+        safe_harbor: {
+          implications: "This provision explicitly protects your rights (such as refunds, IP carve-outs, or data privacy) and reduces ambiguity.",
+          tradeoff: "Verify that no later section in the contract overrides or contradicts this protection.",
+          questions: [
+            "Does any other clause in the agreement say 'notwithstanding' this protection?",
+            "Are the timelines and procedures to exercise this right clearly stated?"
+          ]
+        }
+      };
+
+      function closeClauseDetail() {
+        const drawer = $("#clauseDetailDrawer");
+        const list = $("#clauseList");
+        if (drawer) drawer.style.display = "none";
+        if (list) list.style.display = "flex";
+      }
+
+      function renderClauseDetail(clauseId) {
+        const drawer = $("#clauseDetailDrawer");
+        const list = $("#clauseList");
+        if (!drawer || !state.lastAnalysis) return;
+
+        const clauses = state.lastAnalysis.clauses;
+        const idx = clauses.findIndex((c) => c.id === clauseId);
+        if (idx === -1) return;
+
+        const c = clauses[idx];
+        const meta = CATEGORIES[c.category];
+        const isSafe = c.category === "safe_harbor";
+        const guidance = CLAUSE_CATEGORY_GUIDANCE[c.category] || CLAUSE_CATEGORY_GUIDANCE.unilateral;
+        const isSelected = state.selectedRedlines.has(c.signature);
+
+        const condMatches = c.text.match(/\b(?:unless|except|provided\s+that|notwithstanding|subject\s+to|within\s+\d+\s+\w+)\b[^.,;]*/gi) || [];
+        const conditionsText = condMatches.length
+          ? condMatches.map((m) => `"${m.trim()}"`).join("; ")
+          : (c.ner.length ? "Key figures/windows: " + c.ner.map((n) => n.value).join(", ") : "No explicit exceptions or carve-outs detected in this sentence.");
+
+        const prevId = idx > 0 ? clauses[idx - 1].id : "";
+        const nextId = idx < clauses.length - 1 ? clauses[idx + 1].id : "";
+
+        const suggestionBlock = !isSafe && c.redline ? `
+          <div>
+            <div class="clause-detail-section-lbl">Automated Clause Improvement Suggestion (Not Legal Advice)</div>
+            <div class="clause-compare-grid">
+              <div class="clause-compare-box">
+                <div style="font-weight:700; font-size:0.72rem; color:var(--text-muted); margin-bottom:4px;">ORIGINAL WORDING</div>
+                <div>"${escapeHtml(c.text)}"</div>
+              </div>
+              <div class="clause-compare-box clause-compare-box--suggested">
+                <div style="font-weight:700; font-size:0.72rem; color:#156B4B; margin-bottom:4px;">SUGGESTED ALTERNATIVE DIRECTION</div>
+                <div>${escapeHtml(c.redline)}</div>
+              </div>
+            </div>
+            <div style="margin-top:8px; font-size:0.78rem; color:var(--text-secondary);">
+              <strong>Trade-off to consider:</strong> ${escapeHtml(guidance.tradeoff)}
+            </div>
+            <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:10px;">
+              <button type="button" class="btn btn-sm" data-copy-suggestion="${escapeHtml(c.redline)}">Copy Suggested Wording</button>
+              <button type="button" class="btn-redline-toggle ${isSelected ? "added" : ""}" data-toggle-redline="${c.id}">
+                ${isSelected ? "✓ Added to Redline" : "+ Add to Redline"}
+              </button>
+            </div>
+          </div>` : "";
+
+        drawer.innerHTML = `
+          <div class="clause-detail-topbar">
+            <button type="button" class="btn btn-sm" data-detail-close>&larr; All Clauses</button>
+            <div style="display:flex; align-items:center; gap:6px;">
+              <button type="button" class="btn btn-sm" data-detail-nav="${prevId}" ${!prevId ? "disabled" : ""}>&lsaquo; Prev</button>
+              <span style="font-size:0.75rem; color:var(--text-muted); font-weight:600;">${idx + 1} / ${clauses.length}</span>
+              <button type="button" class="btn btn-sm" data-detail-nav="${nextId}" ${!nextId ? "disabled" : ""}>Next &rsaquo;</button>
+            </div>
+          </div>
+
+          <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px;">
+            <span class="cat-badge" style="background:${meta.bg}; color:${meta.color};">${escapeHtml(meta.label)}</span>
+            <span class="sev-tag">${isSafe ? "Protective Clause" : escapeHtml(c.severity) + " Risk"}</span>
+          </div>
+
+          <div style="font-family:var(--font-serif); font-size:1.08rem; font-weight:700; color:var(--text-primary);">${escapeHtml(c.title)}</div>
+
+          <div>
+            <div class="clause-detail-section-lbl">Original Legal Wording</div>
+            <div class="clause-detail-block">"${escapeHtml(c.text)}"</div>
+          </div>
+
+          <div>
+            <div class="clause-detail-section-lbl">Simple English Explanation &amp; Why It Matters</div>
+            <div class="clause-detail-block">${escapeHtml(c.explain)}</div>
+          </div>
+
+          <div>
+            <div class="clause-detail-section-lbl">Potential Implications for Parties</div>
+            <div class="clause-detail-block">${escapeHtml(guidance.implications)}</div>
+          </div>
+
+          <div>
+            <div class="clause-detail-section-lbl">Detected Conditions &amp; Exceptions</div>
+            <div class="clause-detail-block">${escapeHtml(conditionsText)}</div>
+          </div>
+
+          <div>
+            <div class="clause-detail-section-lbl">Questions to Ask Before Agreeing</div>
+            <ul class="clause-q-list">${guidance.questions.map((q) => `<li>${escapeHtml(q)}</li>`).join("")}</ul>
+          </div>
+
+          ${suggestionBlock}
+
+          <div class="info-callout">
+            Automated explanation and wording suggestions are informational only and may not be valid in every jurisdiction. Original contract text is preserved unchanged.
+          </div>`;
+
+        drawer.style.display = "flex";
+        if (list) list.style.display = "none";
+        focusClause(clauseId, "card");
       }
 
       // Two-way highlight & scroll sync
@@ -4809,8 +5063,15 @@ Company may modify these terms at any time without prior notice and users waive 
           });
         }
 
-        // Two-way sync + Redline Toggle on Clause Cards
+        // Two-way sync + Redline Toggle + Explain Drawer on Clause Cards
         $("#clauseList").addEventListener("click", (e) => {
+          const explainBtn = e.target.closest("[data-explain-clause]");
+          if (explainBtn) {
+            e.stopPropagation();
+            renderClauseDetail(explainBtn.dataset.explainClause);
+            return;
+          }
+
           const toggleBtn = e.target.closest("[data-toggle-redline]");
           if (toggleBtn) {
             e.stopPropagation();
@@ -4834,6 +5095,45 @@ Company may modify these terms at any time without prior notice and users waive 
             focusClause(card.dataset.clauseId, "card");
           }
         });
+
+        const clauseDetailDrawer = $("#clauseDetailDrawer");
+        if (clauseDetailDrawer) {
+          clauseDetailDrawer.addEventListener("click", (e) => {
+            if (e.target.closest("[data-detail-close]")) {
+              closeClauseDetail();
+              return;
+            }
+            const navBtn = e.target.closest("[data-detail-nav]");
+            if (navBtn && navBtn.dataset.detailNav) {
+              renderClauseDetail(navBtn.dataset.detailNav);
+              return;
+            }
+            const copyBtn = e.target.closest("[data-copy-suggestion]");
+            if (copyBtn) {
+              const txt = copyBtn.dataset.copySuggestion;
+              if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(txt).then(() => showToast("Suggested wording copied!"));
+              }
+              return;
+            }
+            const toggleBtn = e.target.closest("[data-toggle-redline]");
+            if (toggleBtn && state.lastAnalysis) {
+              const cid = toggleBtn.dataset.toggleRedline;
+              const clause = state.lastAnalysis.clauses.find((c) => c.id === cid);
+              if (!clause) return;
+              if (state.selectedRedlines.has(clause.signature)) {
+                state.selectedRedlines.delete(clause.signature);
+                showToast("Removed from Redline Email");
+              } else {
+                state.selectedRedlines.set(clause.signature, clause);
+                showToast("Added to Redline Email");
+              }
+              renderClauseCards(state.lastAnalysis);
+              syncRedlineCounts();
+              renderClauseDetail(cid);
+            }
+          });
+        }
 
         // Policy Diff Lab events
         function loadDiffPreset(key) {
