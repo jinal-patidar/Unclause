@@ -960,34 +960,94 @@
     }
 
     /* Risk Analytics View */
+    .analytics-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .analytics-overview-bar {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-md);
+      padding: 18px 22px;
+      box-shadow: var(--shadow-sm);
+      display: grid;
+      grid-template-columns: auto auto 1fr;
+      gap: 24px;
+      align-items: center;
+    }
+
+    .analytics-stat-block {
+      padding-right: 22px;
+      border-right: 1px solid var(--border-light);
+    }
+
+    .analytics-stat-val {
+      font-family: var(--font-serif);
+      font-size: 1.65rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      line-height: 1.1;
+    }
+
+    .analytics-stat-lbl {
+      font-size: 0.74rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-top: 4px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .analytics-summary-text {
+      margin: 0;
+      font-size: 0.88rem;
+      line-height: 1.55;
+      color: var(--text-secondary);
+    }
+
     .analytics-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 18px;
-      margin-top: 18px;
+      align-items: start;
     }
 
     .analytics-card {
       background: var(--bg-surface);
       border: 1px solid var(--border-light);
       border-radius: var(--radius-md);
-      padding: 18px 20px;
+      padding: 20px 22px;
       box-shadow: var(--shadow-sm);
     }
 
+    .analytics-card-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
     .analytics-card h3 {
-      margin: 0 0 14px;
+      margin: 0;
       font-family: var(--font-serif);
       font-size: 1.05rem;
       font-weight: 700;
       color: var(--text-primary);
     }
 
+    .analytics-dist-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
+
     .analytics-bar-row {
       display: flex;
       flex-direction: column;
-      gap: 4px;
-      margin-bottom: 11px;
+      gap: 6px;
       font-size: 0.8rem;
     }
 
@@ -998,7 +1058,97 @@
       font-weight: 600;
     }
 
+    .analytics-finding-row {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      padding: 11px 0;
+      border-bottom: 1px solid var(--border-light);
+    }
+
+    .analytics-finding-row:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .analytics-finding-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .analytics-finding-title {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .analytics-finding-desc {
+      margin: 0;
+      font-size: 0.79rem;
+      line-height: 1.45;
+      color: var(--text-secondary);
+    }
+
+    .analytics-link-btn {
+      background: transparent;
+      border: none;
+      padding: 0;
+      color: var(--accent-blue);
+      font-size: 0.77rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: left;
+      align-self: flex-start;
+    }
+
+    .analytics-link-btn:hover {
+      text-decoration: underline;
+    }
+
+    .analytics-history-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border-light);
+      font-size: 0.82rem;
+    }
+
+    .analytics-history-row:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .analytics-details {
+      margin-top: 10px;
+    }
+
+    .analytics-details summary {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--accent-blue);
+      cursor: pointer;
+      user-select: none;
+    }
+
     @media (max-width: 900px) {
+      .analytics-overview-bar {
+        grid-template-columns: 1fr 1fr;
+        gap: 16px;
+      }
+      .analytics-stat-block {
+        border-right: none;
+        padding-right: 0;
+      }
+      .analytics-summary-text {
+        grid-column: 1 / -1;
+        padding-top: 12px;
+        border-top: 1px solid var(--border-light);
+      }
+      .analytics-dist-grid,
       .analytics-grid {
         grid-template-columns: 1fr;
       }
@@ -5649,7 +5799,7 @@ Company may modify these terms at any time without prior notice and users waive 
           container.innerHTML = `
             <div class="empty-state">
               <h3>No Analytics Data Yet</h3>
-              <p style="max-width:440px; margin:0 auto 18px; font-size:0.88rem;">Analytics are computed strictly from documents you save to your Document Vault. Scan an agreement and click <strong>Save to Vault</strong> to begin tracking risk trends.</p>
+              <p style="max-width:440px; margin:0 auto 18px; font-size:0.88rem;">Analytics are computed strictly from documents you save to your Document Vault. Scan an agreement and click <strong>Save to Vault</strong> to view risk findings and history.</p>
               <button type="button" class="btn btn-primary" data-nav-jump="scanner">Open Document Scanner</button>
             </div>`;
           return;
@@ -5664,36 +5814,17 @@ Company may modify these terms at any time without prior notice and users waive 
         const highDocs = validScored.filter((v) => v.riskScore >= 60).length;
         const medDocs = validScored.filter((v) => v.riskScore >= 30 && v.riskScore < 60).length;
         const lowDocs = validScored.filter((v) => v.riskScore < 30).length;
-        const totalFlags = state.vault.reduce((acc, v) => acc + (v.riskFlagCount || 0), 0);
 
-        const catTotals = {};
-        Object.keys(CATEGORIES).forEach((k) => { if (k !== "safe_harbor") catTotals[k] = 0; });
-        state.vault.forEach((entry) => {
-          if (!entry.rawText) return;
-          const a = analyzeContract(entry.rawText);
-          Object.keys(catTotals).forEach((k) => {
-            catTotals[k] += a.categoryCounts[k] || 0;
-          });
-        });
-        const maxCat = Math.max(1, ...Object.values(catTotals));
+        // Concise, data-supported overall risk summary
+        let overviewSummary = "Saved documents do not yet have enough text for risk scoring.";
+        if (validScored.length === 1) {
+          const single = validScored[0];
+          overviewSummary = `"${single.title}" is classified as ${avgMeta.shortLabel} (${single.riskScore}/100) with ${single.riskFlagCount || 0} flagged clauses.`;
+        } else if (validScored.length > 1) {
+          overviewSummary = `Across ${validScored.length} scored contracts, average risk is ${avgMeta.shortLabel.toLowerCase()} (${avgRisk}/100): ${highDocs} high, ${medDocs} moderate, and ${lowDocs} low risk.`;
+        }
 
-        const catBarsHtml = Object.entries(catTotals)
-          .sort((a, b) => b[1] - a[1])
-          .map(([key, cnt]) => {
-            const meta = CATEGORIES[key];
-            const pct = Math.round((cnt / maxCat) * 100);
-            return `
-              <div class="analytics-bar-row">
-                <div class="analytics-bar-meta">
-                  <span>${escapeHtml(meta.label)}</span>
-                  <span>${cnt}</span>
-                </div>
-                <div class="health-bar-track">
-                  <div class="health-bar-fill" style="width:${cnt > 0 ? Math.max(6, pct) : 0}%; background:${meta.color};"></div>
-                </div>
-              </div>`;
-          }).join("");
-
+        // Section 2: Risk Distribution
         const distDenom = Math.max(1, validScored.length);
         const distRows = [
           { label: "Low Risk (0–29)", count: lowDocs, color: "#156B4B" },
@@ -5705,7 +5836,7 @@ Company may modify these terms at any time without prior notice and users waive 
             <div class="analytics-bar-row">
               <div class="analytics-bar-meta">
                 <span>${d.label}</span>
-                <span>${d.count} (${pct}%)</span>
+                <span style="color:${d.color};">${d.count} (${pct}%)</span>
               </div>
               <div class="health-bar-track">
                 <div class="health-bar-fill" style="width:${d.count > 0 ? Math.max(6, pct) : 0}%; background:${d.color};"></div>
@@ -5713,54 +5844,140 @@ Company may modify these terms at any time without prior notice and users waive 
             </div>`;
         }).join("");
 
-        const recentRows = state.vault.slice(0, 6).map((item) => {
+        // Section 3: Key Risk Findings & Category Counts (real data from saved contracts)
+        const allFindings = [];
+        const catTotals = {};
+        Object.keys(CATEGORIES).forEach((k) => { if (k !== "safe_harbor") catTotals[k] = 0; });
+
+        state.vault.forEach((entry) => {
+          if (!entry.rawText) return;
+          const a = analyzeContract(entry.rawText);
+          Object.keys(catTotals).forEach((k) => {
+            catTotals[k] += a.categoryCounts[k] || 0;
+          });
+          const seenInDoc = new Set();
+          a.clauses.forEach((c) => {
+            if (c.category === "safe_harbor" || seenInDoc.has(c.ruleId)) return;
+            seenInDoc.add(c.ruleId);
+            allFindings.push({
+              vaultId: entry.id,
+              docTitle: entry.title,
+              clauseId: c.id,
+              title: c.title,
+              explain: c.explain,
+              severity: c.severity,
+              categoryLabel: CATEGORIES[c.category].label
+            });
+          });
+        });
+
+        const sevRank = { high: 0, medium: 1, low: 2 };
+        allFindings.sort((a, b) => (sevRank[a.severity] ?? 9) - (sevRank[b.severity] ?? 9));
+
+        const renderFindingItem = (f) => {
+          const isHigh = f.severity === "high";
+          const sevBg = isHigh ? "#FDF0F0" : "#FFF7ED";
+          const sevColor = isHigh ? "#B91C1C" : "#D97706";
+          const sevBorder = isHigh ? "#F4C7C7" : "#FDBA74";
+          return `
+            <div class="analytics-finding-row">
+              <div class="analytics-finding-top">
+                <span class="analytics-finding-title">${escapeHtml(f.title)}</span>
+                <span class="vault-score-pill" style="background:${sevBg}; color:${sevColor}; border:1px solid ${sevBorder}; text-transform:uppercase; font-size:0.66rem;">${escapeHtml(f.severity)}</span>
+              </div>
+              <p class="analytics-finding-desc">${escapeHtml(f.explain)}</p>
+              <button type="button" class="analytics-link-btn" data-analytics-finding="${escapeHtml(f.vaultId)}" data-clause-id="${escapeHtml(f.clauseId)}">
+                Open in ${escapeHtml(f.docTitle)} &rarr;
+              </button>
+            </div>`;
+        };
+
+        const topFindings = allFindings.slice(0, 4);
+        const extraFindings = allFindings.slice(4, 12);
+        const findingsHtml = topFindings.length
+          ? `${topFindings.map(renderFindingItem).join("")}
+             ${extraFindings.length ? `<details class="analytics-details"><summary>Show ${extraFindings.length} more flagged clauses</summary><div style="margin-top:8px;">${extraFindings.map(renderFindingItem).join("")}</div></details>` : ""}`
+          : `<p style="margin:0; font-size:0.84rem; color:var(--text-muted);">No problematic clauses have been flagged in your saved contracts.</p>`;
+
+        // Section 4: Key Insight & Analysis History
+        const sortedCats = Object.entries(catTotals).filter(([, cnt]) => cnt > 0).sort((a, b) => b[1] - a[1]);
+        const totalCatFlags = sortedCats.reduce((acc, [, cnt]) => acc + cnt, 0);
+        let insightText = "Save contracts with flagged clauses to surface recurring risk patterns.";
+        if (sortedCats.length > 0) {
+          const [topCatKey, topCatCnt] = sortedCats[0];
+          const topCatLabel = CATEGORIES[topCatKey].label;
+          if (totalDocs === 1) {
+            insightText = `${topCatLabel} is the primary risk area in this contract (${topCatCnt} of ${totalCatFlags} flagged clauses).`;
+          } else {
+            insightText = `${topCatLabel} is your most frequent risk category across saved audits (${topCatCnt} of ${totalCatFlags} flagged clauses).`;
+          }
+        }
+
+        const renderHistoryItem = (item) => {
           const dateStr = new Date(item.savedAt).toLocaleDateString(undefined, { month: "short", day: "numeric" });
           const m = getRiskMeta(item.riskScore);
-          const pillText = m.level === "none" ? (item.needsReanalysis ? "Reanalyse" : "Insufficient Text") : `Risk ${item.riskScore}/100`;
+          const pillText = m.level === "none" ? (item.needsReanalysis ? "Reanalyse" : "N/A") : `Risk ${item.riskScore}/100`;
           return `
-            <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; padding:8px 0; border-bottom:1px solid var(--border-light); font-size:0.82rem;">
+            <div class="analytics-history-row">
               <div style="min-width:0;">
-                <div style="font-weight:600; color:var(--text-primary); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(item.title)}</div>
-                <div style="font-size:0.74rem; color:var(--text-muted);">${escapeHtml(dateStr)} · ${item.riskFlagCount || 0} risk flags</div>
+                <button type="button" class="analytics-link-btn" style="font-size:0.83rem; color:var(--text-primary); font-weight:600;" data-analytics-open="${escapeHtml(item.id)}">${escapeHtml(item.title)}</button>
+                <div style="font-size:0.74rem; color:var(--text-muted);">${escapeHtml(dateStr)} · ${item.riskFlagCount || 0} flagged</div>
               </div>
               <span class="vault-score-pill" style="background:${m.bg}; color:${m.color}; border:1px solid ${m.border};">${pillText}</span>
             </div>`;
-        }).join("");
+        };
+
+        const recentHistory = state.vault.slice(0, 4);
+        const olderHistory = state.vault.slice(4);
+        const historyHtml = `${recentHistory.map(renderHistoryItem).join("")}
+          ${olderHistory.length ? `<details class="analytics-details"><summary>Show ${olderHistory.length} earlier contracts</summary><div style="margin-top:6px;">${olderHistory.map(renderHistoryItem).join("")}</div></details>` : ""}`;
 
         container.innerHTML = `
-          <div class="diff-kpis">
-            <div class="diff-kpi">
-              <div class="diff-kpi-val">${totalDocs}</div>
-              <div class="diff-kpi-lbl">Documents Analysed</div>
-            </div>
-            <div class="diff-kpi">
-              <div class="diff-kpi-val" style="color:${avgMeta.color};">${avgRisk === null ? "—" : avgRisk + "/100"}</div>
-              <div class="diff-kpi-lbl">Average Risk Score</div>
-            </div>
-            <div class="diff-kpi">
-              <div class="diff-kpi-val" style="color:#B91C1C;">${highDocs}</div>
-              <div class="diff-kpi-lbl">High-Risk Documents</div>
-            </div>
-            <div class="diff-kpi">
-              <div class="diff-kpi-val">${totalFlags}</div>
-              <div class="diff-kpi-lbl">Total Clauses Flagged</div>
-            </div>
-          </div>
+          <div class="analytics-stack">
+            <!-- 1. Risk Overview -->
+            <section class="analytics-overview-bar" aria-label="Risk Overview">
+              <div class="analytics-stat-block">
+                <div class="analytics-stat-val">${totalDocs}</div>
+                <div class="analytics-stat-lbl">${totalDocs === 1 ? "Document Analysed" : "Documents Analysed"}</div>
+              </div>
+              <div class="analytics-stat-block">
+                <div class="analytics-stat-val" style="color:${avgMeta.color};">${avgRisk === null ? "—" : avgRisk + "/100"}</div>
+                <div class="analytics-stat-lbl">Average Risk Score</div>
+              </div>
+              <p class="analytics-summary-text">${escapeHtml(overviewSummary)}</p>
+            </section>
 
-          <div class="analytics-grid">
-            <div class="analytics-card">
-              <h3>Risk Distribution</h3>
-              ${distRows}
-            </div>
-            <div class="analytics-card">
-              <h3>Frequently Flagged Categories</h3>
-              ${catBarsHtml}
-            </div>
-          </div>
+            <!-- 2. Risk Distribution -->
+            <section class="analytics-card" aria-label="Risk Distribution">
+              <div class="analytics-card-head">
+                <h3>Risk Distribution</h3>
+                <span style="font-size:0.76rem; color:var(--text-muted);">${validScored.length} scored ${validScored.length === 1 ? "contract" : "contracts"}</span>
+              </div>
+              <div class="analytics-dist-grid">
+                ${distRows}
+              </div>
+            </section>
 
-          <div class="analytics-card" style="margin-top:18px;">
-            <h3>Analysis History</h3>
-            ${recentRows}
+            <!-- 3 & 4. Key Risk Findings + Key Insight & Analysis History -->
+            <div class="analytics-grid">
+              <section class="analytics-card" aria-label="Key Risk Findings">
+                <div class="analytics-card-head">
+                  <h3>Key Risk Findings</h3>
+                  <span style="font-size:0.76rem; color:var(--text-muted);">${allFindings.length} total</span>
+                </div>
+                ${findingsHtml}
+              </section>
+
+              <section class="analytics-card" aria-label="Key Insight and Analysis History">
+                <div class="analytics-card-head">
+                  <h3>Key Insight &amp; Analysis History</h3>
+                </div>
+                <div class="info-callout" style="margin-bottom:12px;">
+                  <strong>Insight:</strong> ${escapeHtml(insightText)}
+                </div>
+                ${historyHtml}
+              </section>
+            </div>
           </div>`;
       }
 
@@ -6925,6 +7142,47 @@ Company may modify these terms at any time without prior notice and users waive 
 
         // Saved Audits Vault events
         $("#btnVaultNewScan").addEventListener("click", () => switchTab("scanner"));
+        const analyticsContainer = $("#analyticsContainer");
+        if (analyticsContainer) {
+          analyticsContainer.addEventListener("click", (e) => {
+            const jumpBtn = e.target.closest("[data-nav-jump]");
+            if (jumpBtn) {
+              switchTab(jumpBtn.dataset.navJump);
+              return;
+            }
+            const findingBtn = e.target.closest("[data-analytics-finding]");
+            if (findingBtn) {
+              const item = state.vault.find((v) => v.id === findingBtn.dataset.analyticsFinding);
+              if (!item) return;
+              openDocumentInWorkspace(item.title, item.rawText, "", {
+                fileName: item.fileName || "",
+                fileType: item.fileType || "",
+                fileSize: item.fileSize,
+                pageCount: item.pageCount
+              });
+              switchTab("scanner");
+              switchScannerSubtab("clauses");
+              if (findingBtn.dataset.clauseId) {
+                focusClause(findingBtn.dataset.clauseId, "card");
+              }
+              showToast(`Opened "${item.title}"`);
+              return;
+            }
+            const openBtn = e.target.closest("[data-analytics-open]");
+            if (openBtn) {
+              const item = state.vault.find((v) => v.id === openBtn.dataset.analyticsOpen);
+              if (!item) return;
+              openDocumentInWorkspace(item.title, item.rawText, "", {
+                fileName: item.fileName || "",
+                fileType: item.fileType || "",
+                fileSize: item.fileSize,
+                pageCount: item.pageCount
+              });
+              switchTab("scanner");
+              showToast(`Opened "${item.title}"`);
+            }
+          });
+        }
         const vaultSearchInput = $("#vaultSearchInput");
         const vaultRiskFilter = $("#vaultRiskFilter");
         if (vaultSearchInput) vaultSearchInput.addEventListener("input", renderVault);
