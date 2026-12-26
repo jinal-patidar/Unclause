@@ -1019,11 +1019,35 @@
       box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
     }
 
+    .view-page-header {
+      margin-bottom: 18px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .view-page-title {
+      margin: 0;
+      font-family: var(--font-serif);
+      font-size: clamp(1.5rem, 2.2vw, 1.85rem);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+    }
+
+    .view-page-sub {
+      margin: 4px 0 0;
+      font-size: 0.88rem;
+      color: var(--text-secondary);
+    }
+
     /* ================= LIVE SCANNER VIEW ================= */
     .scanner-toolbar {
-      background: #FFFFFF;
+      background: var(--bg-surface);
       border: 1px solid var(--border-light);
-      border-radius: 12px;
+      border-radius: var(--radius-md);
       padding: 12px 16px;
       display: flex;
       flex-wrap: wrap;
@@ -1042,7 +1066,7 @@
     }
 
     .doc-title-input {
-      min-width: 220px;
+      min-width: 240px;
       font-weight: 600;
     }
 
@@ -1052,10 +1076,10 @@
       align-items: center;
       gap: 6px;
       padding: 8px 13px;
-      border: 1.5px dashed #94A3B8;
-      border-radius: 8px;
-      background: #F8FAFC;
-      color: var(--text-secondary);
+      border: 1.5px dashed #B7C9EA;
+      border-radius: var(--radius-sm);
+      background: var(--bg-surface-subtle);
+      color: var(--text-primary);
       font-size: 0.84rem;
       font-weight: 600;
       cursor: pointer;
@@ -1064,7 +1088,7 @@
 
     .dropzone-inline:hover, .dropzone-inline.drag-over {
       border-color: var(--accent-blue);
-      background: #EFF6FF;
+      background: var(--accent-blue-light);
       color: var(--accent-blue);
     }
 
@@ -1080,26 +1104,26 @@
     }
 
     .pane-card {
-      background: #FFFFFF;
+      background: var(--bg-surface);
       border: 1px solid var(--border-light);
-      border-radius: 14px;
+      border-radius: var(--radius-md);
       box-shadow: var(--shadow-sm);
       overflow: hidden;
     }
 
     .pane-header {
-      padding: 14px 18px;
+      padding: 13px 18px;
       border-bottom: 1px solid var(--border-light);
       display: flex;
       align-items: center;
       justify-content: space-between;
       flex-wrap: wrap;
       gap: 10px;
-      background: #FFFFFF;
+      background: var(--bg-surface);
     }
 
     .pane-title {
-      font-size: 0.95rem;
+      font-size: 0.92rem;
       font-weight: 700;
       color: var(--text-primary);
       display: flex;
@@ -1108,20 +1132,20 @@
     }
 
     .scan-speed-badge {
-      font-size: 0.74rem;
+      font-size: 0.72rem;
       font-weight: 600;
       padding: 2px 8px;
       border-radius: 999px;
-      background: #ECFDF5;
-      color: #059669;
-      border: 1px solid #A7F3D0;
+      background: #ECF7F2;
+      color: #156B4B;
+      border: 1px solid #B7E0CE;
     }
 
     .mode-toggle {
       display: inline-flex;
-      background: #F1F5F9;
+      background: var(--bg-surface-subtle);
       padding: 3px;
-      border-radius: 8px;
+      border-radius: var(--radius-sm);
       border: 1px solid var(--border-light);
     }
 
@@ -1268,9 +1292,9 @@
       gap: 16px;
       align-items: center;
       padding: 14px;
-      background: #F8FAFC;
+      background: var(--bg-surface-subtle);
       border: 1px solid var(--border-light);
-      border-radius: 12px;
+      border-radius: var(--radius-md);
     }
 
     .gauge-wrap {
@@ -1372,10 +1396,10 @@
 
     /* Extracted NER Bar */
     .ner-strip {
-      padding: 10px 12px;
-      background: #F8FAFC;
+      padding: 11px 13px;
+      background: var(--bg-surface-subtle);
       border: 1px solid var(--border-light);
-      border-radius: 10px;
+      border-radius: var(--radius-sm);
     }
 
     .ner-strip-title {
@@ -1458,12 +1482,16 @@
 
     .clause-card {
       border: 1px solid var(--border-light);
-      border-left-width: 4px;
-      border-radius: 10px;
-      padding: 13px 14px;
-      background: #FFFFFF;
+      border-left-width: 3px;
+      border-radius: var(--radius-sm);
+      padding: 14px 15px;
+      background: var(--bg-surface);
       cursor: pointer;
       transition: box-shadow 0.15s ease, transform 0.1s ease, border-color 0.15s ease;
+    }
+
+    .clause-card--safe {
+      background: #FAFDFB;
     }
 
     .clause-card:hover {
@@ -1488,27 +1516,43 @@
       gap: 5px;
       padding: 2px 8px;
       border-radius: 999px;
-      font-size: 0.72rem;
+      font-size: 0.71rem;
       font-weight: 700;
     }
 
     .sev-tag {
-      font-size: 0.7rem;
+      font-size: 0.68rem;
       font-weight: 700;
       text-transform: uppercase;
       letter-spacing: 0.04em;
-      color: var(--text-muted);
+      padding: 2px 7px;
+      border-radius: 5px;
+      background: var(--bg-surface-subtle);
+      color: var(--text-secondary);
+      border: 1px solid var(--border-light);
+    }
+
+    .sev-tag--high {
+      background: #FDF0F0;
+      color: #B91C1C;
+      border-color: #F4C7C7;
+    }
+
+    .sev-tag--safe {
+      background: #ECF7F2;
+      color: #156B4B;
+      border-color: #B7E0CE;
     }
 
     .clause-quote {
       margin: 0 0 8px;
-      font-size: 0.84rem;
+      font-size: 0.83rem;
       color: var(--text-primary);
-      line-height: 1.5;
-      background: #F8FAFC;
-      padding: 7px 10px;
+      line-height: 1.55;
+      background: var(--bg-surface-subtle);
+      padding: 8px 10px;
       border-radius: 6px;
-      border: 1px solid #F1F5F9;
+      border: 1px solid var(--border-light);
     }
 
     .clause-explanation {
@@ -2314,6 +2358,13 @@
 
     <!-- ================= VIEW 2: LIVE SCANNER ================= -->
     <section id="view-scanner" class="view-section">
+      <div class="view-page-header">
+        <div>
+          <h1 class="view-page-title">Document Scanner</h1>
+          <p class="view-page-sub">Inspect annotated clauses, readability metrics, and extracted figures side by side.</p>
+        </div>
+      </div>
+
       <div class="scanner-toolbar">
         <div class="toolbar-group">
           <input type="text" id="scannerDocTitle" class="input-control doc-title-input" value="Full-Time Employment Offer — Vertex Cloud Systems" placeholder="Document title..." aria-label="Document title" />
@@ -3563,23 +3614,27 @@ Company may modify these terms at any time without prior notice and users waive 
         list.innerHTML = filtered.map((c) => {
           const meta = CATEGORIES[c.category];
           const isSafe = c.category === "safe_harbor";
+          const isHigh = !isSafe && String(c.severity).toUpperCase() === "HIGH";
           const isSelected = state.selectedRedlines.has(c.signature);
           const isActive = state.activeClauseId === c.id ? " active-card" : "";
+          const kindClass = isSafe ? " clause-card--safe" : " clause-card--risk";
+          const sevClass = isSafe ? " sev-tag--safe" : isHigh ? " sev-tag--high" : "";
+          const sevLabel = isSafe ? "Protective Clause" : (isHigh ? "High Priority" : escapeHtml(c.severity) + " Risk");
           const nerTags = c.ner.map((n) => `<span class="ner-badge ${n.type}" style="font-size:0.7rem; padding:1px 6px;">${escapeHtml(n.value)}</span>`).join("");
 
           return `
-            <article class="clause-card${isActive}" data-clause-id="${c.id}" style="border-left-color:${meta.color};">
+            <article class="clause-card${kindClass}${isActive}" data-clause-id="${c.id}" style="border-left-color:${meta.color};">
               <div class="clause-card-head">
                 <span class="cat-badge" style="background:${meta.bg}; color:${meta.color};">${escapeHtml(meta.label)}</span>
-                <span class="sev-tag">${isSafe ? "PROTECTIVE" : escapeHtml(c.severity) + " RISK"}</span>
+                <span class="sev-tag${sevClass}">${sevLabel}</span>
               </div>
-              <div style="font-weight:700; font-size:0.88rem; margin-bottom:6px; color:#0F172A;">${escapeHtml(c.title)}</div>
+              <div style="font-weight:700; font-size:0.88rem; margin-bottom:6px; color:var(--text-primary);">${escapeHtml(c.title)}</div>
               <p class="clause-quote">"${escapeHtml(c.text)}"</p>
               <p class="clause-explanation">${escapeHtml(c.explain)}</p>
               <div class="clause-card-foot">
                 <div style="display:flex; flex-wrap:wrap; gap:5px;">${nerTags}</div>
                 <button class="btn-redline-toggle ${isSelected ? "added" : ""}" data-toggle-redline="${c.id}">
-                  ${isSelected ? "✓ Added to Redline Email" : "+ Add to Redline Email"}
+                  ${isSelected ? "✓ Added to Redline" : "+ Add to Redline"}
                 </button>
               </div>
             </article>
