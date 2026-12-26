@@ -330,7 +330,7 @@
       color: var(--text-secondary);
     }
 
-    /* Contract Health Score Panel */
+    /* Contract Risk Score Panel */
     .health-hero-card {
       display: grid;
       grid-template-columns: auto 1fr;
@@ -3240,7 +3240,7 @@
 
           <div class="workspace-subtabs" id="scannerSubtabs" role="tablist" aria-label="Scanner Analysis Panels">
             <button type="button" class="subtab-btn active" data-subtab="clauses" role="tab" aria-selected="true">Clauses</button>
-            <button type="button" class="subtab-btn" data-subtab="health" role="tab" aria-selected="false">Health Score</button>
+            <button type="button" class="subtab-btn" data-subtab="health" role="tab" aria-selected="false">Risk Score</button>
             <button type="button" class="subtab-btn" data-subtab="dates" role="tab" aria-selected="false">Dates &amp; Obligations</button>
             <button type="button" class="subtab-btn" data-subtab="ask" role="tab" aria-selected="false">Ask Contract</button>
             <button type="button" class="subtab-btn" data-subtab="notes" role="tab" aria-selected="false">Notes</button>
@@ -3355,14 +3355,20 @@
         <div class="diff-editor-card">
           <div class="pane-header">
             <div class="pane-title">Original Document</div>
-            <span class="diff-version-pill">v1 · Baseline</span>
+            <div style="display:flex; align-items:center; gap:6px;">
+              <span class="vault-score-pill" id="diffOrigRiskBadge" style="display:none;"></span>
+              <span class="diff-version-pill">v1 · Baseline</span>
+            </div>
           </div>
           <textarea id="diffOriginalInput" placeholder="Paste original policy text..."></textarea>
         </div>
         <div class="diff-editor-card">
           <div class="pane-header">
             <div class="pane-title">Updated Document</div>
-            <span class="diff-version-pill">v2 · Revision</span>
+            <div style="display:flex; align-items:center; gap:6px;">
+              <span class="vault-score-pill" id="diffUpdRiskBadge" style="display:none;"></span>
+              <span class="diff-version-pill">v2 · Revision</span>
+            </div>
           </div>
           <textarea id="diffUpdatedInput" placeholder="Paste updated policy text..."></textarea>
         </div>
@@ -3443,7 +3449,7 @@
         <!-- Contextual Annotations & Configuration Panel -->
         <div class="pane-card">
           <div class="pane-header">
-            <div class="pane-title">Context &amp; Annotations</div>
+            <div class="pane-title">Context &amp; Annotations <span class="vault-score-pill" id="redlineRiskBadge" style="display:none;"></span></div>
             <button class="btn btn-sm" id="btnClearRedlines">Clear All</button>
           </div>
           <div style="padding:18px;">
@@ -4286,15 +4292,59 @@ Company may modify these terms at any time without prior notice and users waive 
         return { matched: false };
       }
 
+      function getRiskMeta(score) {
+        if (score === null || score === undefined || !Number.isFinite(score)) {
+          return {
+            level: "none",
+            label: "INSUFFICIENT TEXT",
+            shortLabel: "Pending",
+            color: "#707A8D",
+            bg: "#F4F2EC",
+            border: "#D3CEC2"
+          };
+        }
+        if (score >= 60) {
+          return {
+            level: "high",
+            label: "HIGH RISK",
+            shortLabel: "High Risk",
+            color: "#B91C1C",
+            bg: "#FDF0F0",
+            border: "#F4C7C7"
+          };
+        }
+        if (score >= 30) {
+          return {
+            level: "moderate",
+            label: "MODERATE RISK",
+            shortLabel: "Moderate Risk",
+            color: "#D97706",
+            bg: "#FFF7ED",
+            border: "#FDBA74"
+          };
+        }
+        return {
+          level: "low",
+          label: "LOW RISK",
+          shortLabel: "Low Risk",
+          color: "#156B4B",
+          bg: "#ECF7F2",
+          border: "#B7E0CE"
+        };
+      }
+
       function analyzeContract(rawText) {
         const t0 = performance.now();
+        const trimmed = String(rawText || "").trim();
         const segments = segmentTextWithOffsets(rawText);
         const clauses = [];
         const categoryCounts = {};
         for (const key of Object.keys(CATEGORIES)) categoryCounts[key] = 0;
 
+        const insufficientText = trimmed.length < 25 || segments.length === 0;
         let rawRiskPoints = 0;
         let safeHarborCredits = 0;
+        const ruleHitCounts = {};
 
         segments.forEach((seg, idx) => {
           const res = analyzeSentence(seg.text);
@@ -4319,16 +4369,25 @@ Company may modify these terms at any time without prior notice and users waive 
             if (res.category === "safe_harbor") {
               safeHarborCredits += 4;
             } else {
-              rawRiskPoints += res.weight;
+              // Diminishing weight on repeated hits of the same rule to avoid double-counting
+              const hitNum = (ruleHitCounts[res.ruleId] || 0) + 1;
+              ruleHitCounts[res.ruleId] = hitNum;
+              const factor = hitNum === 1 ? 1.0 : hitNum === 2 ? 0.35 : 0.15;
+              rawRiskPoints += res.weight * factor;
             }
           }
         });
 
-        // Normalize risk score cleanly into 0-100 with diminishing curve
-        let riskScore = 0;
-        if (rawRiskPoints > 0) {
-          riskScore = Math.round(100 * (1 - Math.exp(-rawRiskPoints / 75)) - Math.min(10, safeHarborCredits * 0.5));
-          riskScore = Math.max(8, Math.min(99, riskScore));
+        // Deterministic 0–100 Risk Score: LOWER = BETTER, HIGHER = MORE RISK
+        let riskScore = null;
+        if (!insufficientText) {
+          if (rawRiskPoints <= 0) {
+            riskScore = 0;
+          } else {
+            const baseScore = 100 * (1 - Math.exp(-rawRiskPoints / 58));
+            const safeOffset = Math.min(10, safeHarborCredits * 0.6);
+            riskScore = Math.round(Math.max(4, Math.min(100, baseScore - safeOffset)));
+          }
         }
 
         const readability = computeReadability(rawText, segments.length);
@@ -4340,6 +4399,7 @@ Company may modify these terms at any time without prior notice and users waive 
           clauses,
           categoryCounts,
           riskScore,
+          insufficientText,
           readability,
           globalNer,
           elapsedMs,
@@ -4451,81 +4511,84 @@ Company may modify these terms at any time without prior notice and users waive 
 
       function renderGaugeAndReadability(analysis) {
         const score = analysis.riskScore;
+        const meta = getRiskMeta(score);
         const circle = $("#gaugeCircle");
         const circumference = 2 * Math.PI * 43; // ~270.18
-        const offset = circumference - (score / 100) * circumference;
-
-        let color = "#059669";
-        let label = "LOW RISK";
-        if (score >= 80) { color = "#DC2626"; label = "CRITICAL"; }
-        else if (score >= 60) { color = "#EA580C"; label = "HIGH RISK"; }
-        else if (score >= 30) { color = "#D97706"; label = "MODERATE"; }
+        const pct = meta.level === "none" ? 0 : score;
+        const offset = circumference - (pct / 100) * circumference;
 
         circle.style.strokeDashoffset = offset.toFixed(2);
-        circle.style.stroke = color;
-        $("#gaugeScoreVal").textContent = score;
-        $("#gaugeScoreVal").style.color = color;
-        $("#gaugeRiskLabel").textContent = label;
-        $("#gaugeRiskLabel").style.color = color;
+        circle.style.stroke = meta.color;
+        $("#gaugeScoreVal").textContent = meta.level === "none" ? "—" : score;
+        $("#gaugeScoreVal").style.color = meta.color;
+        $("#gaugeRiskLabel").textContent = meta.level === "none" ? "NO TEXT" : meta.label;
+        $("#gaugeRiskLabel").style.color = meta.color;
 
         const r = analysis.readability;
         $("#statFkGrade").textContent = r.fkGrade;
         $("#statAvgSent").textContent = r.avgSentenceLen;
         $("#statJargon").textContent = r.jargonPct + "%";
         $("#obfuscationBarFill").style.width = r.obfuscationPct + "%";
-        const obfColor = r.obfuscationPct >= 70 ? "#DC2626" : r.obfuscationPct >= 42 ? "#D97706" : "#059669";
+        const obfColor = r.obfuscationPct >= 70 ? "#B91C1C" : r.obfuscationPct >= 42 ? "#D97706" : "#156B4B";
         $("#obfuscationBarFill").style.background = obfColor;
         $("#obfuscationLevelTag").textContent = r.label;
         $("#obfuscationLevelTag").style.color = obfColor;
+
+        const redlineRiskBadge = $("#redlineRiskBadge");
+        if (redlineRiskBadge) {
+          if (meta.level === "none") {
+            redlineRiskBadge.style.display = "none";
+          } else {
+            redlineRiskBadge.style.display = "inline-flex";
+            redlineRiskBadge.style.background = meta.bg;
+            redlineRiskBadge.style.color = meta.color;
+            redlineRiskBadge.style.border = `1px solid ${meta.border}`;
+            redlineRiskBadge.textContent = `Risk ${score}/100`;
+          }
+        }
       }
 
       function renderHealthScore(analysis) {
         const container = $("#healthScoreContainer");
         if (!container) return;
 
-        if (!analysis.rawText.trim()) {
+        if (!analysis.rawText.trim() || analysis.insufficientText) {
           container.innerHTML = `<div class="empty-state" style="padding:28px 16px;">
-            <p style="margin:0; font-size:0.86rem;">Load or paste a contract to view its Contract Health Score breakdown.</p>
+            <p style="margin:0; font-size:0.86rem;">Load or paste a complete contract (at least a few sentences) to compute its Contract Risk Score breakdown.</p>
           </div>`;
           return;
         }
 
-        const healthScore = Math.max(0, Math.min(100, 100 - analysis.riskScore));
+        const riskScore = analysis.riskScore;
+        const meta = getRiskMeta(riskScore);
         const circ = 270.18;
-        const offset = circ - (healthScore / 100) * circ;
-        let statusLabel = "Strong";
-        let statusColor = "#156B4B";
-        if (healthScore < 40) { statusLabel = "High Risk"; statusColor = "#B91C1C"; }
-        else if (healthScore < 65) { statusLabel = "Needs Review"; statusColor = "#B54708"; }
-        else if (healthScore < 82) { statusLabel = "Moderate"; statusColor = "#B45309"; }
+        const offset = circ - (riskScore / 100) * circ;
 
         const riskClauses = analysis.clauses.filter((c) => c.category !== "safe_harbor");
         const highCnt = riskClauses.filter((c) => c.severity === "high").length;
         const medCnt = riskClauses.filter((c) => c.severity === "medium").length;
-        const lowCnt = riskClauses.filter((c) => c.severity === "low").length;
 
         const catRows = Object.entries(CATEGORIES)
           .filter(([k]) => k !== "safe_harbor")
-          .map(([key, meta]) => {
+          .map(([key, catMeta]) => {
             const cnt = analysis.categoryCounts[key] || 0;
             const pct = riskClauses.length ? Math.round((cnt / riskClauses.length) * 100) : 0;
             return `
-              <button type="button" class="health-cat-row" data-health-cat="${key}" title="Click to filter Clauses by ${escapeHtml(meta.label)}">
+              <button type="button" class="health-cat-row" data-health-cat="${key}" title="Click to filter Clauses by ${escapeHtml(catMeta.label)}">
                 <div class="health-cat-top">
-                  <span>${escapeHtml(meta.label)}</span>
-                  <span style="color:${cnt > 0 ? meta.color : "var(--text-muted)"};">${cnt} ${cnt === 1 ? "finding" : "findings"} &rarr;</span>
+                  <span>${escapeHtml(catMeta.label)}</span>
+                  <span style="color:${cnt > 0 ? catMeta.color : "var(--text-muted)"};">${cnt} ${cnt === 1 ? "finding" : "findings"} &rarr;</span>
                 </div>
                 <div class="health-bar-track">
-                  <div class="health-bar-fill" style="width:${cnt > 0 ? Math.max(8, pct) : 0}%; background:${meta.color};"></div>
+                  <div class="health-bar-fill" style="width:${cnt > 0 ? Math.max(8, pct) : 0}%; background:${catMeta.color};"></div>
                 </div>
               </button>`;
           }).join("");
 
-        // Explainable scoring factors
         const factors = [];
-        if (highCnt > 0) factors.push(`<strong>${highCnt} high-priority risk ${highCnt === 1 ? "clause" : "clauses"}</strong> significantly reduce the health score due to one-sided obligations or waivers.`);
-        if (medCnt > 0) factors.push(`<strong>${medCnt} medium-risk ${medCnt === 1 ? "clause" : "clauses"}</strong> introduce strict windows, lock-ins, or ambiguous obligations.`);
-        if (analysis.safeCount > 0) factors.push(`<strong>${analysis.safeCount} protective Safe-Harbor ${analysis.safeCount === 1 ? "clause" : "clauses"}</strong> detected, offsetting risk by preserving explicit user rights.`);
+        if (highCnt > 0) factors.push(`<strong>${highCnt} high-severity risk ${highCnt === 1 ? "clause" : "clauses"}</strong> significantly increase the Risk Score due to one-sided obligations or waivers.`);
+        if (medCnt > 0) factors.push(`<strong>${medCnt} moderate-severity ${medCnt === 1 ? "clause" : "clauses"}</strong> add contractual disadvantages, strict windows, or ambiguous obligations.`);
+        if (analysis.safeCount > 0) factors.push(`<strong>${analysis.safeCount} protective Safe-Harbor ${analysis.safeCount === 1 ? "clause" : "clauses"}</strong> detected, slightly offsetting risk by preserving explicit user rights.`);
         else factors.push(`<strong>No explicit Safe-Harbor protections detected</strong> (e.g., clear refund, data non-sale, or IP carve-out clauses).`);
         if (Number(analysis.readability.fkGrade) >= 14) factors.push(`<strong>Dense legal wording</strong> (FK Grade ${analysis.readability.fkGrade}, ${analysis.readability.jargonPct}% legal jargon) increases interpretation ambiguity.`);
 
@@ -4534,19 +4597,19 @@ Company may modify these terms at any time without prior notice and users waive 
             <div class="gauge-wrap">
               <svg class="gauge-svg" viewBox="0 0 106 106">
                 <circle class="gauge-bg" cx="53" cy="53" r="43"></circle>
-                <circle class="gauge-fg" cx="53" cy="53" r="43" stroke="${statusColor}" stroke-dasharray="${circ}" stroke-dashoffset="${offset.toFixed(2)}"></circle>
+                <circle class="gauge-fg" cx="53" cy="53" r="43" stroke="${meta.color}" stroke-dasharray="${circ}" stroke-dashoffset="${offset.toFixed(2)}"></circle>
               </svg>
               <div class="gauge-center">
-                <div class="gauge-score">${healthScore}</div>
-                <div class="gauge-label" style="color:${statusColor};">${statusLabel}</div>
+                <div class="gauge-score" style="color:${meta.color};">${riskScore}</div>
+                <div class="gauge-label" style="color:${meta.color};">${meta.shortLabel}</div>
               </div>
             </div>
             <div>
-              <div style="font-weight:700; font-size:0.94rem; color:var(--text-primary);">Contract Health Score</div>
-              <div style="font-size:0.8rem; color:var(--text-secondary); margin-top:2px;">Higher score indicates fewer detected traps and stronger protective language.</div>
+              <div style="font-weight:700; font-size:0.94rem; color:var(--text-primary);">Contract Risk Score</div>
+              <div style="font-size:0.8rem; color:var(--text-secondary); margin-top:2px;">Lower score = fewer detected risks (0–29 Low, 30–59 Moderate, 60–100 High).</div>
               <div class="health-sev-grid">
                 <div class="health-sev-box"><div class="health-sev-num" style="color:#B91C1C;">${highCnt}</div><div class="health-sev-lbl">High</div></div>
-                <div class="health-sev-box"><div class="health-sev-num" style="color:#B45309;">${medCnt}</div><div class="health-sev-lbl">Medium</div></div>
+                <div class="health-sev-box"><div class="health-sev-num" style="color:#D97706;">${medCnt}</div><div class="health-sev-lbl">Medium</div></div>
                 <div class="health-sev-box"><div class="health-sev-num" style="color:#156B4B;">${analysis.safeCount}</div><div class="health-sev-lbl">Safe</div></div>
               </div>
             </div>
@@ -4565,7 +4628,7 @@ Company may modify these terms at any time without prior notice and users waive 
           </div>
 
           <div class="info-callout">
-            <strong>Informational Assessment Only:</strong> This score is computed deterministically from pattern-matching rules and readability metrics. It does not constitute legal advice or certify that an agreement is safe.
+            <strong>Informational Assessment Only:</strong> This score is computed deterministically from pattern-matching rules with diminishing weights for repeated clauses. It does not constitute legal advice or certify that an agreement is safe.
           </div>`;
       }
 
@@ -4878,7 +4941,8 @@ Company may modify these terms at any time without prior notice and users waive 
           return;
         }
         const title = ($("#scannerDocTitle").value || "Untitled Agreement").trim();
-        const healthScore = Math.max(0, Math.min(100, 100 - analysis.riskScore));
+        const riskMeta = getRiskMeta(analysis.riskScore);
+        const scoreLabel = riskMeta.level === "none" ? "N/A" : `${analysis.riskScore}/100 (${riskMeta.shortLabel})`;
         const dateStr = new Date().toLocaleDateString(undefined, { year: "numeric", month: "long", day: "numeric" });
         const riskClauses = analysis.clauses.filter((c) => c.category !== "safe_harbor");
         const datesData = extractDatesAndObligations(analysis.rawText, analysis);
@@ -4913,7 +4977,7 @@ Company may modify these terms at any time without prior notice and users waive 
             </div>
             <div style="text-align:right; font-size:0.8rem; color:#4D596E;">
               <div><strong>Date:</strong> ${escapeHtml(dateStr)}</div>
-              <div><strong>Health Score:</strong> ${healthScore}/100</div>
+              <div><strong>Risk Score:</strong> ${escapeHtml(scoreLabel)}</div>
             </div>
           </div>
 
@@ -4921,7 +4985,7 @@ Company may modify these terms at any time without prior notice and users waive 
             <h2>Executive Summary</h2>
             <p style="font-size:0.84rem; margin:0 0 8px;"><strong>Document:</strong> ${escapeHtml(title)}</p>
             <table class="pdf-table">
-              <tr><th>Contract Health Score</th><td>${healthScore} / 100 (Risk Index: ${analysis.riskScore}/100)</td><th>Readability</th><td>FK Grade ${escapeHtml(String(analysis.readability.fkGrade))} (${escapeHtml(analysis.readability.label)})</td></tr>
+              <tr><th>Contract Risk Score</th><td>${escapeHtml(scoreLabel)}</td><th>Readability</th><td>FK Grade ${escapeHtml(String(analysis.readability.fkGrade))} (${escapeHtml(analysis.readability.label)})</td></tr>
               <tr><th>Flagged Risk Clauses</th><td>${analysis.riskFlagCount}</td><th>Protective Safe-Harbors</th><td>${analysis.safeCount}</td></tr>
             </table>
           </div>
@@ -5321,6 +5385,26 @@ Company may modify these terms at any time without prior notice and users waive 
       function runPolicyDiff() {
         const origText = $("#diffOriginalInput").value;
         const updText = $("#diffUpdatedInput").value;
+
+        // Update Risk Score badges for both versions using unified logic
+        const applyDiffBadge = (sel, text) => {
+          const el = $(sel);
+          if (!el) return;
+          if (!text.trim()) {
+            el.style.display = "none";
+            return;
+          }
+          const a = analyzeContract(text);
+          const m = getRiskMeta(a.riskScore);
+          el.style.display = "inline-flex";
+          el.style.background = m.bg;
+          el.style.color = m.color;
+          el.style.border = `1px solid ${m.border}`;
+          el.textContent = m.level === "none" ? m.shortLabel : `Risk ${a.riskScore}/100`;
+        };
+        applyDiffBadge("#diffOrigRiskBadge", origText);
+        applyDiffBadge("#diffUpdRiskBadge", updText);
+
         const origSentences = splitDiffSentences(origText);
         const updSentences = splitDiffSentences(updText);
 
@@ -5514,6 +5598,30 @@ Company may modify these terms at any time without prior notice and users waive 
           }
           state.vault = raw ? JSON.parse(raw) : [];
           if (!Array.isArray(state.vault)) state.vault = [];
+          // Migrate/recalculate saved records against current Risk Score engine
+          let migrated = false;
+          state.vault = state.vault.map((entry) => {
+            if (!entry || typeof entry !== "object") return entry;
+            if (typeof entry.rawText === "string" && entry.rawText.trim()) {
+              const recalculated = analyzeContract(entry.rawText);
+              if (entry.riskScore !== recalculated.riskScore || entry.riskFlagCount !== recalculated.riskFlagCount || entry.safeCount !== recalculated.safeCount) {
+                migrated = true;
+                return {
+                  ...entry,
+                  riskScore: recalculated.riskScore,
+                  riskFlagCount: recalculated.riskFlagCount,
+                  safeCount: recalculated.safeCount,
+                  fkGrade: recalculated.readability.fkGrade,
+                  needsReanalysis: false
+                };
+              }
+              return entry;
+            }
+            return { ...entry, needsReanalysis: true };
+          });
+          if (migrated) {
+            localStorage.setItem(VAULT_STORAGE_KEY, JSON.stringify(state.vault));
+          }
         } catch (e) {
           state.vault = [];
         }
@@ -5547,12 +5655,15 @@ Company may modify these terms at any time without prior notice and users waive 
           return;
         }
 
+        const validScored = state.vault.filter((v) => Number.isFinite(v.riskScore));
         const totalDocs = state.vault.length;
-        const avgRisk = Math.round(state.vault.reduce((acc, v) => acc + (v.riskScore || 0), 0) / totalDocs);
-        const avgHealth = Math.max(0, 100 - avgRisk);
-        const highDocs = state.vault.filter((v) => v.riskScore >= 60).length;
-        const medDocs = state.vault.filter((v) => v.riskScore >= 30 && v.riskScore < 60).length;
-        const lowDocs = state.vault.filter((v) => v.riskScore < 30).length;
+        const avgRisk = validScored.length
+          ? Math.round(validScored.reduce((acc, v) => acc + v.riskScore, 0) / validScored.length)
+          : null;
+        const avgMeta = getRiskMeta(avgRisk);
+        const highDocs = validScored.filter((v) => v.riskScore >= 60).length;
+        const medDocs = validScored.filter((v) => v.riskScore >= 30 && v.riskScore < 60).length;
+        const lowDocs = validScored.filter((v) => v.riskScore < 30).length;
         const totalFlags = state.vault.reduce((acc, v) => acc + (v.riskFlagCount || 0), 0);
 
         const catTotals = {};
@@ -5583,12 +5694,13 @@ Company may modify these terms at any time without prior notice and users waive 
               </div>`;
           }).join("");
 
+        const distDenom = Math.max(1, validScored.length);
         const distRows = [
-          { label: "High Risk (60–100)", count: highDocs, color: "#B91C1C" },
-          { label: "Moderate Risk (30–59)", count: medDocs, color: "#B45309" },
-          { label: "Low Risk (0–29)", count: lowDocs, color: "#156B4B" }
+          { label: "Low Risk (0–29)", count: lowDocs, color: "#156B4B" },
+          { label: "Moderate Risk (30–59)", count: medDocs, color: "#D97706" },
+          { label: "High Risk (60–100)", count: highDocs, color: "#B91C1C" }
         ].map((d) => {
-          const pct = Math.round((d.count / totalDocs) * 100);
+          const pct = validScored.length ? Math.round((d.count / distDenom) * 100) : 0;
           return `
             <div class="analytics-bar-row">
               <div class="analytics-bar-meta">
@@ -5603,13 +5715,15 @@ Company may modify these terms at any time without prior notice and users waive 
 
         const recentRows = state.vault.slice(0, 6).map((item) => {
           const dateStr = new Date(item.savedAt).toLocaleDateString(undefined, { month: "short", day: "numeric" });
+          const m = getRiskMeta(item.riskScore);
+          const pillText = m.level === "none" ? (item.needsReanalysis ? "Reanalyse" : "Insufficient Text") : `Risk ${item.riskScore}/100`;
           return `
             <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; padding:8px 0; border-bottom:1px solid var(--border-light); font-size:0.82rem;">
               <div style="min-width:0;">
                 <div style="font-weight:600; color:var(--text-primary); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(item.title)}</div>
-                <div style="font-size:0.74rem; color:var(--text-muted);">${escapeHtml(dateStr)} · ${item.riskFlagCount} risk flags</div>
+                <div style="font-size:0.74rem; color:var(--text-muted);">${escapeHtml(dateStr)} · ${item.riskFlagCount || 0} risk flags</div>
               </div>
-              <span class="vault-score-pill" style="background:var(--bg-surface-subtle); color:var(--text-primary); border:1px solid var(--border-light);">Health ${100 - item.riskScore}/100</span>
+              <span class="vault-score-pill" style="background:${m.bg}; color:${m.color}; border:1px solid ${m.border};">${pillText}</span>
             </div>`;
         }).join("");
 
@@ -5620,8 +5734,8 @@ Company may modify these terms at any time without prior notice and users waive 
               <div class="diff-kpi-lbl">Documents Analysed</div>
             </div>
             <div class="diff-kpi">
-              <div class="diff-kpi-val">${avgHealth}/100</div>
-              <div class="diff-kpi-lbl">Average Health Score</div>
+              <div class="diff-kpi-val" style="color:${avgMeta.color};">${avgRisk === null ? "—" : avgRisk + "/100"}</div>
+              <div class="diff-kpi-lbl">Average Risk Score</div>
             </div>
             <div class="diff-kpi">
               <div class="diff-kpi-val" style="color:#B91C1C;">${highDocs}</div>
@@ -5666,8 +5780,8 @@ Company may modify these terms at any time without prior notice and users waive 
         }
         const recent = state.vault.slice(0, 3);
         container.innerHTML = `<div class="ov-recent-list">${recent.map((item) => {
-          const scoreColor = item.riskScore >= 60 ? "#B91C1C" : item.riskScore >= 30 ? "#B45309" : "#156B4B";
-          const scoreBg = item.riskScore >= 60 ? "#FDF0F0" : item.riskScore >= 30 ? "#FEF7E6" : "#ECF7F2";
+          const m = getRiskMeta(item.riskScore);
+          const pillText = m.level === "none" ? "N/A" : `Risk ${item.riskScore}/100`;
           const dateStr = new Date(item.savedAt).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" });
           return `
             <article class="ov-recent-card">
@@ -5676,7 +5790,7 @@ Company may modify these terms at any time without prior notice and users waive 
                   <h3 class="ov-recent-title">${escapeHtml(item.title)}</h3>
                   <div class="ov-recent-date">${escapeHtml(dateStr)}</div>
                 </div>
-                <span class="vault-score-pill" style="background:${scoreBg}; color:${scoreColor};">${item.riskScore}/100</span>
+                <span class="vault-score-pill" style="background:${m.bg}; color:${m.color}; border:1px solid ${m.border};">${pillText}</span>
               </div>
               <div class="ov-recent-meta">
                 <span>${item.riskFlagCount} flagged</span>
@@ -5767,11 +5881,8 @@ Company may modify these terms at any time without prior notice and users waive 
           const dateStr = new Date(item.savedAt).toLocaleString(undefined, {
             year: "numeric", month: "short", day: "numeric", hour: "2-digit", minute: "2-digit"
           });
-          let pillBg = "#ECF7F2", pillColor = "#156B4B";
-          if (item.riskScore >= 80) { pillBg = "#FDF0F0"; pillColor = "#B91C1C"; }
-          else if (item.riskScore >= 60) { pillBg = "#FDF3EB"; pillColor = "#B54708"; }
-          else if (item.riskScore >= 30) { pillBg = "#FEF7E6"; pillColor = "#B45309"; }
-
+          const rm = getRiskMeta(item.riskScore);
+          const riskPillText = rm.level === "none" ? (item.needsReanalysis ? "Reanalyse" : "N/A") : `Risk ${item.riskScore}/100`;
           const typeTag = item.fileType === "pdf"
             ? `<span class="file-type-tag file-type-tag--pdf" style="margin-right:6px;">PDF</span>`
             : item.fileType === "txt"
@@ -5786,9 +5897,9 @@ Company may modify these terms at any time without prior notice and users waive 
               <div class="vault-card-head">
                 <div>
                   <h3 class="vault-title">${typeTag}${escapeHtml(item.title)}</h3>
-                  <div class="vault-meta">${escapeHtml(dateStr)}${pageMeta} · ${item.riskFlagCount} Risk Flags · ${item.safeCount} Protective · Grade ${escapeHtml(String(item.fkGrade))}</div>
+                  <div class="vault-meta">${escapeHtml(dateStr)}${pageMeta} · ${item.riskFlagCount || 0} Risk Flags · ${item.safeCount || 0} Protective · Grade ${escapeHtml(String(item.fkGrade))}</div>
                 </div>
-                <span class="risk-score-pill" style="background:${pillBg}; color:${pillColor};">Risk ${item.riskScore}/100</span>
+                <span class="risk-score-pill" style="background:${rm.bg}; color:${rm.color}; border:1px solid ${rm.border};">${riskPillText}</span>
               </div>
               <p class="vault-snippet">${escapeHtml(item.snippet)}</p>
               <div class="vault-actions">
