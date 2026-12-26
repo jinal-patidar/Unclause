@@ -864,6 +864,101 @@
       color: var(--text-primary);
     }
 
+    .file-type-tag {
+      display: inline-flex;
+      align-items: center;
+      padding: 1px 6px;
+      border-radius: 4px;
+      font-size: 0.64rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      background: var(--bg-surface-subtle);
+      color: var(--text-secondary);
+      border: 1px solid var(--border-light);
+      flex-shrink: 0;
+    }
+
+    .file-type-tag--pdf {
+      background: #FDF0F0;
+      color: #B91C1C;
+      border-color: #F4C7C7;
+    }
+
+    .upload-status-bar {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-light);
+      background: var(--bg-surface-subtle);
+      font-size: 0.78rem;
+      line-height: 1.4;
+      color: var(--text-secondary);
+    }
+
+    .upload-status-bar.show {
+      display: flex;
+    }
+
+    .upload-status-bar--loading {
+      background: var(--accent-blue-light);
+      border-color: #C7D4EE;
+      color: var(--text-primary);
+    }
+
+    .upload-status-bar--error {
+      background: #FDF0F0;
+      border-color: #F4C7C7;
+      color: #991B1B;
+    }
+
+    .upload-status-bar--success {
+      background: #ECF7F2;
+      border-color: #B7E0CE;
+      color: #156B4B;
+    }
+
+    .upload-status-main {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+      flex-wrap: wrap;
+    }
+
+    .upload-spinner {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      border: 2px solid #C7D4EE;
+      border-top-color: var(--accent-blue);
+      animation: unclauseSpin 0.7s linear infinite;
+      flex-shrink: 0;
+    }
+
+    @keyframes unclauseSpin {
+      to { transform: rotate(360deg); }
+    }
+
+    .upload-status-dismiss {
+      background: transparent;
+      border: none;
+      color: inherit;
+      opacity: 0.7;
+      cursor: pointer;
+      font-size: 1rem;
+      line-height: 1;
+      padding: 0 3px;
+      flex-shrink: 0;
+    }
+
+    .upload-status-dismiss:hover {
+      opacity: 1;
+    }
+
     /* Risk Analytics View */
     .analytics-grid {
       display: grid;
@@ -1832,7 +1927,7 @@
     }
 
     .doc-viewer-shell.drag-over::after {
-      content: "Drop .txt contract file to scan";
+      content: "Drop .pdf or .txt contract file to scan";
       position: absolute;
       inset: 8px;
       background: rgba(239, 246, 255, 0.92);
@@ -2877,14 +2972,15 @@
 
         <div class="ov-upload-card">
           <label class="ov-upload-dropzone" id="ovDropzone" for="ovFileInput">
-            <input type="file" id="ovFileInput" accept=".txt,text/plain" multiple />
+            <input type="file" id="ovFileInput" accept=".pdf,.txt,application/pdf,text/plain" multiple />
             <div class="ov-upload-icon" aria-hidden="true">
               <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
             </div>
             <h2 class="ov-upload-title">Upload an agreement to scan</h2>
-            <p class="ov-upload-desc">Drag and drop a <code>.txt</code> contract here, or select a file from your device to launch an immediate clause analysis.</p>
-            <span class="ov-upload-btn-pill">Choose .TXT File</span>
+            <p class="ov-upload-desc">Drag and drop a <code>.pdf</code> or <code>.txt</code> contract here, or select files from your device to launch an immediate clause analysis.</p>
+            <span class="ov-upload-btn-pill">Choose PDF or TXT File</span>
           </label>
+          <div class="upload-status-bar" id="ovUploadStatus" role="status" aria-live="polite"></div>
           <div class="ov-upload-footer">
             <span>Prefer pasting text directly?</span>
             <button type="button" class="feature-cta" data-nav-jump="scanner">Paste in Scanner &rarr;</button>
@@ -3092,10 +3188,10 @@
             <option value="internship">Internship Agreement</option>
             <option value="lease">Rental &amp; Lease Agreement</option>
           </select>
-          <label class="dropzone-inline" id="txtDropzone" title="Upload or drop a .txt contract file">
+          <label class="dropzone-inline" id="txtDropzone" title="Upload or drop a .pdf or .txt contract file">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
-            <span>Upload .TXT</span>
-            <input type="file" id="txtFileInput" accept=".txt,text/plain" multiple />
+            <span>Upload PDF / TXT</span>
+            <input type="file" id="txtFileInput" accept=".pdf,.txt,application/pdf,text/plain" multiple />
           </label>
         </div>
         <div class="toolbar-group">
@@ -3107,6 +3203,8 @@
           </button>
         </div>
       </div>
+
+      <div class="upload-status-bar" id="scannerUploadStatus" role="status" aria-live="polite" style="margin-bottom:14px;"></div>
 
       <div class="scanner-grid">
         <!-- Left Pane: Annotated Document Viewer + Minimap -->
@@ -5600,6 +5698,7 @@ Company may modify these terms at any time without prior notice and users waive 
         const analysis = state.lastAnalysis || analyzeContract(state.rawText);
         const title = ($("#scannerDocTitle").value || "Untitled Contract Audit").trim();
 
+        const activeDoc = state.openDocs.find((d) => d.id === state.activeDocId) || {};
         const entry = {
           id: "audit_" + Date.now(),
           title,
@@ -5608,6 +5707,10 @@ Company may modify these terms at any time without prior notice and users waive 
           riskFlagCount: analysis.riskFlagCount,
           safeCount: analysis.safeCount,
           fkGrade: analysis.readability.fkGrade,
+          fileName: activeDoc.fileName || "",
+          fileType: activeDoc.fileType || "",
+          fileSize: typeof activeDoc.fileSize === "number" ? activeDoc.fileSize : null,
+          pageCount: typeof activeDoc.pageCount === "number" ? activeDoc.pageCount : null,
           rawText: state.rawText,
           snippet: state.rawText.replace(/\s+/g, " ").slice(0, 150) + (state.rawText.length > 150 ? "..." : "")
         };
@@ -5669,12 +5772,21 @@ Company may modify these terms at any time without prior notice and users waive 
           else if (item.riskScore >= 60) { pillBg = "#FDF3EB"; pillColor = "#B54708"; }
           else if (item.riskScore >= 30) { pillBg = "#FEF7E6"; pillColor = "#B45309"; }
 
+          const typeTag = item.fileType === "pdf"
+            ? `<span class="file-type-tag file-type-tag--pdf" style="margin-right:6px;">PDF</span>`
+            : item.fileType === "txt"
+              ? `<span class="file-type-tag" style="margin-right:6px;">TXT</span>`
+              : "";
+          const pageMeta = item.fileType === "pdf" && item.pageCount
+            ? ` · ${item.pageCount} ${item.pageCount === 1 ? "page" : "pages"}`
+            : "";
+
           return `
             <article class="vault-card">
               <div class="vault-card-head">
                 <div>
-                  <h3 class="vault-title">${escapeHtml(item.title)}</h3>
-                  <div class="vault-meta">${escapeHtml(dateStr)} · ${item.riskFlagCount} Risk Flags · ${item.safeCount} Protective · Grade ${escapeHtml(String(item.fkGrade))}</div>
+                  <h3 class="vault-title">${typeTag}${escapeHtml(item.title)}</h3>
+                  <div class="vault-meta">${escapeHtml(dateStr)}${pageMeta} · ${item.riskFlagCount} Risk Flags · ${item.safeCount} Protective · Grade ${escapeHtml(String(item.fkGrade))}</div>
                 </div>
                 <span class="risk-score-pill" style="background:${pillBg}; color:${pillColor};">Risk ${item.riskScore}/100</span>
               </div>
@@ -5778,11 +5890,17 @@ Company may modify these terms at any time without prior notice and users waive 
 
         list.innerHTML = state.openDocs.map((doc) => {
           const isActive = doc.id === state.activeDocId;
+          const typeBadge = doc.fileType === "pdf"
+            ? `<span class="file-type-tag file-type-tag--pdf">PDF</span>`
+            : doc.fileType === "txt"
+              ? `<span class="file-type-tag">TXT</span>`
+              : "";
           const closeBtn = state.openDocs.length > 1
             ? `<button type="button" class="doc-tab-close" data-close-doc="${escapeHtml(doc.id)}" aria-label="Close document">&times;</button>`
             : "";
           return `
             <div class="doc-tab-pill ${isActive ? "active" : ""}" data-switch-doc="${escapeHtml(doc.id)}" role="button" tabindex="0">
+              ${typeBadge}
               <span class="doc-tab-name">${escapeHtml(doc.title || "Untitled")}</span>
               ${closeBtn}
             </div>`;
@@ -5793,9 +5911,10 @@ Company may modify these terms at any time without prior notice and users waive 
         }
       }
 
-      function openDocumentInWorkspace(title, rawText, templateKey = "") {
+      function openDocumentInWorkspace(title, rawText, templateKey = "", meta = null) {
         const existing = state.openDocs.find((d) => d.title === title && d.rawText === rawText);
         if (existing) {
+          if (meta) Object.assign(existing, meta);
           switchWorkspaceDoc(existing.id);
           return;
         }
@@ -5803,7 +5922,11 @@ Company may modify these terms at any time without prior notice and users waive 
           id: "doc_" + Date.now() + "_" + Math.floor(Math.random() * 1000),
           title: title || "Untitled Contract",
           rawText: rawText || "",
-          templateKey
+          templateKey,
+          fileName: meta && meta.fileName ? meta.fileName : "",
+          fileType: meta && meta.fileType ? meta.fileType : "",
+          fileSize: meta && typeof meta.fileSize === "number" ? meta.fileSize : null,
+          pageCount: meta && typeof meta.pageCount === "number" ? meta.pageCount : null
         };
         state.openDocs.push(newDoc);
         switchWorkspaceDoc(newDoc.id);
@@ -5934,18 +6057,298 @@ Company may modify these terms at any time without prior notice and users waive 
           }, 120);
         });
 
-        // File upload & drag-drop (.txt)
-        function handleTxtFile(file, jumpToScanner = false) {
+        // File upload & drag-drop (.pdf and .txt)
+        const PDFJS_VERSION = "3.11.174";
+        const PDFJS_CDN_URL = `https://cdnjs.cloudflare.com/ajax/libs/pdf.js/${PDFJS_VERSION}/pdf.min.js`;
+        const PDFJS_WORKER_URL = `https://cdnjs.cloudflare.com/ajax/libs/pdf.js/${PDFJS_VERSION}/pdf.worker.min.js`;
+        let pdfJsLoadPromise = null;
+
+        function formatFileSize(bytes) {
+          if (!Number.isFinite(bytes) || bytes < 0) return "";
+          if (bytes < 1024) return `${bytes} B`;
+          if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+          return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+        }
+
+        function setUploadStatus(kind, message, metaText = "") {
+          ["#ovUploadStatus", "#scannerUploadStatus"].forEach((sel) => {
+            const el = $(sel);
+            if (!el) return;
+            if (!kind) {
+              el.className = "upload-status-bar";
+              el.innerHTML = "";
+              return;
+            }
+            const iconHtml = kind === "loading"
+              ? `<span class="upload-spinner" aria-hidden="true"></span>`
+              : kind === "success"
+                ? `<span aria-hidden="true" style="font-weight:700;">&#10003;</span>`
+                : `<span aria-hidden="true" style="font-weight:700;">&#9888;</span>`;
+            const metaHtml = metaText
+              ? `<span style="opacity:0.85;">&middot; ${escapeHtml(metaText)}</span>`
+              : "";
+            const dismissHtml = kind !== "loading"
+              ? `<button type="button" class="upload-status-dismiss" aria-label="Dismiss status">&times;</button>`
+              : "";
+            el.className = `upload-status-bar show upload-status-bar--${kind}`;
+            el.innerHTML = `<div class="upload-status-main">${iconHtml}<span>${escapeHtml(message)}</span>${metaHtml}</div>${dismissHtml}`;
+          });
+        }
+
+        ["#ovUploadStatus", "#scannerUploadStatus"].forEach((sel) => {
+          const el = $(sel);
+          if (el) {
+            el.addEventListener("click", (e) => {
+              if (e.target.closest(".upload-status-dismiss")) {
+                setUploadStatus(null, "");
+              }
+            });
+          }
+        });
+
+        function ensurePdfJsLoaded() {
+          if (window.pdfjsLib) {
+            window.pdfjsLib.GlobalWorkerOptions.workerSrc = PDFJS_WORKER_URL;
+            return Promise.resolve(window.pdfjsLib);
+          }
+          if (pdfJsLoadPromise) return pdfJsLoadPromise;
+          pdfJsLoadPromise = new Promise((resolve, reject) => {
+            const script = document.createElement("script");
+            script.src = PDFJS_CDN_URL;
+            script.async = true;
+            script.onload = () => {
+              if (window.pdfjsLib) {
+                window.pdfjsLib.GlobalWorkerOptions.workerSrc = PDFJS_WORKER_URL;
+                resolve(window.pdfjsLib);
+              } else {
+                pdfJsLoadPromise = null;
+                reject(new Error("PDF parser initialized without pdfjsLib."));
+              }
+            };
+            script.onerror = () => {
+              pdfJsLoadPromise = null;
+              reject(new Error("Could not load PDF.js from CDN. Check your internet connection and try again."));
+            };
+            document.head.appendChild(script);
+          });
+          return pdfJsLoadPromise;
+        }
+
+        function reconstructPageText(textContent) {
+          const items = (textContent && textContent.items) ? textContent.items : [];
+          if (!items.length) return "";
+
+          const lines = [];
+          let currentLine = "";
+          let lastY = null;
+          let lastXEnd = null;
+          let lastHeight = 12;
+
+          for (const item of items) {
+            const str = typeof item.str === "string" ? item.str : "";
+            if (!str && !item.hasEOL) continue;
+
+            const tx = item.transform || [1, 0, 0, 1, 0, 0];
+            const x = tx[4] || 0;
+            const y = tx[5] || 0;
+            const h = Math.abs(item.height || tx[3] || 12) || 12;
+            const w = item.width || 0;
+
+            if (lastY !== null && Math.abs(y - lastY) > Math.max(4, h * 0.45)) {
+              const gapY = Math.abs(lastY - y);
+              const trimmed = currentLine.replace(/\s+/g, " ").trim();
+              if (trimmed) {
+                lines.push({ text: trimmed, paraBreakBefore: gapY > Math.max(16, lastHeight * 1.55) });
+              }
+              currentLine = str;
+            } else {
+              if (currentLine && str && !currentLine.endsWith(" ") && !str.startsWith(" ")) {
+                const gapX = lastXEnd !== null ? x - lastXEnd : 0;
+                if (gapX > Math.max(1.5, h * 0.16)) {
+                  currentLine += " ";
+                }
+              }
+              currentLine += str;
+            }
+
+            if (item.hasEOL) {
+              const trimmed = currentLine.replace(/\s+/g, " ").trim();
+              if (trimmed) lines.push({ text: trimmed, paraBreakBefore: false });
+              currentLine = "";
+              lastY = null;
+              lastXEnd = null;
+            } else {
+              lastY = y;
+              lastXEnd = x + w;
+              lastHeight = h;
+            }
+          }
+
+          const finalTrim = currentLine.replace(/\s+/g, " ").trim();
+          if (finalTrim) lines.push({ text: finalTrim, paraBreakBefore: false });
+
+          let output = "";
+          lines.forEach((line, idx) => {
+            if (idx === 0) {
+              output = line.text;
+            } else if (line.paraBreakBefore) {
+              output += "\n\n" + line.text;
+            } else {
+              output += "\n" + line.text;
+            }
+          });
+          return output.trim();
+        }
+
+        async function extractTextFromPdf(file, onProgress) {
+          let arrayBuffer = await file.arrayBuffer();
+          const headerBytes = new Uint8Array(arrayBuffer.slice(0, 5));
+          const headerStr = String.fromCharCode(...headerBytes);
+          if (!headerStr.startsWith("%PDF-")) {
+            arrayBuffer = null;
+            const err = new Error("This file is not a valid PDF document or is corrupted.");
+            err.userFriendly = true;
+            throw err;
+          }
+
+          const pdfjsLib = await ensurePdfJsLoaded();
+          const loadingTask = pdfjsLib.getDocument({ data: new Uint8Array(arrayBuffer) });
+          let pdfDoc = null;
+
+          try {
+            pdfDoc = await loadingTask.promise;
+            const numPages = pdfDoc.numPages || 0;
+            if (numPages === 0) {
+              const err = new Error("This PDF contains no pages.");
+              err.userFriendly = true;
+              throw err;
+            }
+
+            const pageTexts = [];
+            for (let pageNum = 1; pageNum <= numPages; pageNum++) {
+              if (onProgress) onProgress(pageNum, numPages);
+              const page = await pdfDoc.getPage(pageNum);
+              const textContent = await page.getTextContent();
+              const pageText = reconstructPageText(textContent);
+              if (pageText) {
+                pageTexts.push(numPages > 1 ? `[Page ${pageNum} of ${numPages}]\n${pageText}` : pageText);
+              }
+              if (typeof page.cleanup === "function") page.cleanup();
+              // Yield to event loop so large PDFs never freeze the UI
+              if (pageNum < numPages) {
+                await new Promise((resolve) => setTimeout(resolve, 0));
+              }
+            }
+
+            const fullText = pageTexts.join("\n\n").trim();
+            if (!fullText) {
+              const err = new Error("No extractable text was found in this PDF. It may be empty or a scanned image-only document.");
+              err.userFriendly = true;
+              throw err;
+            }
+
+            return { text: fullText, pageCount: numPages };
+          } catch (err) {
+            if (err && err.userFriendly) throw err;
+            const name = err && err.name ? err.name : "";
+            const msg = err && err.message ? err.message : "";
+            if (name === "PasswordException" || /password/i.test(msg)) {
+              const pwErr = new Error("This PDF is password-protected. Please unlock it and try uploading again.");
+              pwErr.userFriendly = true;
+              throw pwErr;
+            }
+            if (name === "InvalidPDFException" || name === "FormatError" || /invalid pdf|corrupt/i.test(msg)) {
+              const badErr = new Error("This PDF appears to be corrupted or unreadable. Please try a different file.");
+              badErr.userFriendly = true;
+              throw badErr;
+            }
+            throw err;
+          } finally {
+            arrayBuffer = null;
+            if (pdfDoc && typeof pdfDoc.destroy === "function") {
+              try { await pdfDoc.destroy(); } catch (_) {}
+            } else if (loadingTask && typeof loadingTask.destroy === "function") {
+              try { await loadingTask.destroy(); } catch (_) {}
+            }
+          }
+        }
+
+        function isPdfFile(file) {
+          return file.type === "application/pdf" || /\.pdf$/i.test(file.name);
+        }
+
+        function isTxtFile(file) {
+          return file.type === "text/plain" || /\.txt$/i.test(file.name);
+        }
+
+        async function handleUploadedFile(file, jumpToScanner = false) {
           if (!file) return;
-          const reader = new FileReader();
-          reader.onload = (ev) => {
-            const content = String(ev.target.result || "");
-            const docName = file.name.replace(/\.txt$/i, "");
-            openDocumentInWorkspace(docName, content, "");
+          const sizeLabel = formatFileSize(file.size);
+
+          if (!isPdfFile(file) && !isTxtFile(file)) {
+            const msg = `Unsupported file "${file.name}". Please upload a .pdf or .txt document.`;
+            setUploadStatus("error", msg, sizeLabel);
+            showToast("Unsupported file type. Use PDF or TXT.");
+            return;
+          }
+
+          if (isTxtFile(file)) {
+            setUploadStatus("loading", `Reading "${file.name}"...`, `TXT · ${sizeLabel}`);
+            try {
+              const content = await file.text();
+              if (!content.trim()) {
+                setUploadStatus("error", `"${file.name}" is empty and contains no text to analyse.`, `TXT · ${sizeLabel}`);
+                showToast("Uploaded TXT file is empty.");
+                return;
+              }
+              const docName = file.name.replace(/\.txt$/i, "");
+              openDocumentInWorkspace(docName, content, "", {
+                fileName: file.name,
+                fileType: "txt",
+                fileSize: file.size,
+                pageCount: null
+              });
+              if (jumpToScanner) switchTab("scanner");
+              setUploadStatus("success", `Loaded "${file.name}"`, `TXT · ${sizeLabel}`);
+              showToast(`Loaded "${file.name}"`);
+            } catch (err) {
+              setUploadStatus("error", `Could not read "${file.name}".`, `TXT · ${sizeLabel}`);
+              showToast("Failed to read TXT file.");
+            }
+            return;
+          }
+
+          // PDF extraction (async, waits until extraction finishes before opening/analyzing)
+          setUploadStatus("loading", `Preparing PDF extraction for "${file.name}"...`, `PDF · ${sizeLabel}`);
+          try {
+            const result = await extractTextFromPdf(file, (pageNum, totalPages) => {
+              setUploadStatus("loading", `Extracting "${file.name}" — page ${pageNum} of ${totalPages}...`, `PDF · ${sizeLabel}`);
+            });
+            const docName = file.name.replace(/\.pdf$/i, "");
+            openDocumentInWorkspace(docName, result.text, "", {
+              fileName: file.name,
+              fileType: "pdf",
+              fileSize: file.size,
+              pageCount: result.pageCount
+            });
             if (jumpToScanner) switchTab("scanner");
-            showToast(`Loaded "${file.name}"`);
-          };
-          reader.readAsText(file);
+            const pageLabel = result.pageCount === 1 ? "1 page" : `${result.pageCount} pages`;
+            setUploadStatus("success", `Analysed "${file.name}"`, `PDF · ${pageLabel} · ${sizeLabel}`);
+            showToast(`Loaded "${file.name}" (${pageLabel})`);
+          } catch (err) {
+            const message = (err && err.userFriendly)
+              ? err.message
+              : `Could not extract text from "${file.name}". Please ensure it is a readable, unlocked PDF.`;
+            setUploadStatus("error", message, `PDF · ${sizeLabel}`);
+            showToast(message);
+          }
+        }
+
+        async function handleUploadedFiles(fileList, jumpFirstToScanner = false) {
+          const files = Array.from(fileList || []);
+          for (let i = 0; i < files.length; i++) {
+            await handleUploadedFile(files[i], jumpFirstToScanner && i === 0);
+          }
         }
 
         const workspaceDocTabs = $("#workspaceDocTabs");
@@ -5986,14 +6389,14 @@ Company may modify these terms at any time without prior notice and users waive 
         }
 
         $("#txtFileInput").addEventListener("change", (e) => {
-          Array.from(e.target.files || []).forEach((f) => handleTxtFile(f));
+          handleUploadedFiles(e.target.files, false);
           e.target.value = "";
         });
 
         const ovFileInput = $("#ovFileInput");
         if (ovFileInput) {
           ovFileInput.addEventListener("change", (e) => {
-            Array.from(e.target.files || []).forEach((f, idx) => handleTxtFile(f, idx === 0));
+            handleUploadedFiles(e.target.files, true);
             e.target.value = "";
           });
         }
@@ -6008,8 +6411,8 @@ Company may modify these terms at any time without prior notice and users waive 
           ovDropzone.addEventListener("drop", (e) => {
             e.preventDefault();
             ovDropzone.classList.remove("drag-over");
-            if (e.dataTransfer.files && e.dataTransfer.files[0]) {
-              handleTxtFile(e.dataTransfer.files[0], true);
+            if (e.dataTransfer.files && e.dataTransfer.files.length) {
+              handleUploadedFiles(e.dataTransfer.files, true);
             }
           });
         }
@@ -6047,8 +6450,8 @@ Company may modify these terms at any time without prior notice and users waive 
           zone.addEventListener("drop", (e) => {
             e.preventDefault();
             zone.classList.remove("drag-over");
-            if (e.dataTransfer.files && e.dataTransfer.files[0]) {
-              handleTxtFile(e.dataTransfer.files[0]);
+            if (e.dataTransfer.files && e.dataTransfer.files.length) {
+              handleUploadedFiles(e.dataTransfer.files, false);
             }
           });
         });
