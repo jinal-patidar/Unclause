@@ -2816,6 +2816,304 @@
       color: var(--text-muted);
     }
 
+    /* Vault Segmented Toggle & Key Dates */
+    .vault-subbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .vault-seg-control {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px;
+      background: var(--bg-surface);
+      border: 1px solid #E6E2DA;
+      border-radius: 999px;
+    }
+
+    .vault-seg-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 7px 15px;
+      border-radius: 999px;
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 0.83rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .vault-seg-btn:hover {
+      color: var(--text-primary);
+    }
+
+    .vault-seg-btn.active {
+      background: #DCE5F7;
+      color: #202B40;
+    }
+
+    .vault-seg-count {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 20px;
+      height: 19px;
+      padding: 0 6px;
+      border-radius: 999px;
+      font-size: 0.71rem;
+      font-weight: 700;
+      background: var(--bg-surface-subtle);
+      color: var(--text-muted);
+      border: 1px solid #E6E2DA;
+    }
+
+    .vault-seg-btn.active .vault-seg-count {
+      background: #FFFFFF;
+      color: #202B40;
+      border-color: #C7D4EE;
+    }
+
+    .vault-summary-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 14px;
+      margin-bottom: 14px;
+      background: #FFFFFF;
+      border: 1px solid #E6E2DA;
+      border-left: 3px solid #D97706;
+      border-radius: var(--radius-sm);
+      font-size: 0.82rem;
+      color: var(--text-primary);
+    }
+
+    .vault-summary-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: transparent;
+      border: none;
+      padding: 0;
+      color: inherit;
+      font: inherit;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: left;
+    }
+
+    .vault-summary-link:hover span.vault-strip-cta {
+      text-decoration: underline;
+    }
+
+    .vault-table-wrap {
+      background: #FFFFFF;
+      border: 1px solid #E6E2DA;
+      border-radius: var(--radius-md);
+      overflow-x: auto;
+    }
+
+    .vault-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.84rem;
+      text-align: left;
+    }
+
+    .vault-table th {
+      padding: 11px 16px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      background: var(--bg-surface-subtle);
+      border-bottom: 1px solid #E6E2DA;
+      white-space: nowrap;
+    }
+
+    .vault-table td {
+      padding: 14px 16px;
+      border-bottom: 1px solid #EFECE4;
+      vertical-align: middle;
+      color: var(--text-primary);
+    }
+
+    .vault-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    .vault-table tr:hover td {
+      background: #FCFBF8;
+    }
+
+    .vault-deadline-hint {
+      font-size: 0.79rem;
+      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+
+    .vault-deadline-hint--urgent {
+      color: #B45309;
+      font-weight: 600;
+    }
+
+    /* Key Dates View */
+    .kd-metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .kd-metric-card {
+      background: #FFFFFF;
+      border: 1px solid #E6E2DA;
+      border-radius: var(--radius-md);
+      padding: 16px 20px;
+    }
+
+    .kd-metric-val {
+      font-family: var(--font-serif);
+      font-size: 1.7rem;
+      font-weight: 700;
+      color: #202B40;
+      line-height: 1.1;
+    }
+
+    .kd-metric-lbl {
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-top: 5px;
+    }
+
+    .kd-timeline-card {
+      background: #FFFFFF;
+      border: 1px solid #E6E2DA;
+      border-radius: var(--radius-md);
+      padding: 18px 20px;
+      margin-bottom: 18px;
+    }
+
+    .kd-section-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .kd-section-title {
+      margin: 0;
+      font-family: var(--font-serif);
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: #202B40;
+    }
+
+    .kd-roadmap {
+      display: flex;
+      align-items: stretch;
+      gap: 16px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+    }
+
+    .kd-month-col {
+      min-width: 210px;
+      flex: 1;
+      padding: 12px 14px;
+      background: var(--bg-surface-subtle);
+      border: 1px solid #E6E2DA;
+      border-radius: var(--radius-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .kd-month-label {
+      font-size: 0.73rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      padding-bottom: 6px;
+      border-bottom: 1px solid #E6E2DA;
+    }
+
+    .kd-milestone-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: #FFFFFF;
+      border: 1px solid #E6E2DA;
+      font-size: 0.77rem;
+      font-weight: 600;
+      color: #202B40;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .kd-milestone-pill--amber {
+      background: #FEF7E6;
+      border-color: #F3D999;
+      color: #92400E;
+    }
+
+    .kd-table-card {
+      background: #FFFFFF;
+      border: 1px solid #E6E2DA;
+      border-radius: var(--radius-md);
+      overflow: hidden;
+    }
+
+    .kd-table-toolbar {
+      padding: 13px 16px;
+      border-bottom: 1px solid #E6E2DA;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      background: #FFFFFF;
+    }
+
+    @media (max-width: 768px) {
+      .kd-metrics-grid {
+        grid-template-columns: 1fr;
+      }
+      .vault-table thead {
+        display: none;
+      }
+      .vault-table, .vault-table tbody, .vault-table tr, .vault-table td {
+        display: block;
+        width: 100%;
+      }
+      .vault-table tr {
+        padding: 12px 14px;
+        border-bottom: 1px solid #E6E2DA;
+      }
+      .vault-table td {
+        padding: 4px 0;
+        border-bottom: none;
+      }
+    }
+
     .empty-state h3 {
       margin: 12px 0 6px;
       color: var(--text-primary);
@@ -3643,24 +3941,45 @@
       <div class="view-page-header">
         <div>
           <h1 class="view-page-title">Document Vault</h1>
-          <p class="view-page-sub">Saved contract audits persisted locally in your browser's <code>localStorage</code>.</p>
+          <p class="view-page-sub">Saved contract audits and upcoming obligations persisted locally in your browser.</p>
         </div>
         <button class="btn btn-primary" id="btnVaultNewScan">+ New Contract Scan</button>
       </div>
 
-      <div class="vault-toolbar">
-        <input type="search" id="vaultSearchInput" class="input-control vault-search-input" placeholder="Search saved contracts by title or text..." aria-label="Search saved contracts" />
-        <div class="toolbar-group">
-          <select id="vaultRiskFilter" class="select-control" aria-label="Filter by risk level">
-            <option value="all">All Risk Levels</option>
-            <option value="high">High Risk (60+)</option>
-            <option value="medium">Moderate Risk (30–59)</option>
-            <option value="low">Low Risk (0–29)</option>
-          </select>
+      <div class="vault-subbar">
+        <div class="vault-seg-control" id="vaultSegmentedControl" role="tablist" aria-label="Vault Views">
+          <button type="button" class="vault-seg-btn active" data-vault-view="agreements" role="tab" aria-selected="true">
+            All Agreements
+          </button>
+          <button type="button" class="vault-seg-btn" data-vault-view="dates" role="tab" aria-selected="false">
+            Key Dates
+            <span class="vault-seg-count" id="vaultDatesCount">0</span>
+          </button>
         </div>
+        <button type="button" class="btn btn-sm" id="btnVaultExportAllIcs" style="display:none;">
+          Export All (.ics)
+        </button>
       </div>
 
-      <div id="vaultContainer"></div>
+      <div id="vaultPanelAgreements">
+        <div id="vaultDeadlinesBanner"></div>
+        <div class="vault-toolbar">
+          <input type="search" id="vaultSearchInput" class="input-control vault-search-input" placeholder="Search saved contracts by title or text..." aria-label="Search saved contracts" />
+          <div class="toolbar-group">
+            <select id="vaultRiskFilter" class="select-control" aria-label="Filter by risk level">
+              <option value="all">All Risk Levels</option>
+              <option value="high">High Risk (60+)</option>
+              <option value="medium">Moderate Risk (30–59)</option>
+              <option value="low">Low Risk (0–29)</option>
+            </select>
+          </div>
+        </div>
+        <div id="vaultContainer"></div>
+      </div>
+
+      <div id="vaultPanelDates" style="display:none;">
+        <div id="vaultKeyDatesContainer"></div>
+      </div>
     </section>
 
     <!-- ================= VIEW 6: RISK ANALYTICS ================= -->
@@ -4250,6 +4569,8 @@ Company may modify these terms at any time without prior notice and users waive 
           }
         ],
         activeDocId: "doc_init_1",
+        vaultSubView: "agreements",
+        vaultBannerDismissed: false,
         vault: []
       };
 
@@ -6021,6 +6342,205 @@ Company may modify these terms at any time without prior notice and users waive 
         }).join("")}</div>`;
       }
 
+      function extractEntryDeadlines(entry) {
+        if (!entry || typeof entry !== "object") return [];
+        if (Array.isArray(entry.deadlines) && entry.deadlines.length > 0) {
+          return entry.deadlines.map((d) => ({
+            ...d,
+            dueDate: d.dueDateIso ? new Date(d.dueDateIso) : new Date(entry.savedAt || Date.now()),
+            vaultId: entry.id,
+            agreementTitle: entry.title
+          }));
+        }
+        const text = String(entry.rawText || "");
+        if (!text.trim()) return [];
+
+        const baseDate = entry.savedAt ? new Date(entry.savedAt) : new Date();
+        const now = new Date();
+        now.setHours(0, 0, 0, 0);
+
+        const segments = segmentTextWithOffsets(text);
+        const explicitDateRe = /\b(?:(?:Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|Jul(?:y)?|Aug(?:ust)?|Sep(?:tember)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)\s+\d{1,2}(?:st|nd|rd|th)?(?:,\s*\d{4})?|\d{4}-\d{2}-\d{2}|\d{1,2}\/\d{1,2}\/\d{2,4})\b/i;
+        const windowRe = /\b(\d+)\s*[- ]?(day|days|month|months|year|years)\b/i;
+        const netRe = /\bnet[- ]?(\d+)\b/i;
+
+        const results = [];
+        const seenLabels = new Set();
+
+        segments.forEach((seg, idx) => {
+          const s = seg.text;
+          const isAutoRenew = /\b(auto-?renew|automatically\s+renew|renewal|successive)\b/i.test(s);
+          const isNotice = /\b(notice|cancel(?:lation)?|prior\s+to|written\s+notice)\b/i.test(s);
+          const isPayment = /\b(net[- ]?\d+|payable|payment|invoice|due\s+within|billing)\b/i.test(s);
+          const isTermination = /\b(terminat|lock-?in|expir|bond|forfeit)\b/i.test(s);
+          const dateMatch = s.match(explicitDateRe);
+          const winMatch = s.match(windowRe);
+          const netMatch = s.match(netRe);
+
+          if (!dateMatch && !winMatch && !netMatch) return;
+          if (!isAutoRenew && !isNotice && !isPayment && !isTermination && !dateMatch) return;
+
+          let type = "Contract Date";
+          let shortLabel = "Key Date";
+          if (isAutoRenew) {
+            type = "Auto-Renewal";
+            shortLabel = isNotice ? "Auto-Renewal Opt-Out" : "Auto-Renewal Window";
+          } else if (isPayment) {
+            type = "Payment";
+            shortLabel = netMatch ? `Net-${netMatch[1]} Payment` : "Payment Deadline";
+          } else if (isNotice) {
+            type = "Notice Cutoff";
+            shortLabel = winMatch ? `${winMatch[1]}-${winMatch[2].replace(/s$/, "")} Notice` : "Notice Cutoff";
+          } else if (isTermination) {
+            type = "Termination";
+            shortLabel = winMatch ? `${winMatch[1]}-${winMatch[2].replace(/s$/, "")} Term` : "Termination Window";
+          }
+
+          let dueDate = null;
+          let inferred = false;
+          if (dateMatch) {
+            const parsed = new Date(dateMatch[0].replace(/(st|nd|rd|th)/i, ""));
+            if (!Number.isNaN(parsed.getTime())) {
+              dueDate = parsed;
+            }
+          }
+          if (!dueDate) {
+            inferred = true;
+            dueDate = new Date(baseDate.getTime());
+            if (netMatch) {
+              dueDate.setDate(dueDate.getDate() + Math.min(365, parseInt(netMatch[1], 10)));
+            } else if (winMatch) {
+              const qty = parseInt(winMatch[1], 10);
+              const unit = winMatch[2].toLowerCase();
+              if (unit.startsWith("day")) dueDate.setDate(dueDate.getDate() + Math.min(365, qty));
+              else if (unit.startsWith("month")) dueDate.setMonth(dueDate.getMonth() + Math.min(24, qty));
+              else if (unit.startsWith("year")) dueDate.setFullYear(dueDate.getFullYear() + Math.min(5, qty));
+            }
+          }
+
+          const dedupKey = `${type}::${shortLabel}`;
+          if (seenLabels.has(dedupKey)) return;
+          seenLabels.add(dedupKey);
+
+          const dueDay = new Date(dueDate.getFullYear(), dueDate.getMonth(), dueDate.getDate());
+          const daysUntil = Math.round((dueDay.getTime() - now.getTime()) / 86400000);
+          const priority = (type === "Auto-Renewal" || (daysUntil >= 0 && daysUntil <= 30))
+            ? "Urgent"
+            : (daysUntil > 30 && daysUntil <= 90)
+              ? "Upcoming"
+              : "Scheduled";
+
+          const dateStr = dueDate.toLocaleDateString(undefined, { month: "short", day: "numeric" });
+          const fullDateStr = dueDate.toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" });
+          const monthKey = `${dueDate.getFullYear()}-${String(dueDate.getMonth() + 1).padStart(2, "0")}`;
+          const monthLabel = dueDate.toLocaleDateString(undefined, { month: "short", year: "numeric" });
+
+          results.push({
+            id: `${entry.id}_dl_${idx}`,
+            vaultId: entry.id,
+            agreementTitle: entry.title,
+            type,
+            shortLabel,
+            dateStr,
+            fullDateStr,
+            dueDate,
+            dueDateIso: dueDate.toISOString(),
+            monthKey,
+            monthLabel,
+            daysUntil,
+            priority,
+            inferred,
+            excerpt: s
+          });
+        });
+
+        return results.sort((a, b) => a.dueDate.getTime() - b.dueDate.getTime());
+      }
+
+      function getAllVaultDeadlines() {
+        const all = [];
+        state.vault.forEach((entry) => {
+          extractEntryDeadlines(entry).forEach((d) => all.push(d));
+        });
+        return all.sort((a, b) => a.dueDate.getTime() - b.dueDate.getTime());
+      }
+
+      function escapeIcsText(str) {
+        return String(str || "")
+          .replace(/\\/g, "\\\\")
+          .replace(/\r?\n/g, "\\n")
+          .replace(/;/g, "\\;")
+          .replace(/,/g, "\\,");
+      }
+
+      function formatIcsDate(dateObj) {
+        const d = dateObj instanceof Date ? dateObj : new Date(dateObj);
+        const y = d.getUTCFullYear();
+        const m = String(d.getUTCMonth() + 1).padStart(2, "0");
+        const day = String(d.getUTCDate()).padStart(2, "0");
+        return `${y}${m}${day}`;
+      }
+
+      function downloadIcsFile(deadlines, filename) {
+        if (!deadlines || !deadlines.length) {
+          showToast("No deadlines available to export.");
+          return;
+        }
+        const stamp = new Date().toISOString().replace(/[-:]/g, "").replace(/\.\d+Z$/, "Z");
+        const vevents = deadlines.map((d) => {
+          const dtStart = formatIcsDate(d.dueDate);
+          const nextDay = new Date(d.dueDate.getTime() + 86400000);
+          const dtEnd = formatIcsDate(nextDay);
+          const summary = `${d.shortLabel} — ${d.agreementTitle}`;
+          const desc = `Agreement: ${d.agreementTitle}\nType: ${d.type} (${d.priority})\nClause: "${d.excerpt}"\n\nGenerated offline by Unclause.`;
+          return [
+            "BEGIN:VEVENT",
+            `UID:${d.id}@unclause.local`,
+            `DTSTAMP:${stamp}`,
+            `DTSTART;VALUE=DATE:${dtStart}`,
+            `DTEND;VALUE=DATE:${dtEnd}`,
+            `SUMMARY:${escapeIcsText(summary)}`,
+            `DESCRIPTION:${escapeIcsText(desc)}`,
+            "END:VEVENT"
+          ].join("\r\n");
+        }).join("\r\n");
+
+        const ics = [
+          "BEGIN:VCALENDAR",
+          "VERSION:2.0",
+          "PRODID:-//Unclause//Contract Key Dates//EN",
+          "CALSCALE:GREGORIAN",
+          vevents,
+          "END:VCALENDAR"
+        ].join("\r\n");
+
+        const blob = new Blob([ics], { type: "text/calendar;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        showToast(`Downloaded ${filename}`);
+      }
+
+      function switchVaultSubView(view) {
+        state.vaultSubView = view === "dates" ? "dates" : "agreements";
+        $$("#vaultSegmentedControl .vault-seg-btn").forEach((btn) => {
+          const active = btn.dataset.vaultView === state.vaultSubView;
+          btn.classList.toggle("active", active);
+          btn.setAttribute("aria-selected", active ? "true" : "false");
+        });
+        const agPanel = $("#vaultPanelAgreements");
+        const kdPanel = $("#vaultPanelDates");
+        const exportAllBtn = $("#btnVaultExportAllIcs");
+        if (agPanel) agPanel.style.display = state.vaultSubView === "agreements" ? "block" : "none";
+        if (kdPanel) kdPanel.style.display = state.vaultSubView === "dates" ? "block" : "none";
+        if (exportAllBtn) exportAllBtn.style.display = state.vaultSubView === "dates" ? "inline-flex" : "none";
+      }
+
       function saveCurrentAuditToVault() {
         if (!state.rawText.trim()) {
           showToast("Paste or load a contract before saving.");
@@ -6030,10 +6550,12 @@ Company may modify these terms at any time without prior notice and users waive 
         const title = ($("#scannerDocTitle").value || "Untitled Contract Audit").trim();
 
         const activeDoc = state.openDocs.find((d) => d.id === state.activeDocId) || {};
+        const entryId = "audit_" + Date.now();
+        const savedAt = new Date().toISOString();
         const entry = {
-          id: "audit_" + Date.now(),
+          id: entryId,
           title,
-          savedAt: new Date().toISOString(),
+          savedAt,
           riskScore: analysis.riskScore,
           riskFlagCount: analysis.riskFlagCount,
           safeCount: analysis.safeCount,
@@ -6045,8 +6567,23 @@ Company may modify these terms at any time without prior notice and users waive 
           rawText: state.rawText,
           snippet: state.rawText.replace(/\s+/g, " ").slice(0, 150) + (state.rawText.length > 150 ? "..." : "")
         };
+        entry.deadlines = extractEntryDeadlines(entry).map((d) => ({
+          id: d.id,
+          type: d.type,
+          shortLabel: d.shortLabel,
+          dateStr: d.dateStr,
+          fullDateStr: d.fullDateStr,
+          dueDateIso: d.dueDateIso,
+          monthKey: d.monthKey,
+          monthLabel: d.monthLabel,
+          daysUntil: d.daysUntil,
+          priority: d.priority,
+          inferred: d.inferred,
+          excerpt: d.excerpt
+        }));
 
         state.vault.unshift(entry);
+        state.vaultBannerDismissed = false;
         persistVault();
         showToast("Saved audit to Vault!");
       }
@@ -6054,6 +6591,30 @@ Company may modify these terms at any time without prior notice and users waive 
       function renderVault() {
         $("#vaultNavCount").textContent = state.vault.length;
         $("#vaultNavCount").classList.toggle("has-items", state.vault.length > 0);
+
+        const allDeadlines = getAllVaultDeadlines();
+        const datesCountEl = $("#vaultDatesCount");
+        if (datesCountEl) datesCountEl.textContent = allDeadlines.length;
+
+        const bannerEl = $("#vaultDeadlinesBanner");
+        const upcoming30 = allDeadlines.filter((d) => d.daysUntil >= 0 && d.daysUntil <= 30);
+        if (bannerEl) {
+          if (!state.vaultBannerDismissed && allDeadlines.length > 0) {
+            const msg = upcoming30.length > 0
+              ? `${upcoming30.length} ${upcoming30.length === 1 ? "deadline" : "deadlines"} in the next 30 days`
+              : `${allDeadlines.length} key ${allDeadlines.length === 1 ? "date" : "dates"} tracked across saved agreements`;
+            bannerEl.innerHTML = `
+              <div class="vault-summary-strip">
+                <button type="button" class="vault-summary-link" id="btnVaultStripViewDates">
+                  <span>${escapeHtml(msg)} &middot;</span>
+                  <span class="vault-strip-cta" style="color:var(--accent-blue);">View Timeline &rarr;</span>
+                </button>
+                <button type="button" class="upload-status-dismiss" id="btnDismissVaultBanner" aria-label="Dismiss summary">&times;</button>
+              </div>`;
+          } else {
+            bannerEl.innerHTML = "";
+          }
+        }
 
         const container = $("#vaultContainer");
         if (state.vault.length === 0) {
@@ -6068,6 +6629,7 @@ Company may modify these terms at any time without prior notice and users waive 
               <p style="max-width:440px; margin:0 auto 18px; font-size:0.88rem;">Scan an employment offer, freelance contract, NDA, SaaS terms, or lease in the Document Scanner and click <strong>Save to Vault</strong> to archive it offline.</p>
               <button class="btn btn-primary" id="btnEmptyVaultGoScanner">Open Document Scanner</button>
             </div>`;
+          renderVaultKeyDates(allDeadlines);
           return;
         }
 
@@ -6091,12 +6653,13 @@ Company may modify these terms at any time without prior notice and users waive 
               <h3>No matching documents found</h3>
               <p style="max-width:400px; margin:0 auto; font-size:0.86rem;">Try adjusting your search query or risk-level filter.</p>
             </div>`;
+          renderVaultKeyDates(allDeadlines);
           return;
         }
 
-        container.innerHTML = `<div class="vault-list">` + filtered.map((item) => {
-          const dateStr = new Date(item.savedAt).toLocaleString(undefined, {
-            year: "numeric", month: "short", day: "numeric", hour: "2-digit", minute: "2-digit"
+        const rowsHtml = filtered.map((item) => {
+          const dateStr = new Date(item.savedAt).toLocaleDateString(undefined, {
+            year: "numeric", month: "short", day: "numeric"
           });
           const rm = getRiskMeta(item.riskScore);
           const riskPillText = rm.level === "none" ? (item.needsReanalysis ? "Reanalyse" : "N/A") : `Risk ${item.riskScore}/100`;
@@ -6109,24 +6672,191 @@ Company may modify these terms at any time without prior notice and users waive 
             ? ` · ${item.pageCount} ${item.pageCount === 1 ? "page" : "pages"}`
             : "";
 
+          const entryDeadlines = extractEntryDeadlines(item);
+          const nextDl = entryDeadlines[0];
+          const nextDlHtml = nextDl
+            ? `<span class="vault-deadline-hint ${nextDl.priority === "Urgent" ? "vault-deadline-hint--urgent" : ""}">${escapeHtml(nextDl.dateStr)} &middot; ${escapeHtml(nextDl.type)}</span>`
+            : `<span class="vault-deadline-hint">&mdash;</span>`;
+
           return `
-            <article class="vault-card">
-              <div class="vault-card-head">
-                <div>
-                  <h3 class="vault-title">${typeTag}${escapeHtml(item.title)}</h3>
-                  <div class="vault-meta">${escapeHtml(dateStr)}${pageMeta} · ${item.riskFlagCount || 0} Risk Flags · ${item.safeCount || 0} Protective · Grade ${escapeHtml(String(item.fkGrade))}</div>
-                </div>
+            <tr>
+              <td>
+                <div style="font-weight:700; color:var(--text-primary); margin-bottom:2px;">${typeTag}${escapeHtml(item.title)}</div>
+                <div style="font-size:0.75rem; color:var(--text-muted); max-width:340px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(item.snippet)}</div>
+              </td>
+              <td>
                 <span class="risk-score-pill" style="background:${rm.bg}; color:${rm.color}; border:1px solid ${rm.border};">${riskPillText}</span>
+              </td>
+              <td>${nextDlHtml}</td>
+              <td>
+                <div class="vault-meta">${escapeHtml(dateStr)}${pageMeta}</div>
+                <div class="vault-meta">${item.riskFlagCount || 0} Flags &middot; Grade ${escapeHtml(String(item.fkGrade))}</div>
+              </td>
+              <td>
+                <div style="display:flex; flex-wrap:wrap; gap:6px;">
+                  <button class="btn btn-sm btn-primary" data-vault-reopen="${item.id}">Reopen</button>
+                  <button class="btn btn-sm" data-vault-download="${item.id}">.TXT</button>
+                  <button class="btn btn-sm btn-danger-ghost" data-vault-delete="${item.id}">Delete</button>
+                </div>
+              </td>
+            </tr>`;
+        }).join("");
+
+        container.innerHTML = `
+          <div class="vault-table-wrap">
+            <table class="vault-table">
+              <thead>
+                <tr>
+                  <th>Agreement</th>
+                  <th>Risk Score</th>
+                  <th>Next Deadline</th>
+                  <th>Metadata</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody>${rowsHtml}</tbody>
+            </table>
+          </div>`;
+
+        renderVaultKeyDates(allDeadlines);
+      }
+
+      function renderVaultKeyDates(allDeadlines) {
+        const container = $("#vaultKeyDatesContainer");
+        if (!container) return;
+
+        if (!allDeadlines || allDeadlines.length === 0) {
+          container.innerHTML = `
+            <div class="empty-state">
+              <h3>No Key Dates Found Yet</h3>
+              <p style="max-width:460px; margin:0 auto 18px; font-size:0.88rem;">Save a contract with renewal windows, notice periods, or payment deadlines to populate your chronological timeline and calendar exports.</p>
+              <div style="display:flex; justify-content:center; gap:10px; flex-wrap:wrap;">
+                <button type="button" class="btn btn-primary" data-kd-action="sample">Load Sample Contract</button>
+                <button type="button" class="btn" data-kd-action="scan">Open Document Scanner</button>
               </div>
-              <p class="vault-snippet">${escapeHtml(item.snippet)}</p>
-              <div class="vault-actions">
-                <button class="btn btn-sm btn-primary" data-vault-reopen="${item.id}">Reopen in Scanner</button>
-                <button class="btn btn-sm" data-vault-download="${item.id}">Download .TXT</button>
-                <button class="btn btn-sm btn-danger-ghost" data-vault-delete="${item.id}">Delete</button>
+            </div>`;
+          return;
+        }
+
+        const upcoming30Count = allDeadlines.filter((d) => d.daysUntil >= 0 && d.daysUntil <= 30).length;
+        const autoRenewCount = allDeadlines.filter((d) => d.type === "Auto-Renewal").length;
+        const activeObligationsCount = allDeadlines.length;
+
+        // Group milestones by monthKey chronologically
+        const monthGroups = new Map();
+        allDeadlines.forEach((d) => {
+          if (!monthGroups.has(d.monthKey)) {
+            monthGroups.set(d.monthKey, { label: d.monthLabel, items: [] });
+          }
+          monthGroups.get(d.monthKey).items.push(d);
+        });
+
+        const roadmapHtml = Array.from(monthGroups.values()).map((grp) => `
+          <div class="kd-month-col">
+            <div class="kd-month-label">${escapeHtml(grp.label)}</div>
+            ${grp.items.map((d) => {
+              const isAmber = d.priority === "Urgent" || d.type === "Auto-Renewal";
+              return `<div class="kd-milestone-pill ${isAmber ? "kd-milestone-pill--amber" : ""}" title="${escapeHtml(d.agreementTitle + ': ' + d.excerpt)}">${escapeHtml(d.dateStr)} &middot; ${escapeHtml(d.shortLabel)}</div>`;
+            }).join("")}
+          </div>`).join("");
+
+        const contractFilterVal = $("#kdContractFilter") ? $("#kdContractFilter").value : "all";
+        const typeFilterVal = $("#kdTypeFilter") ? $("#kdTypeFilter").value : "all";
+
+        const filteredDeadlines = allDeadlines.filter((d) => {
+          if (contractFilterVal !== "all" && d.vaultId !== contractFilterVal) return false;
+          if (typeFilterVal === "Urgent") return d.priority === "Urgent";
+          if (typeFilterVal !== "all" && d.type !== typeFilterVal) return false;
+          return true;
+        });
+
+        const contractOptions = state.vault.map((v) =>
+          `<option value="${escapeHtml(v.id)}" ${contractFilterVal === v.id ? "selected" : ""}>${escapeHtml(v.title)}</option>`
+        ).join("");
+
+        const tableRows = filteredDeadlines.length
+          ? filteredDeadlines.map((d) => {
+              const priStyle = d.priority === "Urgent"
+                ? "background:#FEF7E6; color:#92400E; border:1px solid #F3D999;"
+                : d.priority === "Upcoming"
+                  ? "background:#DCE5F7; color:#202B40; border:1px solid #C7D4EE;"
+                  : "background:var(--bg-surface-subtle); color:var(--text-secondary); border:1px solid #E6E2DA;";
+              return `
+                <tr>
+                  <td style="font-weight:600; color:#202B40;">${escapeHtml(d.agreementTitle)}</td>
+                  <td>
+                    <div style="font-weight:600;">${escapeHtml(d.shortLabel)}</div>
+                    <div style="font-size:0.75rem; color:var(--text-muted);">${escapeHtml(d.type)}</div>
+                  </td>
+                  <td>
+                    <div>${escapeHtml(d.fullDateStr)}</div>
+                    <div style="font-size:0.72rem; color:var(--text-muted);">${d.inferred ? "From notice window" : "Explicit date"}</div>
+                  </td>
+                  <td><span class="vault-score-pill" style="${priStyle}">${escapeHtml(d.priority)}</span></td>
+                  <td>
+                    <button type="button" class="btn btn-sm" data-ics-single="${escapeHtml(d.id)}">Add to Calendar (.ics)</button>
+                  </td>
+                </tr>`;
+            }).join("")
+          : `<tr><td colspan="5" style="text-align:center; padding:24px; color:var(--text-muted);">No obligations match the selected filters.</td></tr>`;
+
+        container.innerHTML = `
+          <div class="kd-metrics-grid">
+            <div class="kd-metric-card">
+              <div class="kd-metric-val">${upcoming30Count}</div>
+              <div class="kd-metric-lbl">Upcoming in 30 Days</div>
+            </div>
+            <div class="kd-metric-card">
+              <div class="kd-metric-val">${autoRenewCount}</div>
+              <div class="kd-metric-lbl">Auto-Renewal Windows</div>
+            </div>
+            <div class="kd-metric-card">
+              <div class="kd-metric-val">${activeObligationsCount}</div>
+              <div class="kd-metric-lbl">Active Obligations</div>
+            </div>
+          </div>
+
+          <div class="kd-timeline-card">
+            <div class="kd-section-head">
+              <h3 class="kd-section-title">Chronological Deadline Roadmap</h3>
+              <span style="font-size:0.76rem; color:var(--text-muted);">Amber = Urgent or Auto-Renewal Window</span>
+            </div>
+            <div class="kd-roadmap">${roadmapHtml}</div>
+          </div>
+
+          <div class="kd-table-card">
+            <div class="kd-table-toolbar">
+              <h3 class="kd-section-title">Obligations &amp; Deadlines</h3>
+              <div class="toolbar-group">
+                <select id="kdContractFilter" class="select-control" aria-label="Filter by contract">
+                  <option value="all">All Contracts</option>
+                  ${contractOptions}
+                </select>
+                <select id="kdTypeFilter" class="select-control" aria-label="Filter by type or priority">
+                  <option value="all" ${typeFilterVal === "all" ? "selected" : ""}>All Priorities &amp; Types</option>
+                  <option value="Urgent" ${typeFilterVal === "Urgent" ? "selected" : ""}>Urgent Only</option>
+                  <option value="Auto-Renewal" ${typeFilterVal === "Auto-Renewal" ? "selected" : ""}>Auto-Renewal</option>
+                  <option value="Notice Cutoff" ${typeFilterVal === "Notice Cutoff" ? "selected" : ""}>Notice Cutoff</option>
+                  <option value="Payment" ${typeFilterVal === "Payment" ? "selected" : ""}>Payment</option>
+                  <option value="Termination" ${typeFilterVal === "Termination" ? "selected" : ""}>Termination</option>
+                </select>
               </div>
-            </article>
-          `;
-        }).join("") + `</div>`;
+            </div>
+            <div style="overflow-x:auto;">
+              <table class="vault-table">
+                <thead>
+                  <tr>
+                    <th>Agreement</th>
+                    <th>Obligation / Type</th>
+                    <th>Due Date</th>
+                    <th>Status / Priority</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody>${tableRows}</tbody>
+              </table>
+            </div>
+          </div>`;
       }
 
       function downloadAuditTxtReport(entry) {
@@ -7187,6 +7917,65 @@ Company may modify these terms at any time without prior notice and users waive 
         const vaultRiskFilter = $("#vaultRiskFilter");
         if (vaultSearchInput) vaultSearchInput.addEventListener("input", renderVault);
         if (vaultRiskFilter) vaultRiskFilter.addEventListener("change", renderVault);
+
+        const vaultSeg = $("#vaultSegmentedControl");
+        if (vaultSeg) {
+          vaultSeg.addEventListener("click", (e) => {
+            const btn = e.target.closest("[data-vault-view]");
+            if (btn) switchVaultSubView(btn.dataset.vaultView);
+          });
+        }
+
+        const btnExportAllIcs = $("#btnVaultExportAllIcs");
+        if (btnExportAllIcs) {
+          btnExportAllIcs.addEventListener("click", () => {
+            const all = getAllVaultDeadlines();
+            downloadIcsFile(all, "unclause-all-deadlines.ics");
+          });
+        }
+
+        const vaultBanner = $("#vaultDeadlinesBanner");
+        if (vaultBanner) {
+          vaultBanner.addEventListener("click", (e) => {
+            if (e.target.closest("#btnDismissVaultBanner")) {
+              state.vaultBannerDismissed = true;
+              renderVault();
+              return;
+            }
+            if (e.target.closest("#btnVaultStripViewDates")) {
+              switchVaultSubView("dates");
+            }
+          });
+        }
+
+        const kdContainer = $("#vaultKeyDatesContainer");
+        if (kdContainer) {
+          kdContainer.addEventListener("change", (e) => {
+            if (e.target && (e.target.id === "kdContractFilter" || e.target.id === "kdTypeFilter")) {
+              renderVaultKeyDates(getAllVaultDeadlines());
+            }
+          });
+          kdContainer.addEventListener("click", (e) => {
+            const actBtn = e.target.closest("[data-kd-action]");
+            if (actBtn) {
+              if (actBtn.dataset.kdAction === "sample") {
+                loadTemplateIntoScanner("saas");
+              } else {
+                switchTab("scanner");
+              }
+              return;
+            }
+            const icsBtn = e.target.closest("[data-ics-single]");
+            if (icsBtn) {
+              const all = getAllVaultDeadlines();
+              const item = all.find((d) => d.id === icsBtn.dataset.icsSingle);
+              if (item) {
+                const slug = item.shortLabel.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+                downloadIcsFile([item], `unclause-${slug || "deadline"}.ics`);
+              }
+            }
+          });
+        }
 
         $("#vaultContainer").addEventListener("click", (e) => {
           if (e.target.id === "btnEmptyVaultGoScanner") {
