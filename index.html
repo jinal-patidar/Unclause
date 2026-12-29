@@ -2739,25 +2739,37 @@
 
     .vault-list {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
-      gap: 16px;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    @media (max-width: 1120px) {
+      .vault-list {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 680px) {
+      .vault-list {
+        grid-template-columns: 1fr;
+      }
     }
 
     .vault-card {
-      background: var(--bg-surface);
-      border: 1px solid var(--border-light);
-      border-radius: var(--radius-md);
+      background: #FFFFFF;
+      border: 1px solid #E6E2DA;
+      border-radius: 11px;
       padding: 18px 20px;
-      box-shadow: var(--shadow-sm);
       display: flex;
       flex-direction: column;
-      gap: 12px;
-      transition: box-shadow 0.15s ease, border-color 0.15s ease;
+      gap: 11px;
+      transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
     }
 
     .vault-card:hover {
-      box-shadow: var(--shadow-md);
+      transform: translateY(-2px);
       border-color: #C7D4EE;
+      box-shadow: 0 4px 12px rgba(32, 43, 64, 0.05);
     }
 
     .vault-card-head {
@@ -2768,14 +2780,15 @@
     }
 
     .vault-title {
-      margin: 0 0 4px;
-      font-size: 0.98rem;
+      margin: 0;
+      font-size: 0.96rem;
       font-weight: 700;
-      color: var(--text-primary);
+      line-height: 1.35;
+      color: #202B40;
     }
 
     .vault-meta {
-      font-size: 0.77rem;
+      font-size: 0.76rem;
       color: var(--text-muted);
     }
 
@@ -2783,28 +2796,58 @@
     .vault-score-pill {
       padding: 3px 10px;
       border-radius: 999px;
-      font-size: 0.75rem;
+      font-size: 0.74rem;
       font-weight: 700;
       flex-shrink: 0;
     }
 
     .vault-snippet {
-      font-size: 0.83rem;
+      font-size: 0.82rem;
       color: var(--text-secondary);
-      background: var(--bg-surface-subtle);
-      padding: 10px 12px;
-      border-radius: var(--radius-sm);
-      border: 1px solid var(--border-light);
-      line-height: 1.55;
+      line-height: 1.5;
       margin: 0;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .vault-deadline-row {
+      display: flex;
+      align-items: center;
+      margin-top: auto;
+    }
+
+    .vault-deadline-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.73rem;
+      font-weight: 600;
+      background: var(--bg-surface-subtle);
+      color: var(--text-secondary);
+      border: 1px solid #E6E2DA;
+    }
+
+    .vault-deadline-pill--urgent {
+      background: #FEF7E6;
+      color: #92400E;
+      border-color: #F3D999;
+    }
+
+    .vault-deadline-pill--none {
+      color: var(--text-muted);
+      font-weight: 500;
     }
 
     .vault-actions {
       display: flex;
       flex-wrap: wrap;
+      align-items: center;
       gap: 8px;
-      margin-top: auto;
-      padding-top: 4px;
+      padding-top: 12px;
+      border-top: 1px solid #EFECE4;
     }
 
     .empty-state {
@@ -6657,7 +6700,7 @@ Company may modify these terms at any time without prior notice and users waive 
           return;
         }
 
-        const rowsHtml = filtered.map((item) => {
+        const cardsHtml = filtered.map((item) => {
           const dateStr = new Date(item.savedAt).toLocaleDateString(undefined, {
             year: "numeric", month: "short", day: "numeric"
           });
@@ -6669,54 +6712,33 @@ Company may modify these terms at any time without prior notice and users waive 
               ? `<span class="file-type-tag" style="margin-right:6px;">TXT</span>`
               : "";
           const pageMeta = item.fileType === "pdf" && item.pageCount
-            ? ` · ${item.pageCount} ${item.pageCount === 1 ? "page" : "pages"}`
+            ? ` &middot; ${item.pageCount} ${item.pageCount === 1 ? "page" : "pages"}`
             : "";
 
           const entryDeadlines = extractEntryDeadlines(item);
           const nextDl = entryDeadlines[0];
           const nextDlHtml = nextDl
-            ? `<span class="vault-deadline-hint ${nextDl.priority === "Urgent" ? "vault-deadline-hint--urgent" : ""}">${escapeHtml(nextDl.dateStr)} &middot; ${escapeHtml(nextDl.type)}</span>`
-            : `<span class="vault-deadline-hint">&mdash;</span>`;
+            ? `<span class="vault-deadline-pill ${nextDl.priority === "Urgent" ? "vault-deadline-pill--urgent" : ""}">Next: ${escapeHtml(nextDl.dateStr)} &middot; ${escapeHtml(nextDl.type)}</span>`
+            : `<span class="vault-deadline-pill vault-deadline-pill--none">No upcoming deadlines</span>`;
 
           return `
-            <tr>
-              <td>
-                <div style="font-weight:700; color:var(--text-primary); margin-bottom:2px;">${typeTag}${escapeHtml(item.title)}</div>
-                <div style="font-size:0.75rem; color:var(--text-muted); max-width:340px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(item.snippet)}</div>
-              </td>
-              <td>
+            <article class="vault-card">
+              <div class="vault-card-head">
+                <h3 class="vault-title">${typeTag}${escapeHtml(item.title)}</h3>
                 <span class="risk-score-pill" style="background:${rm.bg}; color:${rm.color}; border:1px solid ${rm.border};">${riskPillText}</span>
-              </td>
-              <td>${nextDlHtml}</td>
-              <td>
-                <div class="vault-meta">${escapeHtml(dateStr)}${pageMeta}</div>
-                <div class="vault-meta">${item.riskFlagCount || 0} Flags &middot; Grade ${escapeHtml(String(item.fkGrade))}</div>
-              </td>
-              <td>
-                <div style="display:flex; flex-wrap:wrap; gap:6px;">
-                  <button class="btn btn-sm btn-primary" data-vault-reopen="${item.id}">Reopen</button>
-                  <button class="btn btn-sm" data-vault-download="${item.id}">.TXT</button>
-                  <button class="btn btn-sm btn-danger-ghost" data-vault-delete="${item.id}">Delete</button>
-                </div>
-              </td>
-            </tr>`;
+              </div>
+              <p class="vault-snippet">${escapeHtml(item.snippet)}</p>
+              <div class="vault-meta">${escapeHtml(dateStr)}${pageMeta} &middot; ${item.riskFlagCount || 0} Flags &middot; Grade ${escapeHtml(String(item.fkGrade))}</div>
+              <div class="vault-deadline-row">${nextDlHtml}</div>
+              <div class="vault-actions">
+                <button class="btn btn-sm btn-primary" data-vault-reopen="${item.id}">Reopen</button>
+                <button class="btn btn-sm" data-vault-download="${item.id}">.TXT</button>
+                <button class="btn btn-sm btn-danger-ghost" data-vault-delete="${item.id}" style="margin-left:auto;">Delete</button>
+              </div>
+            </article>`;
         }).join("");
 
-        container.innerHTML = `
-          <div class="vault-table-wrap">
-            <table class="vault-table">
-              <thead>
-                <tr>
-                  <th>Agreement</th>
-                  <th>Risk Score</th>
-                  <th>Next Deadline</th>
-                  <th>Metadata</th>
-                  <th>Actions</th>
-                </tr>
-              </thead>
-              <tbody>${rowsHtml}</tbody>
-            </table>
-          </div>`;
+        container.innerHTML = `<div class="vault-list">${cardsHtml}</div>`;
 
         renderVaultKeyDates(allDeadlines);
       }
