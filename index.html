@@ -4444,6 +4444,68 @@
           regex: /\b(unilateral(?:ly)?\s+(?:increase|hike)\s+(?:rent|fees|interest|apr)|increase\s+interest\s+rates?|variable\s+penalty\s+rate)\b/i,
           explain: "Grants unilateral authority to raise rent, fees, or interest rates mid-contract without mutual sign-off.",
           redline: "Require mutual written agreement or advance opt-out notice prior to any fee, rent, or rate increase."
+        },
+
+        // Minor Contractual Ambiguities & Low-Severity Concerns (6 rules)
+        {
+          id: "R33",
+          category: "lock_in",
+          severity: "low",
+          weight: 5,
+          title: "Open-Ended Scope Phrase",
+          regex: /\b(other\s+duties\s+as\s+(?:may\s+be\s+)?assigned|related\s+services\s+as\s+requested|additional\s+tasks\s+as\s+needed|including,?\s+but\s+not\s+limited\s+to)\b/i,
+          explain: "Leaves scope of work open-ended with catch-all phrasing, which can allow minor scope expansion without formal change orders.",
+          redline: "Clarify that any additional tasks outside the core scope require mutual written agreement and adjusted timeline or fees."
+        },
+        {
+          id: "R34",
+          category: "unilateral",
+          severity: "low",
+          weight: 5,
+          title: "Subjective Approval Standard",
+          regex: /\b(to\s+(?:the\s+)?(?:sole\s+|reasonable\s+)?satisfaction\s+of|in\s+(?:company|client|provider)(?:'s)?\s+(?:sole\s+)?judgment|acceptable\s+to\s+(?:company|client)|subject\s+to\s+(?:company|client|final)\s+approval)\b/i,
+          explain: "Ties acceptance or completion to subjective approval rather than objective, documented criteria.",
+          redline: "Define objective acceptance criteria and a 5–10 business day review window after which deliverables are deemed accepted."
+        },
+        {
+          id: "R35",
+          category: "auto_renewal",
+          severity: "low",
+          weight: 5,
+          title: "Unspecified Payment or Processing Window",
+          regex: /\b(within\s+a\s+reasonable\s+(?:time|period)|upon\s+(?:final\s+)?approval\s+of\s+invoice|from\s+time\s+to\s+time\s+as\s+incurred|subject\s+to\s+internal\s+processing)\b/i,
+          explain: "Uses vague timing (e.g., 'reasonable time' or 'upon approval') instead of a fixed payment deadline like Net-15 or Net-30.",
+          redline: "Replace open-ended payment timing with a concrete schedule (e.g., payable within 15–30 calendar days of invoice)."
+        },
+        {
+          id: "R36",
+          category: "unilateral",
+          severity: "low",
+          weight: 5,
+          title: "Ambiguous Notice or Effort Standard",
+          regex: /\b(promptly\s+notify|commercially\s+reasonable\s+efforts|best\s+efforts|reasonable\s+efforts|from\s+time\s+to\s+time)\b/i,
+          explain: "Relies on undefined standards ('reasonable efforts', 'promptly', 'from time to time') without specific timelines or benchmarks.",
+          redline: "Specify concrete timeframes (e.g., 'within 5 business days') and measurable service or response expectations."
+        },
+        {
+          id: "R37",
+          category: "data_privacy",
+          severity: "low",
+          weight: 5,
+          title: "Unbounded Survival Duration",
+          regex: /\b(shall\s+survive\s+(?:the\s+)?(?:termination|expiration)(?:\s+of\s+this\s+agreement)?(?!\s+for\s+\d+)|obligations?\s+continue\s+indefinitely)\b/i,
+          explain: "States that certain obligations survive termination without specifying a clear duration or sunset period.",
+          redline: "Specify a clear survival period (e.g., 2–3 years post-termination) for confidentiality and post-contract clauses."
+        },
+        {
+          id: "R38",
+          category: "deposits",
+          severity: "low",
+          weight: 5,
+          title: "Unclear Expense or Adjustment Terms",
+          regex: /\b(pre-?approved\s+expenses|expenses\s+approved\s+in\s+advance|subject\s+to\s+adjustment|reasonable\s+out-of-pocket\s+expenses)\b/i,
+          explain: "Leaves expense reimbursement or minor fee adjustments dependent on discretionary pre-approval without a clear cap or turnaround.",
+          redline: "Define an automatic pre-approval threshold for routine expenses and a clear reimbursement timeline (e.g., 15–30 days)."
         }
       ];
 
@@ -5081,6 +5143,7 @@ Company may modify these terms at any time without prior notice and users waive 
         const riskClauses = analysis.clauses.filter((c) => c.category !== "safe_harbor");
         const highCnt = riskClauses.filter((c) => c.severity === "high").length;
         const medCnt = riskClauses.filter((c) => c.severity === "medium").length;
+        const lowCnt = riskClauses.filter((c) => c.severity === "low").length;
 
         const catRows = Object.entries(CATEGORIES)
           .filter(([k]) => k !== "safe_harbor")
@@ -5102,6 +5165,7 @@ Company may modify these terms at any time without prior notice and users waive 
         const factors = [];
         if (highCnt > 0) factors.push(`<strong>${highCnt} high-severity risk ${highCnt === 1 ? "clause" : "clauses"}</strong> significantly increase the Risk Score due to one-sided obligations or waivers.`);
         if (medCnt > 0) factors.push(`<strong>${medCnt} moderate-severity ${medCnt === 1 ? "clause" : "clauses"}</strong> add contractual disadvantages, strict windows, or ambiguous obligations.`);
+        if (lowCnt > 0) factors.push(`<strong>${lowCnt} minor ${lowCnt === 1 ? "ambiguity" : "ambiguities"}</strong> detected; these carry small weights and merit brief clarification.`);
         if (analysis.safeCount > 0) factors.push(`<strong>${analysis.safeCount} protective Safe-Harbor ${analysis.safeCount === 1 ? "clause" : "clauses"}</strong> detected, slightly offsetting risk by preserving explicit user rights.`);
         else factors.push(`<strong>No explicit Safe-Harbor protections detected</strong> (e.g., clear refund, data non-sale, or IP carve-out clauses).`);
         if (Number(analysis.readability.fkGrade) >= 14) factors.push(`<strong>Dense legal wording</strong> (FK Grade ${analysis.readability.fkGrade}, ${analysis.readability.jargonPct}% legal jargon) increases interpretation ambiguity.`);
@@ -5121,9 +5185,10 @@ Company may modify these terms at any time without prior notice and users waive 
             <div>
               <div style="font-weight:700; font-size:0.94rem; color:var(--text-primary);">Contract Risk Score</div>
               <div style="font-size:0.8rem; color:var(--text-secondary); margin-top:2px;">Lower score = fewer detected risks (0–29 Low, 30–59 Moderate, 60–100 High).</div>
-              <div class="health-sev-grid">
+              <div class="health-sev-grid" style="grid-template-columns:repeat(4, 1fr);">
                 <div class="health-sev-box"><div class="health-sev-num" style="color:#B91C1C;">${highCnt}</div><div class="health-sev-lbl">High</div></div>
                 <div class="health-sev-box"><div class="health-sev-num" style="color:#D97706;">${medCnt}</div><div class="health-sev-lbl">Medium</div></div>
+                <div class="health-sev-box"><div class="health-sev-num" style="color:#202B40;">${lowCnt}</div><div class="health-sev-lbl">Minor</div></div>
                 <div class="health-sev-box"><div class="health-sev-num" style="color:#156B4B;">${analysis.safeCount}</div><div class="health-sev-lbl">Safe</div></div>
               </div>
             </div>
